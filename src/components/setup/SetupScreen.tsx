@@ -5,12 +5,16 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Cpu,
   Download,
   FileSearch,
   FolderOpen,
   Languages,
+  Plug,
+  Pulse,
   RefreshCw,
   ScrollText,
+  Startup,
   XCircle,
 } from "@/components/icons";
 import { LANGUAGES, useT } from "@/i18n";
@@ -23,6 +27,8 @@ import { BRAND } from "@/config/brand";
 import { Button, Select, Spinner, cx } from "../ui";
 import { confirmDialog, toast } from "../feedback";
 import { Logo } from "../Logo";
+import { ModelIcon } from "../ModelIcon";
+import { LanguageBadge } from "../LanguageBadge";
 import { LoadingScreen } from "../LoadingScreen";
 import { ProvidersPanel } from "../ProvidersPanel";
 import { addProjectFlow } from "../Sidebar";
@@ -43,7 +49,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }
             label={t("settings.language")}
             value={lang}
             onChange={(v) => useSettings.getState().set({ language: v })}
-            options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+            options={LANGUAGES.map((l) => ({ value: l.code, label: l.name, icon: <LanguageBadge code={l.code} /> }))}
             className="h-8"
           />
         </label>
@@ -358,7 +364,10 @@ function Wizard() {
 
       {current === "provider" && (
         <div>
-          <h2 className="text-lg font-semibold">{t("setup.providerTitle")}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Plug className="size-5 text-accent" />
+            {t("setup.providerTitle")}
+          </h2>
           <p className="mt-1.5 mb-4 text-[13px] text-muted">{t("setup.providerBody")}</p>
           <ProvidersPanel compact />
         </div>
@@ -366,7 +375,10 @@ function Wizard() {
 
       {current === "model" && (
         <div>
-          <h2 className="text-lg font-semibold">{t("setup.modelTitle")}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Cpu className="size-5 text-accent" />
+            {t("setup.modelTitle")}
+          </h2>
           <p className="mt-1.5 mb-4 text-[13px] text-muted">
             {t("setup.modelBody", { count: enabledModels.length })}
           </p>
@@ -384,6 +396,7 @@ function Wizard() {
                     className={cx("flex w-full items-center gap-3 px-3.5 py-2.5 text-start hover:bg-hover", selected && "bg-accent-soft")}
                     aria-pressed={selected}
                   >
+                    <ModelIcon model={m} className="size-5 shrink-0 text-muted" />
                     <div className="min-w-0 flex-1">
                       <div className="text-[13px] font-medium">{m.name}</div>
                       <div className="text-[12px] text-faint">
@@ -401,7 +414,10 @@ function Wizard() {
 
       {current === "project" && (
         <div>
-          <h2 className="text-lg font-semibold">{t("setup.projectTitle")}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <FolderOpen className="size-5 text-accent" />
+            {t("setup.projectTitle")}
+          </h2>
           <p className="mt-1.5 mb-4 text-[13px] text-muted">{t("setup.projectBody")}</p>
           <div className="flex items-center gap-3 rounded-xl border border-border p-3.5">
             <FolderOpen className="size-5 shrink-0 text-muted" />
@@ -422,7 +438,10 @@ function Wizard() {
 
       {current === "test" && (
         <div>
-          <h2 className="text-lg font-semibold">{t("setup.testTitle")}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Pulse className="size-5 text-accent" />
+            {t("setup.testTitle")}
+          </h2>
           <p className="mt-1.5 mb-4 text-[13px] text-muted">{t("setup.testBody")}</p>
           {!test ? (
             <Spinner />
@@ -459,6 +478,7 @@ function Wizard() {
           <>
             <Button onClick={() => void runTest()}>{t("setup.testAgain")}</Button>
             <Button variant="primary" onClick={finish}>
+              <Startup className="size-4" />
               {t("setup.finish")}
             </Button>
           </>

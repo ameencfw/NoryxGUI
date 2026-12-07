@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, ShieldQuestion, MessageCircleQuestion } from "@/components/icons";
+import { Check, ExternalLink, MessageCircleQuestion, SendIcon, ShieldCheck, ShieldQuestion, X } from "@/components/icons";
 import { useT } from "@/i18n";
 import { useChat } from "@/store/chat";
 import { useConnection } from "@/store/connection";
@@ -41,12 +41,15 @@ function PermissionCard({ req }: { req: PermissionRequest }) {
           )}
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" variant="primary" loading={busy === "once"} onClick={() => void reply("once")}>
+              <Check className="size-3.5" />
               {t("permission.once")}
             </Button>
             <Button size="sm" loading={busy === "always"} onClick={() => void reply("always")}>
+              <ShieldCheck className="size-3.5" />
               {t("permission.always")}
             </Button>
             <Button size="sm" variant="ghost" loading={busy === "reject"} onClick={() => void reply("reject")}>
+              <X className="size-3.5" />
               {t("permission.reject")}
             </Button>
           </div>
@@ -188,6 +191,7 @@ function FormCard({ form }: { form: FormInfo }) {
           <FormFields fields={form.fields} values={values} onChange={(k, v) => setValues((s) => ({ ...s, [k]: v }))} />
           <div className="mt-3 flex gap-2">
             <Button size="sm" variant="primary" loading={busy} onClick={() => void submit()}>
+              <SendIcon className="size-3.5" />
               {t("form.submit")}
             </Button>
             <Button
@@ -198,6 +202,7 @@ function FormCard({ form }: { form: FormInfo }) {
                 useChat.getState().removeForm(form.id);
               }}
             >
+              <X className="size-3.5" />
               {t("form.dismiss")}
             </Button>
           </div>

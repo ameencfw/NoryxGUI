@@ -1,6 +1,15 @@
 import { create } from "zustand";
 
-export type SettingsTab = "general" | "opencode" | "providers" | "chat" | "performance" | "shortcuts" | "about";
+export type SettingsTab =
+  | "general"
+  | "opencode"
+  | "providers"
+  | "extensions"
+  | "chat"
+  | "discord"
+  | "performance"
+  | "shortcuts"
+  | "about";
 
 interface UiStore {
   settingsTab: SettingsTab | null;

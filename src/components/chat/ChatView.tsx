@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import {
   AlertCircle,
+  ChatText,
   Book,
   Cost,
   FileSearch,
@@ -89,13 +90,14 @@ function Header() {
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3">
       {!sidebarOpen && (
-        <IconButton label={t("sidebar.show")} onClick={() => useUi.getState().toggleSidebar()}>
+        <IconButton className="anim-pop" label={t("sidebar.show")} onClick={() => useUi.getState().toggleSidebar()}>
           <PanelLeftOpen className="size-4 rtl:-scale-x-100" />
         </IconButton>
       )}
       <div className="min-w-0 flex-1 px-1">
-        <div className="truncate text-[14px] font-medium">
-          {session ? session.title || t("chat.untitled") : t("chat.newConversation")}
+        <div className="flex min-w-0 items-center gap-2 text-[14px] font-medium">
+          <ChatText className="size-4 shrink-0 text-accent" />
+          <span className="truncate">{session ? session.title || t("chat.untitled") : t("chat.newConversation")}</span>
         </div>
       </div>
       {stream !== "open" && (
@@ -212,6 +214,7 @@ export function ChatView() {
           <div className="selectable max-w-md text-[12px] text-faint">{thread.error}</div>
           <Button onClick={() => void useChat.getState().reloadThread(activeId)}>
             <RotateCcw className="size-4" />
+            <RotateCcw className="size-3.5" />
             {t("common.retry")}
           </Button>
         </div>
@@ -244,6 +247,7 @@ export function ChatView() {
                     {t("chat.sendFailed")}: {failed.error}
                   </span>
                   <Button size="sm" onClick={() => void useChat.getState().retryFailed(activeId)}>
+                    <RotateCcw className="size-3.5" />
                     {t("common.retry")}
                   </Button>
                 </div>

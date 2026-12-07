@@ -117,6 +117,7 @@ export interface UserMessage extends MessageBase {
   text: string;
   files?: StoredFile[];
   agents?: { name: string }[];
+  skills?: { id: string }[];
 }
 
 export interface AssistantMessage extends MessageBase {
@@ -276,6 +277,40 @@ export interface PermissionRequest {
   save?: string[];
   message?: string;
   metadata?: Record<string, unknown>;
+}
+
+export interface CommandInfo {
+  name: string;
+  description?: string;
+}
+
+export interface SkillInfo {
+  id: string;
+  name: string;
+  description?: string;
+  autoinvoke?: boolean;
+  path: string;
+}
+
+export type PluginSource =
+  | { type: "builtin" }
+  | { type: "package"; target: string; version?: string; outdated?: true; updating?: true }
+  | { type: "local"; path: string }
+  | { type: "sdk" };
+
+export interface PluginInfo {
+  id?: string;
+  source: PluginSource;
+  features: { server?: true; tui?: true; rpc?: true; gui?: true };
+  state: { status: "active" } | { status: "failed"; error: string; ref?: string };
+}
+
+export interface McpServer {
+  name: string;
+  integrationID?: string;
+  status:
+    | { status: "connected" | "pending" | "disabled" }
+    | { status: "failed" | "needs_auth"; error: string };
 }
 
 export interface ServerEvent {

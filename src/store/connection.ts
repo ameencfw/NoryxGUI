@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { native, type DetectResult, type Installation, type ServerInfo } from "@/lib/native";
 import { OpenCodeClient } from "@/lib/opencode/client";
 import { subscribe, type StreamStatus } from "@/lib/opencode/events";
-import type { AgentInfo, ModelInfo, ProviderInfo, ServerEvent } from "@/lib/opencode/types";
+import type { AgentInfo, CommandInfo, ModelInfo, ProviderInfo, ServerEvent, SkillInfo } from "@/lib/opencode/types";
 import { useSettings } from "./settings";
 
 export type Phase = "booting" | "missing" | "unsupported" | "stopped" | "starting" | "ready" | "error";
@@ -17,6 +17,8 @@ interface ConnectionStore {
   stream: StreamStatus;
   agents: AgentInfo[];
   models: ModelInfo[];
+  commands: CommandInfo[];
+  skills: SkillInfo[];
   providers: ProviderInfo[];
   defaultModel: ModelInfo | null;
   catalogLoading: boolean;
@@ -56,6 +58,8 @@ const CATALOG_EVENTS = new Set([
   "credential.switched",
   "models-dev.refreshed",
   "config.updated",
+  "command.updated",
+  "skill.updated",
 ]);
 
 export const useConnection = create<ConnectionStore>((set, get) => ({
@@ -68,6 +72,8 @@ export const useConnection = create<ConnectionStore>((set, get) => ({
   stream: "closed",
   agents: [],
   models: [],
+  commands: [],
+  skills: [],
   providers: [],
   defaultModel: null,
   catalogLoading: false,
@@ -152,13 +158,15 @@ export const useConnection = create<ConnectionStore>((set, get) => ({
     const dir = useSettings.getState().activeProject || undefined;
     set({ catalogLoading: true });
     try {
-      const [agents, models, providers, defaultModel] = await Promise.all([
+      const [agents, models, providers, defaultModel, commands, skills] = await Promise.all([
         client.listAgents(dir),
         client.listModels(dir),
         client.listProviders(dir),
         client.defaultModel(dir).catch(() => null),
+        client.listCommands(dir).catch(() => [] as CommandInfo[]),
+        client.listSkills(dir).catch(() => [] as SkillInfo[]),
       ]);
-      set({ agents, models, providers, defaultModel });
+      set({ agents, models, providers, defaultModel, commands, skills });
     } catch (e) {
       console.error("Failed to load catalog", e);
     } finally {

@@ -35,7 +35,7 @@ export function Toaster() {
           <div
             key={item.id}
             role={item.kind === "error" ? "alert" : "status"}
-            className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-border bg-elevated px-3.5 py-3 text-sm shadow-lg animate-in"
+            className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-border bg-elevated px-3.5 py-3 text-sm shadow-lg anim-toast"
           >
             <Icon
               className={cx(

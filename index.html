@@ -9,6 +9,7 @@
       // Apply the stored theme before first paint to avoid a flash.
       try {
         var t = localStorage.getItem("noryx.theme") || "system";
+        document.documentElement.dataset.accent = localStorage.getItem("noryx.accent") || "violet";
         var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
       } catch (e) {}

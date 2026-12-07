@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, X } from "@/components/icons";
+import { Check, ChevronDown, Loader2, Search, X } from "@/components/icons";
 import { useT } from "@/i18n";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
@@ -100,38 +100,145 @@ export function Switch({
   );
 }
 
+/**
+ * Dropdown styled like the model picker: a button that opens a listbox popover, with a
+ * search box once there are enough options. Fully keyboard operable.
+ */
 export function Select<T extends string | number>({
   value,
   onChange,
   options,
   label,
   className,
+  searchable,
 }: {
   value: T;
   onChange: (v: T) => void;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; hint?: string; icon?: ReactNode }[];
   label: string;
   className?: string;
+  searchable?: boolean;
 }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState(0);
+  const btn = useRef<HTMLButtonElement>(null);
+  const listId = useId();
+  const current = options.find((o) => o.value === value);
+  const showSearch = searchable ?? options.length > 7;
+  const q = query.trim().toLowerCase();
+  const shown = q ? options.filter((o) => o.label.toLowerCase().includes(q) || o.hint?.toLowerCase().includes(q)) : options;
+
+  const openMenu = () => {
+    setQuery("");
+    setIndex(Math.max(0, options.findIndex((o) => o.value === value)));
+    setOpen(true);
+  };
+  const choose = (v: T) => {
+    onChange(v);
+    setOpen(false);
+    btn.current?.focus();
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) return openMenu();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setIndex((i) => (shown.length ? (i + step + shown.length) % shown.length : 0));
+    } else if (e.key === "Enter" && open) {
+      e.preventDefault();
+      const opt = shown[index];
+      if (opt) choose(opt.value);
+    }
+  };
+
+  useEffect(() => {
+    if (open) document.getElementById(`${listId}-${index}`)?.scrollIntoView({ block: "nearest" });
+  }, [index, open, listId]);
+
   return (
-    <select
-      aria-label={label}
-      value={String(value)}
-      onChange={(e) => {
-        const opt = options.find((o) => String(o.value) === e.target.value);
-        if (opt) onChange(opt.value);
-      }}
-      className={cx(
-        "h-9 rounded-lg border border-border bg-elevated px-3 text-sm text-fg outline-none hover:border-border-strong focus:border-accent",
-        className,
-      )}
-    >
-      {options.map((o) => (
-        <option key={String(o.value)} value={String(o.value)}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <>
+      <button
+        ref={btn}
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+        onKeyDown={onKeyDown}
+        className={cx(
+          "inline-flex h-9 min-w-36 max-w-64 items-center justify-between gap-2 rounded-lg border border-border bg-elevated px-3 text-sm text-fg transition-colors hover:border-border-strong",
+          open && "border-accent",
+          className,
+        )}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          {current?.icon && <span className="shrink-0 text-accent [&>svg]:size-4">{current.icon}</span>}
+          <span className="truncate">{current?.label ?? "—"}</span>
+        </span>
+        <ChevronDown className={cx("size-3.5 shrink-0 text-faint transition-transform", open && "rotate-180")} />
+      </button>
+      <Popover anchor={btn.current} open={open} onClose={() => setOpen(false)} placement="bottom-end" className="w-64">
+        {showSearch && (
+          <div className="flex items-center gap-2 border-b border-border px-2 pb-1.5">
+            <Search className="size-3.5 text-faint" />
+            <input
+              autoFocus
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setIndex(0);
+              }}
+              onKeyDown={onKeyDown}
+              placeholder={t("common.search")}
+              aria-label={t("common.search")}
+              aria-controls={listId}
+              className="h-7 flex-1 bg-transparent text-[13px] outline-none placeholder:text-faint"
+            />
+          </div>
+        )}
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          tabIndex={showSearch ? -1 : 0}
+          onKeyDown={onKeyDown}
+          ref={(el) => {
+            if (el && !showSearch && open) el.focus();
+          }}
+          className="max-h-72 overflow-y-auto py-1 outline-none"
+        >
+          {shown.length === 0 && <div className="px-3 py-3 text-center text-[12px] text-faint">{t("common.noMatches")}</div>}
+          {shown.map((o, i) => {
+            const selected = o.value === value;
+            return (
+              <button
+                key={String(o.value)}
+                id={`${listId}-${i}`}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                tabIndex={-1}
+                onMouseMove={() => setIndex(i)}
+                onClick={() => choose(o.value)}
+                className={cx(
+                  "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-[13px]",
+                  i === index && "bg-hover",
+                )}
+              >
+                {o.icon && <span className="shrink-0 text-accent [&>svg]:size-4">{o.icon}</span>}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{o.label}</span>
+                  {o.hint && <span className="block truncate text-[11px] text-faint">{o.hint}</span>}
+                </span>
+                <Check className={cx("size-3.5 shrink-0 text-accent", !selected && "invisible")} />
+              </button>
+            );
+          })}
+        </div>
+      </Popover>
+    </>
   );
 }
 
@@ -212,7 +319,7 @@ export function Dialog({
   const widths = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" };
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 anim-backdrop"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && dismissible) onClose();
       }}
@@ -223,7 +330,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         className={cx(
-          "flex max-h-[min(88vh,820px)] w-full flex-col overflow-hidden rounded-2xl border border-border bg-elevated shadow-2xl",
+          "flex max-h-[min(88vh,820px)] w-full flex-col overflow-hidden rounded-2xl border border-border bg-elevated shadow-2xl anim-dialog",
           widths[size],
         )}
       >
@@ -308,7 +415,7 @@ export function Popover({
       ref={ref}
       style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
       className={cx(
-        "fixed z-50 rounded-xl border border-border bg-elevated p-1 shadow-xl animate-in",
+        "fixed z-50 rounded-xl border border-border bg-elevated p-1 shadow-xl anim-pop",
         className,
       )}
     >

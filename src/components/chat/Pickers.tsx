@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
-import { Bot, Check, ChevronDown, Cpu, Eye, FileText, Search } from "@/components/icons";
+import { Check, ChevronDown, Eye, FileText, Search, agentIcon } from "@/components/icons";
+import { ModelIcon } from "../ModelIcon";
 import { useT } from "@/i18n";
 import { useConnection } from "@/store/connection";
 import { useChat } from "@/store/chat";
@@ -69,7 +70,7 @@ export function ModelPicker({ disabled }: { disabled?: boolean }) {
         className="flex h-7 max-w-52 items-center gap-1.5 rounded-lg px-2 text-[12px] text-muted hover:bg-hover hover:text-fg disabled:opacity-50"
         title={t("composer.model")}
       >
-        <Cpu className="size-3.5 shrink-0" />
+        <ModelIcon model={info ?? ref} className="size-3.5 shrink-0" />
         <span className="truncate">{info?.name ?? ref?.id ?? t("composer.noModel")}</span>
         <ChevronDown className="size-3 shrink-0" />
       </button>
@@ -101,6 +102,7 @@ export function ModelPicker({ disabled }: { disabled?: boolean }) {
                     onClick={() => choose(m)}
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-[13px] hover:bg-hover"
                   >
+                    <ModelIcon model={m} className="size-4 shrink-0 text-muted" />
                     <span className="min-w-0 flex-1 truncate">{m.name}</span>
                     {m.capabilities.input.includes("image") && (
                       <Eye className="size-3.5 text-faint" aria-label={t("composer.supportsImages")} />
@@ -139,6 +141,7 @@ export function AgentPicker({ disabled }: { disabled?: boolean }) {
   const btn = useRef<HTMLButtonElement>(null);
   const visible = agents.filter((a) => !a.hidden && a.mode !== "subagent");
   const currentName = agents.find((a) => a.id === current)?.name ?? current;
+  const CurrentIcon = agentIcon(current);
 
   return (
     <>
@@ -152,7 +155,7 @@ export function AgentPicker({ disabled }: { disabled?: boolean }) {
         title={t("composer.agent")}
         className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12px] text-muted hover:bg-hover hover:text-fg disabled:opacity-50"
       >
-        <Bot className="size-3.5" />
+        <CurrentIcon className="size-3.5" />
         <span>{currentName}</span>
         <ChevronDown className="size-3" />
       </button>
@@ -173,6 +176,7 @@ export function AgentPicker({ disabled }: { disabled?: boolean }) {
               }}
               className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-start hover:bg-hover"
             >
+              <AgentGlyph id={a.id} />
               <div className="min-w-0 flex-1">
                 <div className="text-[13px] font-medium">{a.name}</div>
                 {t(`agents.${a.id}`) !== `agents.${a.id}` && (
@@ -185,5 +189,14 @@ export function AgentPicker({ disabled }: { disabled?: boolean }) {
         </div>
       </Popover>
     </>
+  );
+}
+
+function AgentGlyph({ id }: { id: string }) {
+  const Icon = agentIcon(id);
+  return (
+    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+      <Icon className="size-4" />
+    </span>
   );
 }

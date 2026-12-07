@@ -8,8 +8,10 @@ import { ChatView } from "@/components/chat/ChatView";
 import { SetupScreen } from "@/components/setup/SetupScreen";
 import { ConfirmHost, Toaster } from "@/components/feedback";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { cx } from "@/components/ui";
 import { useT } from "@/i18n";
 import { native } from "@/lib/native";
+import { startDiscordPresence } from "@/store/discord";
 
 const SettingsDialog = lazy(() => import("@/components/settings/SettingsDialog"));
 const SearchDialog = lazy(() => import("@/components/SearchDialog"));
@@ -95,7 +97,17 @@ function MainLayout() {
 
   return (
     <div className="flex h-full">
-      {sidebarOpen && <Sidebar />}
+      {/* The sidebar slides closed instead of disappearing, and keeps its state. */}
+      <div
+        className={cx(
+          "shrink-0 overflow-hidden transition-[width,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+          sidebarOpen ? "w-[272px] opacity-100" : "w-0 opacity-0",
+        )}
+        inert={!sidebarOpen}
+        aria-hidden={!sidebarOpen}
+      >
+        <Sidebar />
+      </div>
       <main className="flex min-w-0 flex-1 flex-col bg-bg">
         <ChatView />
       </main>
@@ -114,6 +126,7 @@ export default function App() {
 
   useGlobalShortcuts();
   useAppearance();
+  useEffect(() => startDiscordPresence(), []);
 
   useEffect(() => {
     void useSettings

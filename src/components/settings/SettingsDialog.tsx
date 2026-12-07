@@ -1,20 +1,8 @@
-import { useEffect, useState } from "react";
-import {
-  Code,
-  Cpu,
-  DiscordIcon,
-  GitHubIcon,
-  Globe,
-  ExternalLink,
-  Gauge,
-  Info,
-  Keyboard,
-  MessageSquare,
-  Plug,
-  Settings2,
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Bot, Brain, Brush, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, ThemeIcon, WrapText, Wrench, X, agentIcon, SunIcon, EyeOff,
 } from "@/components/icons";
 import { LANGUAGES, useT } from "@/i18n";
-import { useSettings, type Theme } from "@/store/settings";
+import { ACCENTS, useSettings, type Accent, type Theme } from "@/store/settings";
 import { useConnection } from "@/store/connection";
 import { modKey, useUi, type SettingsTab } from "@/store/ui";
 import { native, type ReleaseInfo } from "@/lib/native";
@@ -26,21 +14,44 @@ import { useInstaller } from "../setup/SetupScreen";
 import { addProjectFlow } from "../Sidebar";
 import { toast } from "../feedback";
 import { Logo } from "../Logo";
+import { ModelIcon } from "../ModelIcon";
+import { LanguageBadge } from "../LanguageBadge";
 
-const TABS: { id: SettingsTab; icon: typeof Settings2 }[] = [
+const ExtensionsTab = lazy(() => import("./ExtensionsTab"));
+const DiscordTab = lazy(() => import("./DiscordTab"));
+
+const ACCENT_SWATCH: Record<Accent, string> = {
+  violet: "#8b5cf6",
+  blue: "#3b82f6",
+  teal: "#14b8a6",
+  green: "#22c55e",
+  amber: "#f59e0b",
+  orange: "#f97316",
+  rose: "#f43f5e",
+  red: "#ef4444",
+};
+
+const TABS: { id: SettingsTab; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "general", icon: Settings2 },
   { id: "opencode", icon: Cpu },
   { id: "providers", icon: Plug },
+  { id: "extensions", icon: Sparkles },
   { id: "chat", icon: MessageSquare },
+  { id: "discord", icon: DiscordIcon },
   { id: "performance", icon: Gauge },
   { id: "shortcuts", icon: Keyboard },
   { id: "about", icon: Info },
 ];
 
-function Section({ title, children }: { title?: string; children: React.ReactNode }) {
+function Section({ title, icon, children }: { title?: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="mb-6">
-      {title && <h3 className="mb-1 text-[12px] font-medium tracking-wide text-faint uppercase">{title}</h3>}
+      {title && (
+        <h3 className="mb-1 flex items-center gap-1.5 text-[12px] font-medium tracking-wide text-faint uppercase">
+          {icon && <span className="text-accent [&>svg]:size-3.5">{icon}</span>}
+          {title}
+        </h3>
+      )}
       <div className="divide-y divide-border">{children}</div>
     </section>
   );
@@ -54,38 +65,58 @@ function General() {
   const modelValue = s.defaultModel ? `${s.defaultModel.providerID}/${s.defaultModel.id}` : "";
   return (
     <>
-      <Section title={t("settings.appearance")}>
-        <Field label={t("settings.language")}>
+      <Section icon={<Brush />} title={t("settings.appearance")}>
+        <Field label={<IconLabel icon={<Languages />} text={t("settings.language")} />}>
           <Select
             label={t("settings.language")}
             value={s.language}
             onChange={(v) => s.set({ language: v })}
-            options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+            options={LANGUAGES.map((l) => ({ value: l.code, label: l.name, icon: <LanguageBadge code={l.code} /> }))}
           />
         </Field>
-        <Field label={t("settings.theme")}>
+        <Field label={<IconLabel icon={<ThemeIcon />} text={t("settings.theme")} />}>
           <Select<Theme>
             label={t("settings.theme")}
             value={s.theme}
             onChange={(v) => s.set({ theme: v })}
             options={[
-              { value: "system", label: t("settings.themeSystem") },
-              { value: "light", label: t("settings.themeLight") },
-              { value: "dark", label: t("settings.themeDark") },
+              { value: "system", label: t("settings.themeSystem"), icon: <MonitorIcon /> },
+              { value: "light", label: t("settings.themeLight"), icon: <SunIcon /> },
+              { value: "dark", label: t("settings.themeDark"), icon: <ThemeIcon /> },
             ]}
           />
         </Field>
+        <Field label={<IconLabel icon={<Palette />} text={t("settings.accent")} />} hint={t("settings.accentHint")}>
+          <div className="flex flex-wrap justify-end gap-2" role="radiogroup" aria-label={t("settings.accent")}>
+            {ACCENTS.map((a) => (
+              <button
+                key={a}
+                type="button"
+                role="radio"
+                aria-checked={s.accent === a}
+                aria-label={t(`settings.accentName.${a}`)}
+                title={t(`settings.accentName.${a}`)}
+                onClick={() => s.set({ accent: a })}
+                className={cx(
+                  "size-7 rounded-full border-2 transition-transform hover:scale-110",
+                  s.accent === a ? "border-fg" : "border-transparent",
+                )}
+                style={{ background: ACCENT_SWATCH[a] }}
+              />
+            ))}
+          </div>
+        </Field>
       </Section>
-      <Section title={t("settings.startup")}>
-        <Field label={t("settings.autoStart")} hint={t("settings.autoStartHint")}>
+      <Section icon={<Startup />} title={t("settings.startup")}>
+        <Field label={<IconLabel icon={<Startup />} text={t("settings.autoStart")} />} hint={t("settings.autoStartHint")}>
           <Switch label={t("settings.autoStart")} checked={s.autoStartServer} onChange={(v) => s.set({ autoStartServer: v })} />
         </Field>
-        <Field label={t("settings.restoreLast")}>
+        <Field label={<IconLabel icon={<Restore />} text={t("settings.restoreLast")} />}>
           <Switch label={t("settings.restoreLast")} checked={s.restoreLastSession} onChange={(v) => s.set({ restoreLastSession: v })} />
         </Field>
       </Section>
-      <Section title={t("settings.defaults")}>
-        <Field label={t("settings.defaultProject")} hint={<span dir="ltr">{s.defaultProjectDir || t("projects.none")}</span>}>
+      <Section icon={<ChatText />} title={t("settings.defaults")}>
+        <Field label={<IconLabel icon={<Folder />} text={t("settings.defaultProject")} />} hint={<span dir="ltr">{s.defaultProjectDir || t("projects.none")}</span>}>
           <Button
             size="sm"
             onClick={async () => {
@@ -96,7 +127,7 @@ function General() {
             {t("common.change")}
           </Button>
         </Field>
-        <Field label={t("settings.defaultModel")} hint={t("settings.defaultModelHint")}>
+        <Field label={<IconLabel icon={<Cpu />} text={t("settings.defaultModel")} />} hint={t("settings.defaultModelHint")}>
           <Select
             label={t("settings.defaultModel")}
             value={modelValue}
@@ -105,18 +136,23 @@ function General() {
               s.set({ defaultModel: m ? { id: m.id, providerID: m.providerID } : null });
             }}
             options={[
-              { value: "", label: t("settings.serverDefault") },
-              ...models.filter((m) => m.enabled).map((m) => ({ value: `${m.providerID}/${m.id}`, label: m.name })),
+              { value: "", label: t("settings.serverDefault"), icon: <Magic /> },
+              ...models
+                .filter((m) => m.enabled)
+                .map((m) => ({ value: `${m.providerID}/${m.id}`, label: m.name, hint: m.providerID, icon: <ModelIcon model={m} /> })),
             ]}
             className="max-w-56"
           />
         </Field>
-        <Field label={t("settings.defaultAgent")}>
+        <Field label={<IconLabel icon={<Bot />} text={t("settings.defaultAgent")} />}>
           <Select
             label={t("settings.defaultAgent")}
             value={s.defaultAgent}
             onChange={(v) => s.set({ defaultAgent: v })}
-            options={agents.filter((a) => !a.hidden && a.mode !== "subagent").map((a) => ({ value: a.id, label: a.name }))}
+            options={agents.filter((a) => !a.hidden && a.mode !== "subagent").map((a) => {
+              const AgentIcon = agentIcon(a.id);
+              return { value: a.id, label: a.name, icon: <AgentIcon /> };
+            })}
           />
         </Field>
       </Section>
@@ -148,11 +184,11 @@ function OpenCodeTab() {
 
   return (
     <>
-      <Section title={t("opencode.installation")}>
-        <Field label={t("opencode.version")}>
+      <Section icon={<Download />} title={t("opencode.installation")}>
+        <Field label={<IconLabel icon={<Code />} text={t("opencode.version")} />}>
           <span className="text-[13px] text-muted">{c.installation?.version ?? "—"}</span>
         </Field>
-        <Field label={t("opencode.executable")} hint={t(`opencode.source.${c.installation?.source ?? "none"}`)}>
+        <Field label={<IconLabel icon={<Terminal />} text={t("opencode.executable")} />} hint={t(`opencode.source.${c.installation?.source ?? "none"}`)}>
           <span className="block max-w-72 truncate text-[12px] text-muted" dir="ltr" title={c.installation?.path}>
             {c.installation?.path ?? "—"}
           </span>
@@ -172,6 +208,7 @@ function OpenCodeTab() {
                 if (p) setCustomPath(p);
               }}
             >
+              <FileSearch className="size-3.5" />
               {t("common.browse")}
             </Button>
             <Button
@@ -192,12 +229,14 @@ function OpenCodeTab() {
                 }
               }}
             >
+              <Check className="size-3.5" />
               {t("common.apply")}
             </Button>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 py-3.5">
           <Button size="sm" onClick={() => void check()} loading={checking}>
+            <RefreshCw className="size-3.5" />
             {t("opencode.checkUpdates")}
           </Button>
           {latest && (
@@ -218,8 +257,8 @@ function OpenCodeTab() {
         )}
       </Section>
 
-      <Section title={t("opencode.server")}>
-        <Field label={t("opencode.status")}>
+      <Section icon={<Server />} title={t("opencode.server")}>
+        <Field label={<IconLabel icon={<Pulse />} text={t("opencode.status")} />}>
           <span className="flex items-center gap-2 text-[13px]">
             <span
               className={cx(
@@ -231,31 +270,35 @@ function OpenCodeTab() {
           </span>
         </Field>
         {c.server && (
-          <Field label={t("opencode.address")} hint={t("opencode.localOnly")}>
+          <Field label={<IconLabel icon={<Globe />} text={t("opencode.address")} />} hint={t("opencode.localOnly")}>
             <span className="text-[12px] text-muted" dir="ltr">
               {c.server.url} · PID {c.server.pid}
             </span>
           </Field>
         )}
-        <Field label={t("opencode.events")}>
+        <Field label={<IconLabel icon={<StatusIcon />} text={t("opencode.events")} />}>
           <span className="text-[13px] text-muted">{t(`connection.stream.${c.stream}`)}</span>
         </Field>
         <div className="flex flex-wrap gap-2 py-3.5">
           {c.phase === "ready" ? (
             <>
               <Button size="sm" onClick={() => void useConnection.getState().restart()}>
+                <RefreshCw className="size-3.5" />
                 {t("opencode.restart")}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => void useConnection.getState().stop()}>
+                <Square className="size-3.5" />
                 {t("opencode.stop")}
               </Button>
             </>
           ) : (
             <Button size="sm" variant="primary" onClick={() => void useConnection.getState().start()}>
+              <Startup className="size-3.5" />
               {t("opencode.start")}
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={async () => setLogs(await native.serverLogs())}>
+            <ScrollText className="size-3.5" />
             {t("opencode.logs")}
           </Button>
         </div>
@@ -266,7 +309,7 @@ function OpenCodeTab() {
         )}
       </Section>
 
-      <Section title={t("opencode.troubleshooting")}>
+      <Section icon={<Wrench />} title={t("opencode.troubleshooting")}>
         <ul className="list-disc space-y-1.5 py-3 ps-5 text-[13px] text-muted">
           <li>{t("opencode.tip1")}</li>
           <li>{t("opencode.tip2")}</li>
@@ -282,44 +325,44 @@ function ChatTab() {
   const s = useSettings();
   return (
     <>
-      <Section title={t("settings.messages")}>
-        <Field label={t("settings.fontSize")}>
+      <Section icon={<MessageSquare />} title={t("settings.messages")}>
+        <Field label={<IconLabel icon={<TextSize />} text={t("settings.fontSize")} />}>
           <Select
             label={t("settings.fontSize")}
             value={s.fontSize}
             onChange={(v) => s.set({ fontSize: v })}
             options={[
-              { value: "sm", label: t("settings.small") },
-              { value: "md", label: t("settings.medium") },
-              { value: "lg", label: t("settings.large") },
+              { value: "sm", label: t("settings.small"), icon: <TextSize className="!size-3" /> },
+              { value: "md", label: t("settings.medium"), icon: <TextSize className="!size-3.5" /> },
+              { value: "lg", label: t("settings.large"), icon: <TextSize className="!size-4" /> },
             ]}
           />
         </Field>
-        <Field label={t("settings.compact")} hint={t("settings.compactHint")}>
+        <Field label={<IconLabel icon={<Rows />} text={t("settings.compact")} />} hint={t("settings.compactHint")}>
           <Switch label={t("settings.compact")} checked={s.compactMessages} onChange={(v) => s.set({ compactMessages: v })} />
         </Field>
-        <Field label={t("settings.showReasoning")}>
+        <Field label={<IconLabel icon={<Brain />} text={t("settings.showReasoning")} />}>
           <Switch label={t("settings.showReasoning")} checked={s.showReasoning} onChange={(v) => s.set({ showReasoning: v })} />
         </Field>
-        <Field label={t("settings.showTools")} hint={t("settings.showToolsHint")}>
+        <Field label={<IconLabel icon={<Wrench />} text={t("settings.showTools")} />} hint={t("settings.showToolsHint")}>
           <Switch label={t("settings.showTools")} checked={s.showToolDetails} onChange={(v) => s.set({ showToolDetails: v })} />
         </Field>
       </Section>
-      <Section title={t("settings.code")}>
-        <Field label={t("settings.wrapCode")}>
+      <Section icon={<Code />} title={t("settings.code")}>
+        <Field label={<IconLabel icon={<WrapText />} text={t("settings.wrapCode")} />}>
           <Switch label={t("settings.wrapCode")} checked={s.wrapCode} onChange={(v) => s.set({ wrapCode: v })} />
         </Field>
       </Section>
-      <Section title={t("settings.input")}>
-        <Field label={t("settings.enterToSend")} hint={s.enterToSend ? t("settings.enterHintOn") : t("settings.enterHintOff", { mod: modKey })}>
+      <Section icon={<Keyboard />} title={t("settings.input")}>
+        <Field label={<IconLabel icon={<SendIcon />} text={t("settings.enterToSend")} />} hint={s.enterToSend ? t("settings.enterHintOn") : t("settings.enterHintOff", { mod: modKey })}>
           <Switch label={t("settings.enterToSend")} checked={s.enterToSend} onChange={(v) => s.set({ enterToSend: v })} />
         </Field>
-        <Field label={t("settings.maxAttachment")} hint={t("settings.maxAttachmentHint")}>
+        <Field label={<IconLabel icon={<Paperclip />} text={t("settings.maxAttachment")} />} hint={t("settings.maxAttachmentHint")}>
           <Select
             label={t("settings.maxAttachment")}
             value={s.maxAttachmentMB}
             onChange={(v) => s.set({ maxAttachmentMB: v })}
-            options={[5, 10, 20].map((n) => ({ value: n, label: `${n} MB` }))}
+            options={[5, 10, 20].map((n) => ({ value: n, label: `${n} MB`, icon: <Paperclip /> }))}
           />
         </Field>
       </Section>
@@ -332,32 +375,32 @@ function PerformanceTab() {
   const s = useSettings();
   return (
     <>
-      <Section title={t("settings.rendering")}>
-        <Field label={t("settings.liveMarkdown")} hint={t("settings.liveMarkdownHint")}>
+      <Section icon={<MonitorIcon />} title={t("settings.rendering")}>
+        <Field label={<IconLabel icon={<Magic />} text={t("settings.liveMarkdown")} />} hint={t("settings.liveMarkdownHint")}>
           <Switch label={t("settings.liveMarkdown")} checked={s.liveMarkdown} onChange={(v) => s.set({ liveMarkdown: v })} />
         </Field>
-        <Field label={t("settings.historyPage")} hint={t("settings.historyPageHint")}>
+        <Field label={<IconLabel icon={<ScrollIcon />} text={t("settings.historyPage")} />} hint={t("settings.historyPageHint")}>
           <Select
             label={t("settings.historyPage")}
             value={s.historyPageSize}
             onChange={(v) => s.set({ historyPageSize: v })}
-            options={[40, 80, 160].map((n) => ({ value: n, label: String(n) }))}
+            options={[40, 80, 160].map((n) => ({ value: n, label: String(n), icon: <ScrollIcon /> }))}
           />
         </Field>
-        <Field label={t("settings.animations")}>
+        <Field label={<IconLabel icon={<Sparkles />} text={t("settings.animations")} />}>
           <Select
             label={t("settings.animations")}
             value={s.reduceMotion}
             onChange={(v) => s.set({ reduceMotion: v })}
             options={[
-              { value: "system", label: t("settings.animSystem") },
-              { value: "off", label: t("settings.animOn") },
-              { value: "on", label: t("settings.animOff") },
+              { value: "system", label: t("settings.animSystem"), icon: <MonitorIcon /> },
+              { value: "off", label: t("settings.animOn"), icon: <Sparkles /> },
+              { value: "on", label: t("settings.animOff"), icon: <EyeOff /> },
             ]}
           />
         </Field>
       </Section>
-      <Section title={t("settings.background")}>
+      <Section icon={<Pulse />} title={t("settings.background")}>
         <p className="py-3 text-[13px] leading-relaxed text-muted">{t("settings.backgroundNote")}</p>
       </Section>
     </>
@@ -366,23 +409,23 @@ function PerformanceTab() {
 
 function ShortcutsTab() {
   const t = useT();
-  const rows: [string, string[]][] = [
-    [t("shortcuts.new"), [modKey, "N"]],
-    [t("shortcuts.search"), [modKey, "K"]],
-    [t("shortcuts.send"), [modKey, "Enter"]],
-    [t("shortcuts.sendEnter"), ["Enter"]],
-    [t("shortcuts.newline"), ["Shift", "Enter"]],
-    [t("shortcuts.stop"), ["Esc"]],
-    [t("shortcuts.close"), ["Esc"]],
-    [t("shortcuts.settings"), [modKey, ","]],
-    [t("shortcuts.sidebar"), [modKey, "B"]],
+  const rows: [string, string[], React.ReactNode][] = [
+    [t("shortcuts.new"), [modKey, "N"], <SquarePen />],
+    [t("shortcuts.search"), [modKey, "K"], <Search />],
+    [t("shortcuts.send"), [modKey, "Enter"], <SendIcon />],
+    [t("shortcuts.sendEnter"), ["Enter"], <SendIcon />],
+    [t("shortcuts.newline"), ["Shift", "Enter"], <WrapText />],
+    [t("shortcuts.stop"), ["Esc"], <Square />],
+    [t("shortcuts.close"), ["Esc"], <X />],
+    [t("shortcuts.settings"), [modKey, ","], <Settings />],
+    [t("shortcuts.sidebar"), [modKey, "B"], <PanelLeftClose />],
   ];
   return (
     <>
       <Section>
-        {rows.map(([label, keys]) => (
+        {rows.map(([label, keys, icon]) => (
           <div key={label} className="flex items-center justify-between py-2.5 text-[13px]">
-            <span>{label}</span>
+            <IconLabel icon={icon} text={label} />
             <span className="flex gap-1" dir="ltr">
               {keys.map((k) => (
                 <Kbd key={k}>{k}</Kbd>
@@ -391,7 +434,7 @@ function ShortcutsTab() {
           </div>
         ))}
       </Section>
-      <Section title={t("help.title")}>
+      <Section icon={<CircleHelp />} title={t("help.title")}>
         <div className="flex flex-wrap gap-2 py-3">
           <Button size="sm" onClick={() => void native.openUrl(BRAND.opencode.docs)}>
             <ExternalLink className="size-3.5" />
@@ -447,7 +490,7 @@ function AboutTab() {
           </div>
         </div>
       </div>
-      <Section title={t("about.links")}>
+      <Section icon={<Globe />} title={t("about.links")}>
         <Field label={<IconLabel icon={<Code />} text={t("about.builtWith")} />}>
           <span className="text-[13px] text-muted">{t("about.stack")}</span>
         </Field>
@@ -458,12 +501,12 @@ function AboutTab() {
           {link(t("about.join"), BRAND.discord)}
         </Field>
       </Section>
-      <Section title={t("about.opencode")}>
+      <Section icon={<Cpu />} title={t("about.opencode")}>
         <p className="py-3 text-[13px] leading-relaxed text-muted">
           {t("about.opencodeNote")} {link("opencode.ai", BRAND.opencode.website)}
         </p>
       </Section>
-      <Section title={t("about.thirdParty")}>
+      <Section icon={<Grid />} title={t("about.thirdParty")}>
         {THIRD_PARTY.map(([name, license, url]) => (
           <div key={name} className="flex items-center justify-between gap-4 py-2 text-[13px]">
             <span>{link(name, url)}</span>
@@ -483,7 +526,7 @@ export default function SettingsDialog() {
   const phase = useConnection((s) => s.phase);
 
   useEffect(() => {
-    if (tab === "providers" && phase !== "ready") useUi.getState().openSettings("opencode");
+    if ((tab === "providers" || tab === "extensions") && phase !== "ready") useUi.getState().openSettings("opencode");
   }, [tab, phase]);
 
   return (
@@ -496,7 +539,7 @@ export default function SettingsDialog() {
               type="button"
               role="tab"
               aria-selected={tab === id}
-              disabled={id === "providers" && phase !== "ready"}
+              disabled={(id === "providers" || id === "extensions") && phase !== "ready"}
               onClick={() => useUi.getState().openSettings(id)}
               className={cx(
                 "mb-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] disabled:opacity-40",
@@ -508,7 +551,7 @@ export default function SettingsDialog() {
             </button>
           ))}
         </nav>
-        <div className="min-w-0 flex-1 overflow-y-auto px-6 py-5" role="tabpanel">
+        <div key={tab} className="anim-tab min-w-0 flex-1 overflow-y-auto px-6 py-5" role="tabpanel">
           {tab === "general" && <General />}
           {tab === "opencode" && <OpenCodeTab />}
           {tab === "providers" && (
@@ -521,6 +564,10 @@ export default function SettingsDialog() {
           {tab === "performance" && <PerformanceTab />}
           {tab === "shortcuts" && <ShortcutsTab />}
           {tab === "about" && <AboutTab />}
+          <Suspense fallback={null}>
+            {tab === "extensions" && <ExtensionsTab />}
+            {tab === "discord" && <DiscordTab />}
+          </Suspense>
         </div>
       </div>
     </Dialog>

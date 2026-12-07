@@ -1,4 +1,5 @@
 mod detect;
+mod discord;
 mod install;
 mod server;
 mod settings;
@@ -36,6 +37,20 @@ fn focus_main(app: &AppHandle) {
         let _ = w.show();
         let _ = w.set_focus();
     }
+}
+
+#[tauri::command]
+fn discord_set(
+    app: AppHandle,
+    discord: State<'_, discord::DiscordState>,
+    presence: discord::Presence,
+) -> Result<(), String> {
+    discord.set(&app, presence)
+}
+
+#[tauri::command]
+fn discord_clear(discord: State<'_, discord::DiscordState>) {
+    discord.clear();
 }
 
 #[tauri::command]
@@ -166,6 +181,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(server_state)
         .manage(launch)
+        .manage(discord::DiscordState::default())
         .invoke_handler(tauri::generate_handler![
             detect_opencode,
             check_opencode_path,
@@ -180,12 +196,15 @@ pub fn run() {
             validate_directory,
             home_directory,
             take_launch_path,
+            discord_set,
+            discord_clear,
         ])
         .build(tauri::generate_context!())
         .expect("error while building NoryxGUI")
-        .run(move |_app, event| {
+        .run(move |app, event| {
             if let RunEvent::Exit = event {
                 exit_state.kill_blocking();
+                app.state::<discord::DiscordState>().shutdown();
             }
         });
 }

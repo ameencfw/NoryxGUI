@@ -11,6 +11,7 @@ import {
   FolderPlus,
   MoreHorizontal,
   PanelLeftClose,
+  RotateCcw,
   Search,
   Settings,
   SquarePen,
@@ -283,7 +284,7 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="flex w-[272px] shrink-0 flex-col border-e border-border bg-panel" aria-label={t("sidebar.label")}>
+    <aside className="flex h-full w-[272px] shrink-0 flex-col border-e border-border bg-panel" aria-label={t("sidebar.label")}>
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <Logo className="size-6" />
         <span className="flex-1 text-[14px] font-semibold tracking-tight">{BRAND.name}</span>
@@ -317,7 +318,10 @@ export function Sidebar() {
       </div>
 
       <div className="px-3 pb-2">
-        <div className="mb-1.5 px-1 text-[11px] font-medium tracking-wide text-faint uppercase">{t("sidebar.project")}</div>
+        <div className="mb-1.5 flex items-center gap-1.5 px-1 text-[11px] font-medium tracking-wide text-faint uppercase">
+          <Folder className="size-3" />
+          {t("sidebar.project")}
+        </div>
         <ProjectSwitcher />
       </div>
 
@@ -365,7 +369,7 @@ export function Sidebar() {
           <div className="mx-1 rounded-lg bg-danger-soft px-3 py-2 text-[12px] text-danger">
             {t("sidebar.loadError")}
             <button type="button" className="ms-1 underline" onClick={() => void useChat.getState().loadSessions()}>
-              {t("common.retry")}
+              <RotateCcw className="inline size-3" /> {t("common.retry")}
             </button>
           </div>
         )}

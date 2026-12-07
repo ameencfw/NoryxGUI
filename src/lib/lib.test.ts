@@ -87,3 +87,61 @@ describe("settings sanitize", () => {
     expect(s.projects).toEqual([]);
   });
 });
+
+import { filterItems, parseCommand, slashQuery } from "./slash";
+import { fillTemplate } from "./presence";
+
+describe("slash menu", () => {
+  it("opens only while typing the leading /word", () => {
+    expect(slashQuery("/", 1)).toBe("");
+    expect(slashQuery("/rev", 4)).toBe("rev");
+    expect(slashQuery("/review now", 11)).toBeNull();
+    expect(slashQuery("hello /x", 8)).toBeNull();
+  });
+  it("parses known commands with their arguments", () => {
+    expect(parseCommand("/review src/app.ts please", ["review"])).toEqual({ name: "review", args: "src/app.ts please" });
+    expect(parseCommand("/review", ["review"])).toEqual({ name: "review", args: "" });
+    expect(parseCommand("/unknown thing", ["review"])).toBeNull();
+    expect(parseCommand("review", ["review"])).toBeNull();
+  });
+  it("ranks name prefix matches first", () => {
+    const items = [{ name: "deploy", description: "ship it" }, { name: "review" }, { name: "pre-review" }];
+    expect(filterItems(items, "rev").map((i) => i.name)).toEqual(["review", "pre-review"]);
+    expect(filterItems(items, "ship").map((i) => i.name)).toEqual(["deploy"]);
+  });
+});
+
+describe("presence templates", () => {
+  it("fills placeholders", () => {
+    expect(fillTemplate("Coding with {model}", { model: "GPT-5" })).toBe("Coding with GPT-5");
+  });
+  it("drops empty values and dangling separators", () => {
+    expect(fillTemplate("{status} · {project}", { status: "Idle" })).toBe("Idle");
+    expect(fillTemplate("{project} · {status}", { status: "Idle" })).toBe("Idle");
+    expect(fillTemplate("{model} | {agent} | {project}", { model: "M", project: "P" })).toBe("M | P");
+  });
+  it("leaves unknown placeholders as typed", () => {
+    expect(fillTemplate("Hi {friend}", {})).toBe("Hi {friend}");
+  });
+});
+
+import { modelGlyph } from "@/components/ModelIcon";
+import { RiOpenaiFill } from "react-icons/ri";
+import { SiAnthropic, SiDeepseek, SiGooglegemini, SiOpencode, SiXiaomi } from "react-icons/si";
+
+describe("model icons", () => {
+  it("matches models to their brand", () => {
+    expect(modelGlyph({ id: "claude-sonnet-5-5", providerID: "anthropic" })).toBe(SiAnthropic);
+    expect(modelGlyph({ id: "gpt-5", providerID: "openrouter" })).toBe(RiOpenaiFill);
+    expect(modelGlyph({ id: "o3", providerID: "openai" })).toBe(RiOpenaiFill);
+    expect(modelGlyph({ id: "deepseek-v4.1-flash-free", providerID: "opencode" })).toBe(SiDeepseek);
+    expect(modelGlyph({ id: "gemini-3-pro", providerID: "google" })).toBe(SiGooglegemini);
+    expect(modelGlyph({ id: "mimo-v2.6-flash-free", providerID: "opencode" })).toBe(SiXiaomi);
+  });
+  it("falls back to the provider, then a generic icon", () => {
+    expect(modelGlyph({ id: "big-pickle", providerID: "opencode" })).toBe(SiOpencode);
+    expect(modelGlyph({ id: "solo-model", providerID: "someone" })).not.toBe(SiOpencode);
+    // "pro" and "nemo" must not be mistaken for OpenAI's o-series
+    expect(modelGlyph({ id: "foo-pro", providerID: "x-ai-lab" })).not.toBe(RiOpenaiFill);
+  });
+});

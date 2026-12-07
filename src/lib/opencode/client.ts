@@ -1,5 +1,9 @@
 import type {
   AgentInfo,
+  CommandInfo,
+  McpServer,
+  PluginInfo,
+  SkillInfo,
   Cursor,
   FileAttachmentInput,
   FormInfo,
@@ -141,10 +145,27 @@ export class OpenCodeClient {
     });
   }
 
-  prompt(id: string, input: { text: string; files?: FileAttachmentInput[]; messageID?: string }) {
+  prompt(id: string, input: { text: string; files?: FileAttachmentInput[]; skills?: string[]; messageID?: string }) {
     return this.request<{ data: { id: string } }>("POST", `/api/session/${id}/prompt`, {
-      body: { text: input.text, files: input.files?.length ? input.files : undefined, id: input.messageID },
+      body: {
+        text: input.text,
+        files: input.files?.length ? input.files : undefined,
+        skills: input.skills?.length ? input.skills.map((s) => ({ id: s })) : undefined,
+        id: input.messageID,
+      },
     }).then((r) => r.data);
+  }
+
+  /** Runs a named OpenCode command (custom `/command`) with the rest of the message as its text. */
+  runCommand(id: string, input: { name: string; text: string; files?: FileAttachmentInput[]; skills?: string[] }) {
+    return this.request<void>("POST", `/api/session/${id}/command`, {
+      body: {
+        name: input.name,
+        text: input.text,
+        files: input.files?.length ? input.files : undefined,
+        skills: input.skills?.length ? input.skills.map((s) => ({ id: s })) : undefined,
+      },
+    });
   }
 
   interrupt(id: string) {
@@ -196,6 +217,41 @@ export class OpenCodeClient {
   // ── Catalog ────────────────────────────────────────────────────────────
   listAgents(directory?: string) {
     return this.request<{ data: AgentInfo[] }>("GET", "/api/agent", { directory }).then((r) => r.data);
+  }
+
+  listCommands(directory?: string) {
+    return this.request<{ data: CommandInfo[] }>("GET", "/api/command", { directory }).then((r) => r.data);
+  }
+
+  listSkills(directory?: string) {
+    return this.request<{ data: SkillInfo[] }>("GET", "/api/skill", { directory }).then((r) => r.data);
+  }
+
+  listPlugins(directory?: string) {
+    return this.request<{ data: PluginInfo[] }>("GET", "/api/plugin", { directory }).then((r) => r.data);
+  }
+
+  /** Asks package plugins whether updates exist; returns the refreshed list. */
+  checkPlugins(directory?: string) {
+    return this.request<{ data: PluginInfo[] }>("POST", "/api/plugin/check", { directory, body: { target: null } }).then(
+      (r) => r.data,
+    );
+  }
+
+  updatePlugins(targets: string[], directory?: string) {
+    return this.request<void>("POST", "/api/plugin/update", { directory, body: { targets } });
+  }
+
+  listMcp(directory?: string) {
+    return this.request<{ data: McpServer[] }>("GET", "/api/mcp", { directory }).then((r) => r.data);
+  }
+
+  setMcpConnected(name: string, connected: boolean, directory?: string) {
+    return this.request<void>(
+      "POST",
+      `/api/experimental/mcp/${encodeURIComponent(name)}/${connected ? "connect" : "disconnect"}`,
+      { directory },
+    );
   }
 
   listModels(directory?: string) {

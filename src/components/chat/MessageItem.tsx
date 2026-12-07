@@ -1,17 +1,17 @@
 import { memo, useState } from "react";
 import {
   AlertCircle,
-  Bot,
+  agentIcon,
   Brain,
   Check,
   ChevronRight,
   Clock,
   Copy,
-  Cpu,
   FileText,
   Pencil,
   RotateCcw,
   Terminal,
+  Sparkles,
   Timer,
   Tokens,
 } from "@/components/icons";
@@ -23,6 +23,7 @@ import { formatBytes, formatDuration, formatNumber, formatTime } from "@/lib/for
 import { isImage } from "@/lib/attachments";
 import { IconButton, Spinner, cx } from "../ui";
 import { Markdown, copyText } from "./Markdown";
+import { ModelIcon } from "../ModelIcon";
 import { ToolCall } from "./ToolCall";
 
 function CopyButton({ text }: { text: string }) {
@@ -42,6 +43,19 @@ function CopyButton({ text }: { text: string }) {
     >
       {done ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
     </IconButton>
+  );
+}
+
+function SkillChip({ id }: { id: string }) {
+  const skill = useConnection((s) => s.skills.find((x) => x.id === id));
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-lg bg-warning-soft px-2 py-1 text-[12px] font-medium text-warning"
+      title={skill?.description}
+    >
+      <Sparkles className="size-3.5" />
+      {skill?.name ?? id}
+    </span>
   );
 }
 
@@ -92,6 +106,13 @@ const UserBubble = memo(function UserBubble({
           ))}
         </div>
       )}
+      {!!msg.skills?.length && (
+        <div className="flex max-w-[85%] flex-wrap justify-end gap-1.5">
+          {msg.skills.map((sk) => (
+            <SkillChip key={sk.id} id={sk.id} />
+          ))}
+        </div>
+      )}
       {msg.text && (
         <div
           className={cx(
@@ -133,11 +154,11 @@ function Reasoning({ block, live }: { block: ReasoningBlock; live: boolean }) {
         className="flex items-center gap-1.5 text-[13px] text-muted hover:text-fg"
       >
         <Brain className="size-3.5" />
-        {live ? t("chat.thinking") : seconds ? t("chat.thoughtFor", { count: seconds }) : t("chat.thoughts")}
+        {live ? <span className="shimmer-text">{t("chat.thinking")}</span> : seconds ? t("chat.thoughtFor", { count: seconds }) : t("chat.thoughts")}
         <ChevronRight className={cx("size-3.5 transition-transform rtl:-scale-x-100", open && "rotate-90")} />
       </button>
       {open && (
-        <div className="selectable mt-1.5 border-s-2 border-border ps-3 text-[13px] leading-relaxed whitespace-pre-wrap text-muted">
+        <div className="anim-pop selectable mt-1.5 border-s-2 border-border ps-3 text-[13px] leading-relaxed whitespace-pre-wrap text-muted">
           {block.text}
         </div>
       )}
@@ -160,18 +181,19 @@ const AssistantBody = memo(function AssistantBody({
   const models = useConnection((s) => s.models);
   const modelName = models.find((m) => m.id === msg.model.id && m.providerID === msg.model.providerID)?.name ?? msg.model.id;
   const lastIdx = msg.content.length - 1;
+  const AgentIcon = agentIcon(msg.agent);
 
   return (
     <div className="min-w-0">
       {showHeader && (
         <div className="mb-1.5 flex items-center gap-3 text-[12px] text-faint">
           <span className="flex items-center gap-1 font-medium text-muted capitalize">
-            <Bot className="size-3.5 text-accent" />
+            <AgentIcon className="size-3.5 text-accent" />
             {msg.agent}
           </span>
           {modelName && (
             <span className="flex items-center gap-1">
-              <Cpu className="size-3.5" />
+              <ModelIcon model={{ ...msg.model, name: modelName }} className="size-3.5" />
               {modelName}
             </span>
           )}
@@ -195,7 +217,11 @@ const AssistantBody = memo(function AssistantBody({
       })}
       {live && msg.content.length === 0 && (
         <div className="flex items-center gap-2 py-1 text-[13px] text-muted">
-          <Spinner className="size-3.5 text-accent" />
+          <span className="typing-dots text-accent" aria-hidden>
+            <span />
+            <span />
+            <span />
+          </span>
           {t("chat.working")}
         </div>
       )}
@@ -245,7 +271,9 @@ export interface RowProps {
 export const MessageRow = memo(function MessageRow({ msg, prev, isLast, busy, turnText, onEdit, onRetry, onImage }: RowProps) {
   const t = useT();
   const compact = useSettings((s) => s.compactMessages);
-  const pad = compact ? "py-1.5" : "py-3";
+  // Only freshly created messages animate, so scrolling through history stays calm.
+  const fresh = Date.now() - msg.time.created < 4000;
+  const pad = cx(compact ? "py-1.5" : "py-3", fresh && "anim-message");
 
   switch (msg.type) {
     case "user":

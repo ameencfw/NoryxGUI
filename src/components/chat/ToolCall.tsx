@@ -101,7 +101,7 @@ export const ToolCall = memo(function ToolCall({ tool }: { tool: ToolBlock }) {
         <div className="selectable border-t border-border px-3 py-2 text-[12px] text-danger">{state.error.message}</div>
       )}
       {open && showDetails && (
-        <div className="space-y-2 border-t border-border px-3 py-2.5" dir="ltr">
+        <div className="anim-pop space-y-2 border-t border-border px-3 py-2.5" dir="ltr">
           <div>
             <div className="mb-1 text-[11px] font-medium text-faint uppercase">{t("tool.input")}</div>
             <pre className="selectable max-h-60 overflow-auto rounded-lg bg-code p-2.5 font-mono text-[12px] whitespace-pre-wrap">

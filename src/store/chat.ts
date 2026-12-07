@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { applyEvent, isMessageEvent, mergeLatest } from "@/lib/opencode/reduce";
+import { parseCommand } from "@/lib/slash";
 import type {
   FileAttachmentInput,
   FormInfo,
@@ -33,6 +34,7 @@ export interface OutgoingAttachment {
 export interface FailedSend {
   text: string;
   attachments: OutgoingAttachment[];
+  skills: string[];
   error: string;
 }
 
@@ -52,7 +54,7 @@ interface ChatStore {
   draftModel: ModelRef | null;
   draftAgent: string;
   /** Text pushed into the composer (edit & resend). */
-  composerSeed: { text: string; attachments: OutgoingAttachment[]; nonce: number } | null;
+  composerSeed: { text: string; attachments: OutgoingAttachment[]; skills?: string[]; nonce: number } | null;
 
   loadSessions: () => Promise<void>;
   loadArchived: () => Promise<void>;
@@ -60,7 +62,8 @@ interface ChatStore {
   newConversation: () => void;
   loadOlder: (id: string) => Promise<void>;
   reloadThread: (id: string) => Promise<void>;
-  send: (text: string, attachments: OutgoingAttachment[]) => Promise<void>;
+  /** Sends a message (or runs a /command). `skills` are skill ids attached to the message. */
+  send: (text: string, attachments: OutgoingAttachment[], skills?: string[]) => Promise<void>;
   retryFailed: (sessionID: string) => Promise<void>;
   cancel: () => Promise<void>;
   /** Rewinds to before `msg` and loads it into the composer. File changes are only undone when asked. */
@@ -264,7 +267,7 @@ export const useChat = create<ChatStore>((set, get) => ({
     }
   },
 
-  async send(text, attachments) {
+  async send(text, attachments, skills = []) {
     const settings = useSettings.getState();
     let id = get().activeId;
     const c = client();
@@ -286,12 +289,33 @@ export const useChat = create<ChatStore>((set, get) => ({
     }
 
     const sid = id;
+
+    // "/name args" for a known OpenCode command runs that command. Its expanded prompt
+    // arrives through the event stream, so nothing is added optimistically.
+    const command = parseCommand(
+      text,
+      useConnection.getState().commands.map((cmd) => cmd.name),
+    );
+    if (command) {
+      set((st) => ({ busy: { ...st.busy, [sid]: true }, failed: { ...st.failed, [sid]: undefined } }));
+      try {
+        await c.runCommand(sid, { name: command.name, text: command.args, files, skills });
+      } catch (e) {
+        set((st) => ({
+          busy: { ...st.busy, [sid]: false },
+          failed: { ...st.failed, [sid]: { text, attachments, skills, error: errorText(e) } },
+        }));
+      }
+      return;
+    }
+
     const tempId = `local_${Date.now()}`;
     const optimistic: UserMessage = {
       id: tempId,
       type: "user",
       text,
       files: attachments.map(toStored),
+      skills: skills.map((s) => ({ id: s })),
       time: { created: Date.now() },
       metadata: { pending: true },
     };
@@ -305,7 +329,7 @@ export const useChat = create<ChatStore>((set, get) => ({
     });
 
     try {
-      const res = await c.prompt(sid, { text, files });
+      const res = await c.prompt(sid, { text, files, skills });
       // Swap the temporary id for the server's id (unless the event already added it).
       set((st) => {
         const thread = st.threads[sid];
@@ -321,7 +345,7 @@ export const useChat = create<ChatStore>((set, get) => ({
         return {
           threads: { ...st.threads, [sid]: { ...thread, messages: thread.messages.filter((m) => m.id !== tempId) } },
           busy: { ...st.busy, [sid]: false },
-          failed: { ...st.failed, [sid]: { text, attachments, error: errorText(e) } },
+          failed: { ...st.failed, [sid]: { text, attachments, skills, error: errorText(e) } },
         };
       });
     }
@@ -331,7 +355,7 @@ export const useChat = create<ChatStore>((set, get) => ({
     const f = get().failed[sessionID];
     if (!f) return;
     set((st) => ({ failed: { ...st.failed, [sessionID]: undefined } }));
-    await get().send(f.text, f.attachments);
+    await get().send(f.text, f.attachments, f.skills);
   },
 
   async cancel() {
@@ -353,6 +377,7 @@ export const useChat = create<ChatStore>((set, get) => ({
       composerSeed: {
         text: msg.text,
         attachments: (msg.files ?? []).map(storedToAttachment),
+        skills: (msg.skills ?? []).map((sk) => sk.id),
         nonce: Date.now(),
       },
     });
@@ -369,7 +394,11 @@ export const useChat = create<ChatStore>((set, get) => ({
     await client().revertTo(id, lastUser.id);
     set((st) => ({ threads: { ...st.threads, [id]: emptyThread() } }));
     await get().reloadThread(id);
-    await get().send(lastUser.text, (lastUser.files ?? []).map(storedToAttachment));
+    await get().send(
+      lastUser.text,
+      (lastUser.files ?? []).map(storedToAttachment),
+      (lastUser.skills ?? []).map((sk) => sk.id),
+    );
   },
 
   async setModel(model) {

@@ -1,9 +1,14 @@
 import { create } from "zustand";
 import { isLanguage, setLanguage, type Language } from "@/i18n";
+import { DEFAULT_DETAILS, DEFAULT_STATE } from "@/lib/presence";
 import { native } from "@/lib/native";
 import type { ModelRef } from "@/lib/opencode/types";
 
 export type Theme = "system" | "light" | "dark";
+
+/** Accent colors the user can pick in Settings → General. Values live in styles.css. */
+export const ACCENTS = ["violet", "blue", "teal", "green", "amber", "orange", "rose", "red"] as const;
+export type Accent = (typeof ACCENTS)[number];
 
 export interface Project {
   path: string;
@@ -36,6 +41,12 @@ export interface Settings {
   activeProject: string;
   lastSessionId: string;
   favoriteSessions: string[];
+  accent: Accent;
+  discordEnabled: boolean;
+  discordDetails: string;
+  discordState: string;
+  discordShowTime: boolean;
+  discordShowButton: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -62,6 +73,12 @@ export const DEFAULT_SETTINGS: Settings = {
   activeProject: "",
   lastSessionId: "",
   favoriteSessions: [],
+  accent: "violet",
+  discordEnabled: true,
+  discordDetails: DEFAULT_DETAILS,
+  discordState: DEFAULT_STATE,
+  discordShowTime: true,
+  discordShowButton: true,
 };
 
 interface SettingsStore extends Settings {
@@ -98,8 +115,18 @@ export function sanitize(raw: Record<string, unknown>): Settings {
   const s = out as unknown as Settings;
   if (!isLanguage(s.language)) s.language = "en";
   if (!["system", "light", "dark"].includes(s.theme)) s.theme = "system";
+  if (!(ACCENTS as readonly string[]).includes(s.accent)) s.accent = "violet";
   s.projects = s.projects.filter((p) => p && typeof p.path === "string" && typeof p.name === "string");
   return s;
+}
+
+export function applyAccent(accent: Accent) {
+  document.documentElement.dataset.accent = accent;
+  try {
+    localStorage.setItem("noryx.accent", accent);
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 export function applyTheme(theme: Theme) {
@@ -126,6 +153,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     set(patch);
     if (patch.language) setLanguage(patch.language);
     if (patch.theme) applyTheme(patch.theme);
+    if (patch.accent) applyAccent(patch.accent);
     if (get().loaded) persist(get());
   },
 
@@ -140,6 +168,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     set({ ...s, loaded: true });
     setLanguage(s.language);
     applyTheme(s.theme);
+    applyAccent(s.accent);
   },
 
   addProject(path) {

@@ -72,6 +72,33 @@ import {
   Trash,
   Warning2,
   WifiSquare,
+  Moon as IxMoon,
+  Sun1 as IxSun1,
+  Brush2 as IxBrush2,
+  Colorfilter as IxColorfilter,
+  Flash as IxFlash,
+  Text as IxText,
+  TextalignLeft as IxTextalignLeft,
+  RowVertical as IxRowVertical,
+  Layer as IxLayer,
+  MagicStar as IxMagicStar,
+  Repeat as IxRepeat,
+  Monitor as IxMonitor,
+  Driver as IxDriver,
+  Activity as IxActivity,
+  Lock as IxLock,
+  ShieldTick as IxShieldTick,
+  EyeSlash as IxEyeSlash,
+  Element3 as IxElement3,
+  Status as IxStatus,
+  MessageText1 as IxMessageText1,
+  Send2 as IxSend2,
+  Diagram as IxDiagram,
+  Hierarchy as IxHierarchy,
+  Notification as IxNotification,
+  Scroll as IxScroll,
+  Category2 as IxCategory2,
+  Map1 as IxMap1,
 } from "iconsax-react";
 
 type Variant = "Linear" | "Outline" | "Broken" | "Bold" | "Bulk" | "TwoTone";
@@ -175,6 +202,49 @@ export const Gauge = wrap(Speedometer);
 export const Plug = wrap(CloudConnection);
 
 export const Code = wrap(Code1);
+
+// Settings, setup and actions
+export const ThemeIcon = wrap(IxMoon);
+export const SunIcon = wrap(IxSun1);
+export const Palette = wrap(IxColorfilter);
+export const Brush = wrap(IxBrush2);
+export const Startup = wrap(IxFlash);
+export const TextSize = wrap(IxText);
+export const WrapText = wrap(IxTextalignLeft);
+export const Rows = wrap(IxRowVertical);
+export const Layers = wrap(IxLayer);
+export const Magic = wrap(IxMagicStar);
+export const Restore = wrap(IxRepeat);
+export const MonitorIcon = wrap(IxMonitor);
+export const Server = wrap(IxDriver);
+export const Pulse = wrap(IxActivity);
+export const LockIcon = wrap(IxLock);
+export const ShieldCheck = wrap(IxShieldTick);
+export const EyeOff = wrap(IxEyeSlash);
+export const Grid = wrap(IxElement3);
+export const StatusIcon = wrap(IxStatus);
+export const ChatText = wrap(IxMessageText1);
+export const SendIcon = wrap(IxSend2);
+export const DiagramIcon = wrap(IxDiagram);
+export const Tree = wrap(IxHierarchy);
+export const Bell = wrap(IxNotification);
+export const ScrollIcon = wrap(IxScroll);
+export const Categories = wrap(IxCategory2);
+
+/** Icon for an OpenCode agent: Build writes code, Plan maps things out, Explore searches. */
+export const PlanIcon = wrap(IxMap1);
+export function agentIcon(id: string | undefined): Icon {
+  switch ((id ?? "").toLowerCase()) {
+    case "build":
+      return Code;
+    case "plan":
+      return PlanIcon;
+    case "explore":
+      return Search;
+    default:
+      return Bot;
+  }
+}
 
 // Usage & time
 export const Tokens = wrap(Chart);

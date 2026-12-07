@@ -10,6 +10,14 @@ export const BRAND = {
   github: "https://github.com/ameencfw",
   repository: "https://github.com/ameencfw/NoryxGUI",
   discord: (import.meta.env.VITE_DISCORD_URL as string | undefined) || "https://discord.gg/ru53rm6GyW",
+  /**
+   * Discord Rich Presence: the Application ID from https://discord.com/developers/applications.
+   * Rich Presence stays off until this is set (or VITE_DISCORD_APP_ID at build time).
+   */
+  discordAppId: (import.meta.env.VITE_DISCORD_APP_ID as string | undefined) || "1579356123213860906",
+  /** Shown as the large image on Discord profiles. Must be a public https URL. */
+  presenceImage: "https://amtixdev.xyz/assets/img/noryxgui.png",
+  productPage: "https://amtixdev.xyz/NoryxGUI",
   license: "MIT",
   opencode: {
     website: "https://opencode.ai",

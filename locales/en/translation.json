@@ -12,7 +12,9 @@
     "delete": "Delete",
     "retry": "Retry",
     "save": "Save",
-    "saved": "Saved"
+    "saved": "Saved",
+    "search": "Search",
+    "noMatches": "No matches"
   },
   "time": {
     "justNow": "just now"
@@ -323,7 +325,9 @@
       "chat": "Chat",
       "performance": "Performance",
       "shortcuts": "Shortcuts & help",
-      "about": "About"
+      "about": "About",
+      "extensions": "Skills & plugins",
+      "discord": "Discord"
     },
     "appearance": "Appearance",
     "language": "Language",
@@ -369,7 +373,19 @@
     "animOn": "Always on",
     "animOff": "Reduced",
     "background": "Background activity",
-    "backgroundNote": "NoryxGUI doesn't poll in the background. It receives live updates from OpenCode over a single local connection, and stops its OpenCode server when you close the app. Nothing is sent to NoryxGUI's developers."
+    "backgroundNote": "NoryxGUI doesn't poll in the background. It receives live updates from OpenCode over a single local connection, and stops its OpenCode server when you close the app. Nothing is sent to NoryxGUI's developers.",
+    "accent": "Accent color",
+    "accentHint": "Used for buttons, links and highlights.",
+    "accentName": {
+      "violet": "Violet",
+      "blue": "Blue",
+      "teal": "Teal",
+      "green": "Green",
+      "amber": "Amber",
+      "orange": "Orange",
+      "rose": "Rose",
+      "red": "Red"
+    }
   },
   "shortcuts": {
     "new": "New conversation",
@@ -409,5 +425,98 @@
     "detecting": "Looking for OpenCode…",
     "preparing": "Getting things ready…",
     "version": "OpenCode {version}"
+  },
+  "slash": {
+    "label": "Commands and skills",
+    "commands": "Commands",
+    "skills": "Skills",
+    "runsCommand": "Runs /{name}",
+    "removeSkill": "Remove {name}",
+    "open": "Commands and skills"
+  },
+  "discord": {
+    "status": {
+      "working": "Working on code",
+      "idle": "Idle",
+      "browsing": "Browsing"
+    },
+    "button": "Get NoryxGUI",
+    "title": "Discord Rich Presence",
+    "enable": "Show on Discord",
+    "state": {
+      "off": "Off",
+      "connecting": "Connecting to Discord…",
+      "connected": "Showing on your Discord profile",
+      "unavailable": "Discord isn’t running",
+      "no-app-id": "Not set up in this build"
+    },
+    "noAppId": "This build has no Discord application ID, so nothing is shown on Discord yet.",
+    "details": "First line",
+    "stateLine": "Second line",
+    "placeholders": "Placeholders",
+    "placeholdersHint": "Click one to add it where your cursor is. Empty values are skipped.",
+    "ph": {
+      "model": "Model name",
+      "provider": "AI provider",
+      "agent": "Agent (Build, Plan…)",
+      "project": "Project folder name",
+      "conversation": "Conversation title",
+      "status": "Working, idle or browsing",
+      "tokens": "Tokens used in this conversation",
+      "cost": "Cost of this conversation",
+      "app": "NoryxGUI",
+      "version": "App version"
+    },
+    "preview": "Preview",
+    "playing": "Playing",
+    "elapsed": "{time} elapsed",
+    "showTime": "Show elapsed time",
+    "showButton": "Show a download button",
+    "showButtonHint": "Lets friends open the NoryxGUI page from your profile.",
+    "reset": "Reset to default",
+    "buttonLink": "Open the page the button links to",
+    "privacy": "Everyone who can see your Discord profile can see this. {project} and {conversation} show folder and chat names."
+  },
+  "ext": {
+    "intro": "Skills, commands, plugins and MCP servers come from your OpenCode setup. Manage them here.",
+    "howToAdd": "How to add more",
+    "skills": "Skills",
+    "skillsHint": "Extra know-how the AI can use. Add one to a message by typing / in the message box.",
+    "noSkills": "No skills installed yet.",
+    "auto": "auto",
+    "useSkill": "Use in chat",
+    "commands": "Commands",
+    "commandsHint": "Your own shortcuts. Type /name in the message box to run one.",
+    "noCommands": "No custom commands yet. Create them in your OpenCode config.",
+    "plugins": "Plugins",
+    "pluginsHint": "Plugins add features to OpenCode. They are installed through your OpenCode config.",
+    "checkUpdates": "Check for updates",
+    "checked": "Plugins checked",
+    "updateAll_one": "Update {count} plugin",
+    "updateAll_other": "Update {count} plugins",
+    "updated": "Plugins updated",
+    "noPlugins": "No plugins installed.",
+    "source": {
+      "builtin": "built-in",
+      "package": "package",
+      "local": "local",
+      "sdk": "SDK"
+    },
+    "updateAvailable": "update",
+    "state": {
+      "active": "Running",
+      "failed": "Failed to load"
+    },
+    "update": "Update",
+    "mcp": "MCP servers",
+    "mcpHint": "Tools from other apps and services. Switch a server off to stop OpenCode from using it.",
+    "noMcp": "No MCP servers set up.",
+    "mcpStatus": {
+      "connected": "Connected",
+      "pending": "Connecting…",
+      "disabled": "Turned off",
+      "failed": "Failed",
+      "needs_auth": "Needs sign-in"
+    }
   }
 }

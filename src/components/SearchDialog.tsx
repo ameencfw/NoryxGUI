@@ -104,10 +104,10 @@ export default function SearchDialog() {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 px-4 pt-[12vh] animate-in"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 px-4 pt-[12vh] anim-backdrop"
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
-      <div role="dialog" aria-modal="true" aria-label={t("search.title")} className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-elevated shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label={t("search.title")} className="anim-dialog w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-elevated shadow-2xl">
         <div className="flex items-center gap-3 border-b border-border px-4">
           <Search className="size-4 text-faint" />
           <input

@@ -12,7 +12,9 @@
     "delete": "削除",
     "retry": "再試行",
     "save": "保存",
-    "saved": "保存しました"
+    "saved": "保存しました",
+    "search": "検索",
+    "noMatches": "一致なし"
   },
   "time": {
     "justNow": "たった今"
@@ -316,7 +318,9 @@
       "chat": "チャット",
       "performance": "パフォーマンス",
       "shortcuts": "ショートカットとヘルプ",
-      "about": "このアプリについて"
+      "about": "このアプリについて",
+      "extensions": "スキルとプラグイン",
+      "discord": "Discord"
     },
     "appearance": "外観",
     "language": "言語",
@@ -362,7 +366,19 @@
     "animOn": "常に有効",
     "animOff": "控えめ",
     "background": "バックグラウンド動作",
-    "backgroundNote": "NoryxGUI はバックグラウンドでポーリングを行いません。OpenCode からのリアルタイム更新は 1 本のローカル接続で受信し、アプリを閉じると OpenCode サーバーを停止します。NoryxGUI の開発者には何も送信されません。"
+    "backgroundNote": "NoryxGUI はバックグラウンドでポーリングを行いません。OpenCode からのリアルタイム更新は 1 本のローカル接続で受信し、アプリを閉じると OpenCode サーバーを停止します。NoryxGUI の開発者には何も送信されません。",
+    "accent": "アクセントカラー",
+    "accentHint": "ボタン、リンク、ハイライトに使われます。",
+    "accentName": {
+      "violet": "バイオレット",
+      "blue": "ブルー",
+      "teal": "ティール",
+      "green": "グリーン",
+      "amber": "アンバー",
+      "orange": "オレンジ",
+      "rose": "ローズ",
+      "red": "レッド"
+    }
   },
   "shortcuts": {
     "new": "新しい会話",
@@ -402,5 +418,97 @@
     "detecting": "OpenCode を探しています…",
     "preparing": "準備しています…",
     "version": "OpenCode {version}"
+  },
+  "slash": {
+    "label": "コマンドとスキル",
+    "commands": "コマンド",
+    "skills": "スキル",
+    "runsCommand": "/{name} を実行",
+    "removeSkill": "{name} を削除",
+    "open": "コマンドとスキル"
+  },
+  "discord": {
+    "status": {
+      "working": "コーディング中",
+      "idle": "待機中",
+      "browsing": "閲覧中"
+    },
+    "button": "NoryxGUI を入手",
+    "title": "Discord リッチプレゼンス",
+    "enable": "Discord に表示",
+    "state": {
+      "off": "オフ",
+      "connecting": "Discord に接続中…",
+      "connected": "Discord のプロフィールに表示中",
+      "unavailable": "Discord が起動していません",
+      "no-app-id": "このビルドでは未設定"
+    },
+    "noAppId": "このビルドには Discord アプリケーション ID がないため、まだ Discord には表示されません。",
+    "details": "1 行目",
+    "stateLine": "2 行目",
+    "placeholders": "プレースホルダー",
+    "placeholdersHint": "クリックするとカーソル位置に追加されます。空の値は省略されます。",
+    "ph": {
+      "model": "モデル名",
+      "provider": "AI プロバイダー",
+      "agent": "エージェント（Build、Plan など）",
+      "project": "プロジェクトフォルダー名",
+      "conversation": "会話のタイトル",
+      "status": "作業中・待機中・閲覧中",
+      "tokens": "この会話のトークン数",
+      "cost": "この会話の料金",
+      "app": "NoryxGUI",
+      "version": "アプリのバージョン"
+    },
+    "preview": "プレビュー",
+    "playing": "プレイ中",
+    "elapsed": "{time} 経過",
+    "showTime": "経過時間を表示",
+    "showButton": "ダウンロードボタンを表示",
+    "showButtonHint": "フレンドがプロフィールから NoryxGUI のページを開けます。",
+    "reset": "デフォルトに戻す",
+    "buttonLink": "ボタンのリンク先を開く",
+    "privacy": "Discord のプロフィールを見られる人全員に表示されます。{project} と {conversation} はフォルダー名と会話名を表示します。"
+  },
+  "ext": {
+    "intro": "スキル、コマンド、プラグイン、MCP サーバーは OpenCode の設定から読み込まれます。ここで管理できます。",
+    "howToAdd": "追加する方法",
+    "skills": "スキル",
+    "skillsHint": "AI が使える追加の知識です。入力欄で / を入力するとメッセージに追加できます。",
+    "noSkills": "スキルはまだありません。",
+    "auto": "自動",
+    "useSkill": "チャットで使う",
+    "commands": "コマンド",
+    "commandsHint": "自分用のショートカットです。入力欄で /名前 と入力すると実行します。",
+    "noCommands": "カスタムコマンドはまだありません。OpenCode の設定で作成できます。",
+    "plugins": "プラグイン",
+    "pluginsHint": "プラグインは OpenCode に機能を追加します。OpenCode の設定からインストールします。",
+    "checkUpdates": "アップデートを確認",
+    "checked": "プラグインを確認しました",
+    "updateAll_other": "{count} 個のプラグインを更新",
+    "updated": "プラグインを更新しました",
+    "noPlugins": "プラグインはインストールされていません。",
+    "source": {
+      "builtin": "組み込み",
+      "package": "パッケージ",
+      "local": "ローカル",
+      "sdk": "SDK"
+    },
+    "updateAvailable": "更新あり",
+    "state": {
+      "active": "動作中",
+      "failed": "読み込み失敗"
+    },
+    "update": "更新",
+    "mcp": "MCP サーバー",
+    "mcpHint": "他のアプリやサービスのツールです。オフにすると OpenCode はそのサーバーを使いません。",
+    "noMcp": "MCP サーバーは設定されていません。",
+    "mcpStatus": {
+      "connected": "接続済み",
+      "pending": "接続中…",
+      "disabled": "オフ",
+      "failed": "失敗",
+      "needs_auth": "サインインが必要"
+    }
   }
 }
