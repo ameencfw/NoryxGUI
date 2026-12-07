@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ameencfw/NoryxGUI/security/advisories/new
+    about: Please report security issues privately.
+  - name: OpenCode issues
+    url: https://github.com/anomalyco/opencode/issues
+    about: Problems with OpenCode itself (models, tools, agents) belong in the OpenCode repository.

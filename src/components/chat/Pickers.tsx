@@ -1,0 +1,189 @@
+import { useMemo, useRef, useState } from "react";
+import { Bot, Check, ChevronDown, Cpu, Eye, FileText, Search } from "@/components/icons";
+import { useT } from "@/i18n";
+import { useConnection } from "@/store/connection";
+import { useChat } from "@/store/chat";
+import { useSettings } from "@/store/settings";
+import type { ModelInfo, ModelRef } from "@/lib/opencode/types";
+import { Popover, cx } from "../ui";
+import { toast } from "../feedback";
+
+/** Model in effect for the active conversation (or the next new one). */
+export function useCurrentModel(): { ref: ModelRef | null; info: ModelInfo | null } {
+  const activeId = useChat((s) => s.activeId);
+  const session = useChat((s) => s.sessions.find((x) => x.id === s.activeId));
+  const draft = useChat((s) => s.draftModel);
+  const preferred = useSettings((s) => s.defaultModel);
+  const models = useConnection((s) => s.models);
+  const serverDefault = useConnection((s) => s.defaultModel);
+  const ref =
+    (activeId ? session?.model : null) ??
+    draft ??
+    preferred ??
+    (serverDefault ? { id: serverDefault.id, providerID: serverDefault.providerID } : null);
+  const info = ref ? (models.find((m) => m.id === ref.id && m.providerID === ref.providerID) ?? null) : null;
+  return { ref, info };
+}
+
+export function ModelPicker({ disabled }: { disabled?: boolean }) {
+  const t = useT();
+  const models = useConnection((s) => s.models);
+  const providers = useConnection((s) => s.providers);
+  const { ref, info } = useCurrentModel();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const btn = useRef<HTMLButtonElement>(null);
+
+  const groups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = models.filter(
+      (m) => m.enabled && (!q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || m.providerID.includes(q)),
+    );
+    const byProvider = new Map<string, ModelInfo[]>();
+    for (const m of list) byProvider.set(m.providerID, [...(byProvider.get(m.providerID) ?? []), m]);
+    return [...byProvider.entries()].map(([pid, items]) => ({
+      id: pid,
+      name: providers.find((p) => p.id === pid)?.name ?? pid,
+      items,
+    }));
+  }, [models, providers, query]);
+
+  const choose = (m: ModelInfo) => {
+    setOpen(false);
+    setQuery("");
+    useChat
+      .getState()
+      .setModel({ id: m.id, providerID: m.providerID })
+      .catch((e) => toast(String(e), "error"));
+  };
+
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="flex h-7 max-w-52 items-center gap-1.5 rounded-lg px-2 text-[12px] text-muted hover:bg-hover hover:text-fg disabled:opacity-50"
+        title={t("composer.model")}
+      >
+        <Cpu className="size-3.5 shrink-0" />
+        <span className="truncate">{info?.name ?? ref?.id ?? t("composer.noModel")}</span>
+        <ChevronDown className="size-3 shrink-0" />
+      </button>
+      <Popover anchor={btn.current} open={open} onClose={() => setOpen(false)} className="w-80">
+        <div className="flex items-center gap-2 border-b border-border px-2 pb-1.5">
+          <Search className="size-3.5 text-faint" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("composer.searchModels")}
+            aria-label={t("composer.searchModels")}
+            className="h-7 flex-1 bg-transparent text-[13px] outline-none placeholder:text-faint"
+          />
+        </div>
+        <div role="listbox" className="max-h-80 overflow-y-auto py-1">
+          {groups.length === 0 && <div className="px-3 py-4 text-center text-[12px] text-faint">{t("composer.noModels")}</div>}
+          {groups.map((g) => (
+            <div key={g.id}>
+              <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-faint">{g.name}</div>
+              {g.items.map((m) => {
+                const selected = ref?.id === m.id && ref.providerID === m.providerID;
+                return (
+                  <button
+                    key={m.providerID + m.id}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => choose(m)}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-[13px] hover:bg-hover"
+                  >
+                    <span className="min-w-0 flex-1 truncate">{m.name}</span>
+                    {m.capabilities.input.includes("image") && (
+                      <Eye className="size-3.5 text-faint" aria-label={t("composer.supportsImages")} />
+                    )}
+                    {m.capabilities.input.includes("pdf") && (
+                      <FileText className="size-3.5 text-faint" aria-label={t("composer.supportsPdf")} />
+                    )}
+                    {m.status !== "active" && (
+                      <span className="rounded bg-subtle px-1 text-[10px] text-faint uppercase">{m.status}</span>
+                    )}
+                    <Check className={cx("size-3.5 text-accent", !selected && "invisible")} />
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </Popover>
+    </>
+  );
+}
+
+export function useCurrentAgent(): string {
+  const activeId = useChat((s) => s.activeId);
+  const session = useChat((s) => s.sessions.find((x) => x.id === s.activeId));
+  const draft = useChat((s) => s.draftAgent);
+  const preferred = useSettings((s) => s.defaultAgent);
+  return (activeId ? session?.agent : null) || draft || preferred || "build";
+}
+
+export function AgentPicker({ disabled }: { disabled?: boolean }) {
+  const t = useT();
+  const agents = useConnection((s) => s.agents);
+  const current = useCurrentAgent();
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const visible = agents.filter((a) => !a.hidden && a.mode !== "subagent");
+  const currentName = agents.find((a) => a.id === current)?.name ?? current;
+
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        title={t("composer.agent")}
+        className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12px] text-muted hover:bg-hover hover:text-fg disabled:opacity-50"
+      >
+        <Bot className="size-3.5" />
+        <span>{currentName}</span>
+        <ChevronDown className="size-3" />
+      </button>
+      <Popover anchor={btn.current} open={open} onClose={() => setOpen(false)} className="w-64">
+        <div role="listbox">
+          {visible.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              role="option"
+              aria-selected={a.id === current}
+              onClick={() => {
+                setOpen(false);
+                useChat
+                  .getState()
+                  .setAgent(a.id)
+                  .catch((e) => toast(String(e), "error"));
+              }}
+              className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-start hover:bg-hover"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="text-[13px] font-medium">{a.name}</div>
+                {t(`agents.${a.id}`) !== `agents.${a.id}` && (
+                  <div className="text-[12px] text-muted">{t(`agents.${a.id}`)}</div>
+                )}
+              </div>
+              <Check className={cx("mt-0.5 size-3.5 text-accent", a.id !== current && "invisible")} />
+            </button>
+          ))}
+        </div>
+      </Popover>
+    </>
+  );
+}

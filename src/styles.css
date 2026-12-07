@@ -1,0 +1,429 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI",
+    "Noto Sans JP", "Noto Sans Arabic", "Segoe UI Arabic", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", Consolas, ui-monospace, monospace;
+
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-elevated: var(--elevated);
+  --color-subtle: var(--subtle);
+  --color-hover: var(--hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-code: var(--code);
+}
+
+:root {
+  --bg: #ffffff;
+  --panel: #f7f7f8;
+  --elevated: #ffffff;
+  --subtle: #f1f1f3;
+  --hover: #ececef;
+  --border: #e4e4e8;
+  --border-strong: #d4d4da;
+  --fg: #18181b;
+  --muted: #5f5f68;
+  --faint: #8e8e98;
+  --accent: #6d3ff0;
+  --accent-fg: #ffffff;
+  --accent-soft: #f1ecff;
+  --danger: #d93a3a;
+  --danger-soft: #fdeeee;
+  --success: #1f9d55;
+  --warning: #b7791f;
+  --warning-soft: #fdf6e7;
+  --code: #f6f6f8;
+  --chat-font: 15px;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #111215;
+  --panel: #0c0d10;
+  --elevated: #1a1b20;
+  --subtle: #1d1e23;
+  --hover: #24252b;
+  --border: #26272d;
+  --border-strong: #34353c;
+  --fg: #ececf0;
+  --muted: #a0a0ab;
+  --faint: #6f6f79;
+  --accent: #a685ff;
+  --accent-fg: #0c0d10;
+  --accent-soft: #241a3d;
+  --danger: #f07272;
+  --danger-soft: #2c1a1c;
+  --success: #4ccf86;
+  --warning: #e0b04f;
+  --warning-soft: #2a2418;
+  --code: #16171b;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Selectable content */
+.selectable,
+input,
+textarea,
+.prose-chat {
+  user-select: text;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Text fields show focus through their own border, so skip the outline ring. */
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Reduced motion: system preference or user override */
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.motion-on) * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+.motion-off * {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+.font-sm {
+  --chat-font: 14px;
+}
+.font-md {
+  --chat-font: 15px;
+}
+.font-lg {
+  --chat-font: 17px;
+}
+
+/* ── Chat prose ─────────────────────────────────────────────────────────── */
+.prose-chat {
+  font-size: var(--chat-font);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.prose-chat > :first-child {
+  margin-top: 0;
+}
+.prose-chat > :last-child {
+  margin-bottom: 0;
+}
+.prose-chat p,
+.prose-chat ul,
+.prose-chat ol,
+.prose-chat blockquote,
+.prose-chat table,
+.prose-chat pre {
+  margin: 0.75em 0;
+}
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3,
+.prose-chat h4 {
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 1.2em 0 0.5em;
+}
+.prose-chat h1 {
+  font-size: 1.35em;
+}
+.prose-chat h2 {
+  font-size: 1.2em;
+}
+.prose-chat h3 {
+  font-size: 1.07em;
+}
+.prose-chat ul,
+.prose-chat ol {
+  padding-inline-start: 1.4em;
+}
+.prose-chat ul {
+  list-style: disc;
+}
+.prose-chat ol {
+  list-style: decimal;
+}
+.prose-chat li + li {
+  margin-top: 0.25em;
+}
+.prose-chat a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-chat blockquote {
+  border-inline-start: 3px solid var(--border-strong);
+  padding-inline-start: 0.9em;
+  color: var(--muted);
+}
+.prose-chat hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1.4em 0;
+}
+.prose-chat table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  font-size: 0.93em;
+}
+.prose-chat th,
+.prose-chat td {
+  border: 1px solid var(--border);
+  padding: 0.4em 0.7em;
+  text-align: start;
+}
+.prose-chat th {
+  background: var(--subtle);
+  font-weight: 600;
+}
+.prose-chat :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.1em 0.35em;
+}
+.prose-chat img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* Code blocks (rendered by lib/markdown.ts) */
+.code-block {
+  direction: ltr;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--code);
+  overflow: hidden;
+}
+.code-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--faint);
+  font-family: var(--font-mono);
+}
+.code-block pre {
+  margin: 0 !important;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  line-height: 1.6;
+  text-align: left;
+}
+.wrap-code .code-block pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.copy-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+.copy-code:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+/* Syntax highlighting (highlight.js classes), theme-aware */
+.hljs-comment,
+.hljs-quote {
+  color: #8a8f98;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag {
+  color: #8b3fd1;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute {
+  color: #22863a;
+}
+.hljs-number,
+.hljs-built_in,
+.hljs-type,
+.hljs-symbol {
+  color: #b45309;
+}
+.hljs-title,
+.hljs-section,
+.hljs-title.function_ {
+  color: #2f5bd3;
+}
+.hljs-attr,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-property {
+  color: #c2410c;
+}
+.hljs-meta,
+.hljs-tag,
+.hljs-name {
+  color: #0e7490;
+}
+.hljs-deletion {
+  color: #cb2431;
+}
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-literal,
+.dark .hljs-doctag {
+  color: #c792ea;
+}
+.dark .hljs-string,
+.dark .hljs-regexp,
+.dark .hljs-addition,
+.dark .hljs-attribute {
+  color: #a5d6a7;
+}
+.dark .hljs-number,
+.dark .hljs-built_in,
+.dark .hljs-type,
+.dark .hljs-symbol {
+  color: #f6c177;
+}
+.dark .hljs-title,
+.dark .hljs-section,
+.dark .hljs-title.function_ {
+  color: #82aaff;
+}
+.dark .hljs-attr,
+.dark .hljs-variable,
+.dark .hljs-template-variable,
+.dark .hljs-property {
+  color: #f78c6c;
+}
+.dark .hljs-meta,
+.dark .hljs-tag,
+.dark .hljs-name {
+  color: #89ddff;
+}
+.dark .hljs-deletion {
+  color: #ff8b8b;
+}
+
+/* Streaming caret */
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-inline-start: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: blink 1s steps(2, start) infinite;
+}
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Startup screen */
+.loading-glow {
+  background: var(--accent);
+  filter: blur(28px);
+  opacity: 0.35;
+  animation: glow 2.4s ease-in-out infinite;
+}
+@keyframes glow {
+  50% {
+    opacity: 0.15;
+    transform: scale(0.92);
+  }
+}
+.loading-bar > div {
+  animation: slide 1.3s ease-in-out infinite;
+}
+@keyframes slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+[dir="rtl"] .loading-bar > div {
+  animation-direction: reverse;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-in {
+  animation: fade-in 160ms ease-out;
+}

@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Frontend build output & caches
+dist/
+*.tsbuildinfo
+coverage/
+.vite/
+.eslintcache
+
+# Local environment (may contain secrets such as dev server passwords)
+.env
+.env.*
+!.env.example
+*.local
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Signing keys and certificates (never commit)
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Mine UwU (By AmtiX)
+plan.md
+amtixdevchat.md
