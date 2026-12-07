@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Bot, Brain, Brush, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, ThemeIcon, WrapText, Wrench, X, agentIcon, SunIcon, EyeOff,
-} from "@/components/icons";
+import { Bot, Brain, Brush, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, ThemeIcon, WrapText, Wrench, X, agentIcon, SunIcon, EyeOff, Tokens, LockIcon } from "@/components/icons";
 import { LANGUAGES, useT } from "@/i18n";
 import { ACCENTS, useSettings, type Accent, type Theme } from "@/store/settings";
 import { useConnection } from "@/store/connection";
@@ -8,17 +7,29 @@ import { modKey, useUi, type SettingsTab } from "@/store/ui";
 import { native, type ReleaseInfo } from "@/lib/native";
 import { versionGt } from "@/lib/version";
 import { BRAND } from "@/config/brand";
-import { Button, Dialog, Field, IconLabel, Input, Kbd, Select, Switch, cx } from "../ui";
+import { Button, Dialog, Field, IconButton, IconLabel, Input, Kbd, Select, Switch, cx } from "../ui";
 import { ProvidersPanel } from "../ProvidersPanel";
 import { useInstaller } from "../setup/SetupScreen";
 import { addProjectFlow } from "../Sidebar";
 import { toast } from "../feedback";
 import { Logo } from "../Logo";
+import {
+  SHORTCUT_ACTIONS,
+  comboFromEvent,
+  comboLabels,
+  conflictFor,
+  shortcutFor,
+  validateCombo,
+  type ShortcutAction,
+} from "@/lib/shortcuts";
+import { checkForUpdates, installUpdate, useUpdater } from "@/store/updater";
+import { formatRelative } from "@/lib/format";
 import { ModelIcon } from "../ModelIcon";
 import { LanguageBadge } from "../LanguageBadge";
 
 const ExtensionsTab = lazy(() => import("./ExtensionsTab"));
 const DiscordTab = lazy(() => import("./DiscordTab"));
+const UsageTab = lazy(() => import("./UsageTab"));
 
 const ACCENT_SWATCH: Record<Accent, string> = {
   violet: "#8b5cf6",
@@ -36,6 +47,7 @@ const TABS: { id: SettingsTab; icon: React.ComponentType<{ className?: string }>
   { id: "opencode", icon: Cpu },
   { id: "providers", icon: Plug },
   { id: "extensions", icon: Sparkles },
+  { id: "usage", icon: Tokens },
   { id: "chat", icon: MessageSquare },
   { id: "discord", icon: DiscordIcon },
   { id: "performance", icon: Gauge },
@@ -186,11 +198,11 @@ function OpenCodeTab() {
     <>
       <Section icon={<Download />} title={t("opencode.installation")}>
         <Field label={<IconLabel icon={<Code />} text={t("opencode.version")} />}>
-          <span className="text-[13px] text-muted">{c.installation?.version ?? "—"}</span>
+          <span className="text-[13px] text-muted">{c.installation?.version ?? t("opencode.phase.missing")}</span>
         </Field>
         <Field label={<IconLabel icon={<Terminal />} text={t("opencode.executable")} />} hint={t(`opencode.source.${c.installation?.source ?? "none"}`)}>
           <span className="block max-w-72 truncate text-[12px] text-muted" dir="ltr" title={c.installation?.path}>
-            {c.installation?.path ?? "—"}
+            {c.installation?.path ?? t("opencode.source.none")}
           </span>
         </Field>
         <div className="py-3.5">
@@ -407,23 +419,129 @@ function PerformanceTab() {
   );
 }
 
+const SHORTCUT_ICONS: Record<ShortcutAction, React.ReactNode> = {
+  newChat: <SquarePen />,
+  search: <Search />,
+  send: <SendIcon />,
+  settings: <Settings />,
+  sidebar: <PanelLeftClose />,
+  usage: <Tokens />,
+};
+
+function ShortcutRow({ action, labelKey }: { action: ShortcutAction; labelKey: string }) {
+  const t = useT();
+  const custom = useSettings((s) => s.shortcuts);
+  const combo = shortcutFor(action, custom);
+  const isDefault = !(action in custom);
+  const [recording, setRecording] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  useEffect(() => {
+    if (!recording) return;
+    useUi.setState({ recordingShortcut: true });
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === "Escape" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        setRecording(false);
+        setProblem("");
+        return;
+      }
+      const next = comboFromEvent(e);
+      if (!next) return; // still holding modifiers
+      const bad = validateCombo(next);
+      if (bad) {
+        setProblem(t(bad === "reserved" ? "shortcuts.reserved" : "shortcuts.needsModifier"));
+        return;
+      }
+      const clash = conflictFor(action, next, custom);
+      if (clash) {
+        const other = SHORTCUT_ACTIONS.find((a) => a.id === clash)!;
+        setProblem(t("shortcuts.taken", { action: t(other.labelKey) }));
+        return;
+      }
+      const map = { ...custom, [action]: next };
+      if (next === SHORTCUT_ACTIONS.find((a) => a.id === action)!.default) delete map[action];
+      useSettings.getState().set({ shortcuts: map });
+      setProblem("");
+      setRecording(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      useUi.setState({ recordingShortcut: false });
+    };
+  }, [recording, action, custom, t]);
+
+  const reset = () => {
+    const map = { ...custom };
+    delete map[action];
+    useSettings.getState().set({ shortcuts: map });
+    setProblem("");
+  };
+
+  return (
+    <div className="py-2.5">
+      <div className="flex items-center justify-between gap-3 text-[13px]">
+        <IconLabel icon={SHORTCUT_ICONS[action]} text={t(labelKey)} />
+        <span className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setProblem("");
+              setRecording((r) => !r);
+            }}
+            onBlur={() => setRecording(false)}
+            aria-label={t("shortcuts.change", { action: t(labelKey) })}
+            className={cx(
+              "flex min-h-7 items-center gap-1 rounded-lg border px-1.5 py-0.5 transition-colors",
+              recording ? "border-accent bg-accent-soft" : "border-transparent hover:border-border hover:bg-subtle",
+            )}
+            dir="ltr"
+          >
+            {recording ? (
+              <span className="px-1 text-[12px] text-accent">{t("shortcuts.pressKeys")}</span>
+            ) : (
+              comboLabels(combo).map((k, i) => <Kbd key={i}>{k}</Kbd>)
+            )}
+          </button>
+          <IconButton size="sm" label={t("shortcuts.reset")} onClick={reset} disabled={isDefault}>
+            <RefreshCw className="size-3.5" />
+          </IconButton>
+        </span>
+      </div>
+      {problem && <div className="mt-1 text-end text-[12px] text-danger">{problem}</div>}
+    </div>
+  );
+}
+
 function ShortcutsTab() {
   const t = useT();
-  const rows: [string, string[], React.ReactNode][] = [
-    [t("shortcuts.new"), [modKey, "N"], <SquarePen />],
-    [t("shortcuts.search"), [modKey, "K"], <Search />],
-    [t("shortcuts.send"), [modKey, "Enter"], <SendIcon />],
+  const custom = useSettings((s) => s.shortcuts);
+  const fixed: [string, string[], React.ReactNode][] = [
     [t("shortcuts.sendEnter"), ["Enter"], <SendIcon />],
     [t("shortcuts.newline"), ["Shift", "Enter"], <WrapText />],
     [t("shortcuts.stop"), ["Esc"], <Square />],
     [t("shortcuts.close"), ["Esc"], <X />],
-    [t("shortcuts.settings"), [modKey, ","], <Settings />],
-    [t("shortcuts.sidebar"), [modKey, "B"], <PanelLeftClose />],
   ];
   return (
     <>
-      <Section>
-        {rows.map(([label, keys, icon]) => (
+      <Section icon={<Keyboard />} title={t("shortcuts.custom")}>
+        <p className="pt-1 pb-2 text-[12.5px] text-muted">{t("shortcuts.customHint")}</p>
+        {SHORTCUT_ACTIONS.map((a) => (
+          <ShortcutRow key={a.id} action={a.id} labelKey={a.labelKey} />
+        ))}
+        {Object.keys(custom).length > 0 && (
+          <div className="flex justify-end py-2.5">
+            <Button size="sm" variant="ghost" onClick={() => useSettings.getState().set({ shortcuts: {} })}>
+              <RefreshCw className="size-3.5" />
+              {t("shortcuts.resetAll")}
+            </Button>
+          </div>
+        )}
+      </Section>
+      <Section icon={<LockIcon />} title={t("shortcuts.fixed")}>
+        {fixed.map(([label, keys, icon]) => (
           <div key={label} className="flex items-center justify-between py-2.5 text-[13px]">
             <IconLabel icon={icon} text={label} />
             <span className="flex gap-1" dir="ltr">
@@ -468,6 +586,66 @@ const THIRD_PARTY = [
   ["Tokio, reqwest, serde, sha2, flate2, tar", "MIT / Apache-2.0", "https://crates.io"],
 ] as const;
 
+function UpdatesSection() {
+  const t = useT();
+  const u = useUpdater();
+  const auto = useSettings((s) => s.autoCheckUpdates);
+  const busy = u.status === "checking" || u.status === "downloading" || u.status === "installing";
+  const statusText =
+    u.status === "checking"
+      ? t("updater.checking")
+      : u.status === "none"
+        ? t("updater.upToDate")
+        : u.status === "available"
+          ? t("updater.versionReady", { version: u.version ?? "" })
+          : u.status === "downloading"
+            ? t("updater.downloading")
+            : u.status === "installing"
+              ? t("updater.installing")
+              : u.status === "error"
+                ? `${t("updater.failed")}: ${u.error ?? ""}`
+                : t("updater.notChecked");
+  return (
+    <Section icon={<Download />} title={t("updater.title")}>
+      <Field label={<IconLabel icon={<Code />} text={t("updater.current")} />}>
+        <span className="text-[13px] text-muted">v{BRAND.version}</span>
+      </Field>
+      <Field label={<IconLabel icon={<RefreshCw />} text={t("updater.auto")} />} hint={t("updater.autoHint")}>
+        <Switch
+          label={t("updater.auto")}
+          checked={auto}
+          onChange={(v) => useSettings.getState().set({ autoCheckUpdates: v })}
+        />
+      </Field>
+      <div className="flex flex-wrap items-center gap-3 py-3.5">
+        <span className={cx("min-w-0 flex-1 text-[13px]", u.status === "error" ? "text-danger" : "text-muted")}>
+          {statusText}
+          {u.lastChecked && u.status !== "checking" && (
+            <span className="ms-1.5 text-faint">· {formatRelative(u.lastChecked)}</span>
+          )}
+        </span>
+        {u.status === "available" ? (
+          <Button size="sm" variant="primary" onClick={() => void installUpdate()}>
+            <Download className="size-3.5" />
+            {t("updater.install", { version: u.version ?? "" })}
+          </Button>
+        ) : (
+          <Button size="sm" loading={busy} onClick={() => void checkForUpdates()}>
+            <RefreshCw className="size-3.5" />
+            {t("updater.check")}
+          </Button>
+        )}
+      </div>
+      {u.status === "available" && u.notes && (
+        <div className="mb-3 rounded-lg bg-subtle p-3">
+          <div className="mb-1 text-[12px] font-medium text-muted">{t("updater.notes")}</div>
+          <p className="selectable text-[13px] whitespace-pre-line">{u.notes}</p>
+        </div>
+      )}
+    </Section>
+  );
+}
+
 function AboutTab() {
   const t = useT();
   const link = (label: string, url: string) => (
@@ -490,6 +668,7 @@ function AboutTab() {
           </div>
         </div>
       </div>
+      <UpdatesSection />
       <Section icon={<Globe />} title={t("about.links")}>
         <Field label={<IconLabel icon={<Code />} text={t("about.builtWith")} />}>
           <span className="text-[13px] text-muted">{t("about.stack")}</span>
@@ -526,7 +705,7 @@ export default function SettingsDialog() {
   const phase = useConnection((s) => s.phase);
 
   useEffect(() => {
-    if ((tab === "providers" || tab === "extensions") && phase !== "ready") useUi.getState().openSettings("opencode");
+    if ((tab === "providers" || tab === "extensions" || tab === "usage") && phase !== "ready") useUi.getState().openSettings("opencode");
   }, [tab, phase]);
 
   return (
@@ -539,7 +718,7 @@ export default function SettingsDialog() {
               type="button"
               role="tab"
               aria-selected={tab === id}
-              disabled={(id === "providers" || id === "extensions") && phase !== "ready"}
+              disabled={(id === "providers" || id === "extensions" || id === "usage") && phase !== "ready"}
               onClick={() => useUi.getState().openSettings(id)}
               className={cx(
                 "mb-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] disabled:opacity-40",
@@ -567,6 +746,7 @@ export default function SettingsDialog() {
           <Suspense fallback={null}>
             {tab === "extensions" && <ExtensionsTab />}
             {tab === "discord" && <DiscordTab />}
+            {tab === "usage" && <UsageTab />}
           </Suspense>
         </div>
       </div>

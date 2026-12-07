@@ -237,7 +237,7 @@ export function ChatView() {
               {retryStatus && (
                 <div className="mb-3 flex items-center gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[12px] text-warning">
                   <RotateCcw className="size-3.5" />
-                  {t("chat.retrying", { count: retryStatus.attempt })} — {retryStatus.message}
+                  {t("chat.retrying", { count: retryStatus.attempt })}: {retryStatus.message}
                 </div>
               )}
               {failed && (

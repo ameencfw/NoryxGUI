@@ -1,10 +1,12 @@
+import pkg from "../../package.json";
+
 // Branding lives in one place so forks can rename the app without touching components.
 // Forks can override the Discord invite with VITE_DISCORD_URL at build time;
 // users cannot change it in the app.
 
 export const BRAND = {
   name: "NoryxGUI",
-  version: "0.1.0",
+  version: pkg.version,
   author: "ameencfw",
   website: "https://amtixdev.xyz",
   github: "https://github.com/ameencfw",

@@ -601,3 +601,12 @@ select:focus-visible {
 button:not(:disabled):active {
   transform: scale(0.97);
 }
+
+/* Chart marks: the accent in light mode; in dark mode blended toward the surface so the
+   mark sits in the lightness band that stays readable for colour-blind viewers. */
+.chart-bar {
+  background: var(--accent);
+}
+.dark .chart-bar {
+  background: color-mix(in oklab, var(--accent) 80%, var(--bg));
+}

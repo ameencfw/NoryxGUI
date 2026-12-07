@@ -17,6 +17,7 @@ import {
   SquarePen,
   Star,
   StarOff,
+  Tokens,
   Trash2,
   X,
   type Icon,
@@ -32,6 +33,7 @@ import type { SessionInfo } from "@/lib/opencode/types";
 import { confirmDialog, toast } from "./feedback";
 import { IconButton, MenuItem, Popover, Spinner, cx } from "./ui";
 import { Logo } from "./Logo";
+import { UpdateBanner } from "./UpdateBanner";
 import { BRAND } from "@/config/brand";
 
 export async function addProjectFlow(t: (k: string) => string) {
@@ -401,6 +403,7 @@ export function Sidebar() {
         ))}
       </nav>
 
+      <UpdateBanner />
       <div className="flex items-center gap-1 border-t border-border px-2 py-2">
         <button
           type="button"
@@ -421,6 +424,9 @@ export function Sidebar() {
             <DiscordIcon className="size-4" />
           </IconButton>
         )}
+        <IconButton label={t("usage.title")} onClick={() => useUi.getState().openSettings("usage")}>
+          <Tokens className="size-4" />
+        </IconButton>
         <IconButton label={t("sidebar.help")} onClick={() => useUi.getState().openSettings("shortcuts")}>
           <CircleHelp className="size-4" />
         </IconButton>

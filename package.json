@@ -1,7 +1,7 @@
 {
   "name": "noryxgui",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A lightweight, beginner-friendly desktop client for OpenCode.",
   "author": "ameencfw (https://amtixdev.xyz)",
   "license": "MIT",
@@ -14,13 +14,16 @@
     "lint": "eslint .",
     "test": "vitest run",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "release": "node scripts/release.mjs"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.32",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
     "dompurify": "^3.5.1",
     "highlight.js": "^11.12.0",
     "iconsax-react": "^0.0.8",

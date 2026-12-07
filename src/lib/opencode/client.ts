@@ -3,7 +3,9 @@ import type {
   CommandInfo,
   McpServer,
   PluginInfo,
+  SessionStats,
   SkillInfo,
+  UsageLimits,
   Cursor,
   FileAttachmentInput,
   FormInfo,
@@ -252,6 +254,22 @@ export class OpenCodeClient {
       `/api/experimental/mcp/${encodeURIComponent(name)}/${connected ? "connect" : "disconnect"}`,
       { directory },
     );
+  }
+
+  /** Usage across local sessions since `from` (ms since epoch); all time when omitted. */
+  sessionStats(from?: number) {
+    return this.request<{ data: SessionStats }>("GET", "/api/experimental/session/stats", {
+      query: {
+        from: from ? String(from) : undefined,
+        tools: "summary",
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
+    }).then((r) => r.data);
+  }
+
+  /** OpenCode Console allowance and budgets, or null when not signed in to a workspace. */
+  usageLimits() {
+    return this.request<{ data: UsageLimits | null }>("GET", "/api/experimental/usage/limits").then((r) => r.data);
   }
 
   listModels(directory?: string) {

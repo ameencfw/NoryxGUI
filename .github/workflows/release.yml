@@ -50,8 +50,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Optional: set this repository variable to embed the community link.
           VITE_DISCORD_URL: ${{ vars.DISCORD_URL }}
-          # Optional code signing (configure these secrets to enable):
-          # TAURI_SIGNING_PRIVATE_KEY, APPLE_CERTIFICATE, APPLE_SIGNING_IDENTITY, ...
+          # Update signing key. Add the contents of ~/.tauri/noryxgui.key as a repository
+          # secret named TAURI_SIGNING_PRIVATE_KEY, or the build fails.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "NoryxGUI ${{ github.ref_name }}"

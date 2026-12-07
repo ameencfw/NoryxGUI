@@ -320,3 +320,32 @@ export interface ServerEvent {
   location?: { directory: string };
   data: Record<string, unknown> & { sessionID?: string };
 }
+
+export interface SessionStats {
+  range: { from: number; to: number };
+  sessions: number;
+  subagents: number;
+  prompts: number;
+  steps: number;
+  tokens: TokenUsage;
+  cost: number;
+  tools:
+    | { mode: "none" }
+    | { mode: "summary" | "detail"; totals: { calls: number; succeeded: number; failed: number; unfinished: number } };
+  activeDays: number;
+  streak: number;
+  activity: { date: string; steps: number }[];
+  models: { model: ModelRef; steps: number; tokens: TokenUsage; cost: number }[];
+}
+
+export interface UsageMeter {
+  percent: number;
+  limited: boolean;
+  resetsAt: number;
+}
+
+export interface UsageLimits {
+  workspace: { id: string; name?: string; usageURL: string };
+  go?: { rolling: UsageMeter; weekly: UsageMeter; monthly: UsageMeter };
+  budgets: { id: string; limit: number; spent: number; resetsAt: number; scope: string; per: string }[];
+}

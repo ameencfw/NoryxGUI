@@ -42,8 +42,8 @@
       "week": "過去7日間",
       "older": "それ以前"
     },
-    "showingProject": "このプロジェクトのみ表示中 — クリックですべてのプロジェクトを表示",
-    "showingAll": "すべてのプロジェクトを表示中 — クリックでこのプロジェクトのみ表示"
+    "showingProject": "このプロジェクトのみ表示中。クリックですべてのプロジェクトを表示",
+    "showingAll": "すべてのプロジェクトを表示中。クリックでこのプロジェクトのみ表示"
   },
   "connection": {
     "stream": {
@@ -269,7 +269,7 @@
     "modelsAvailable_other": "{count} 個のモデルが利用可能",
     "orEnv": "または {names} を設定",
     "none": "プロバイダーが見つかりません。",
-    "more_other": "ほか {count} 件 — 検索して見つけてください",
+    "more_other": "ほか {count} 件。検索して見つけてください",
     "connectTitle": "{name} に接続",
     "connectNote": "認証情報はこのコンピューター上の OpenCode にのみ送信され、OpenCode 自身の認証情報ストアに保存されます。NoryxGUI は保存しません。",
     "keyPlaceholder": "API キーを貼り付け",
@@ -320,7 +320,8 @@
       "shortcuts": "ショートカットとヘルプ",
       "about": "このアプリについて",
       "extensions": "スキルとプラグイン",
-      "discord": "Discord"
+      "discord": "Discord",
+      "usage": "使用状況"
     },
     "appearance": "外観",
     "language": "言語",
@@ -389,7 +390,18 @@
     "stop": "生成を停止（入力欄で）",
     "close": "ダイアログを閉じる",
     "settings": "設定を開く",
-    "sidebar": "サイドバーの表示/非表示"
+    "sidebar": "サイドバーの表示/非表示",
+    "usage": "使用状況を開く",
+    "custom": "自分のショートカット",
+    "customHint": "ショートカットをクリックして、使いたいキーを押してください。Esc でキャンセルします。",
+    "fixed": "固定のショートカット",
+    "change": "{action} のショートカットを変更",
+    "pressKeys": "キーを押してください…",
+    "reset": "デフォルトに戻す",
+    "resetAll": "すべてリセット",
+    "reserved": "コピー、貼り付け、アプリの終了に使われるキーです。別のキーを選んでください。",
+    "needsModifier": "入力中に反応しないよう、Ctrl、Alt、Cmd のいずれかを組み合わせてください。",
+    "taken": "「{action}」ですでに使われています。"
   },
   "help": {
     "title": "ヘルプ",
@@ -510,5 +522,61 @@
       "failed": "失敗",
       "needs_auth": "サインインが必要"
     }
+  },
+  "usage": {
+    "title": "使用状況",
+    "range": "期間",
+    "range7": "7 日間",
+    "range30": "30 日間",
+    "rangeAll": "全期間",
+    "refresh": "更新",
+    "emptyTitle": "まだ使用状況はありません",
+    "emptyBody": "会話を始めると、ここにアクティビティが表示されます。",
+    "conversations": "会話",
+    "prompts": "送信したメッセージ",
+    "tokens": "トークン",
+    "tokenSplit": "入力 {input} · 出力 {output}",
+    "cost": "料金",
+    "freeHint": "無料モデル、または料金の報告なし",
+    "activeDays": "アクティブな日数",
+    "streak": "連続日数",
+    "days_other": "{count} 日",
+    "stepsTile": "AI ステップ",
+    "toolCalls": "ツール呼び出し",
+    "successRate": "{rate}% 成功",
+    "activity": "日別のアクティビティ",
+    "chartLabel": "過去 {days} 日間の AI ステップ数の棒グラフ",
+    "steps_other": "{count} ステップ",
+    "showTable": "表で表示",
+    "date": "日付",
+    "stepsHeader": "ステップ",
+    "byModel": "モデル別",
+    "limits": "{name} の利用枠",
+    "openConsole": "使用状況ページを開く",
+    "rolling": "現在の枠",
+    "weekly": "今週",
+    "monthly": "今月",
+    "budget": "予算: {limit} 中 {spent}",
+    "resets": "{time} にリセット",
+    "note": "このコンピューターの OpenCode に保存された会話から集計しています。請求の正確な情報はプロバイダーのダッシュボードを確認してください。"
+  },
+  "updater": {
+    "title": "アップデート",
+    "current": "インストール済みのバージョン",
+    "auto": "アップデートを自動で確認",
+    "autoHint": "NoryxGUI の起動時に 1 回確認します。クリックするまで何もインストールされません。",
+    "check": "アップデートを確認",
+    "checking": "アップデートを確認中…",
+    "upToDate": "最新バージョンです。",
+    "notChecked": "まだ確認していません。",
+    "available": "アップデートがあります",
+    "versionReady": "バージョン {version} をインストールできます。",
+    "install": "{version} をインストール",
+    "updateNow": "今すぐ更新",
+    "later": "後で",
+    "downloading": "アップデートをダウンロード中…",
+    "installing": "インストール中です。NoryxGUI が再起動します…",
+    "failed": "アップデートに失敗しました",
+    "notes": "新機能"
   }
 }

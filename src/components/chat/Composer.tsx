@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { matchesCombo, shortcutFor } from "@/lib/shortcuts";
 import { ArrowUp, Bot, FileText, Folder, Paperclip, Sparkles, Square, X } from "@/components/icons";
 import { useT } from "@/i18n";
 import { useChat, type OutgoingAttachment } from "@/store/chat";
@@ -254,8 +255,8 @@ export const Composer = forwardRef<ComposerHandle, { busy: boolean; disabledReas
         return;
       }
     }
-    const mod = e.ctrlKey || e.metaKey;
-    if (e.key === "Enter" && (mod || (enterToSend && !e.shiftKey))) {
+    const plainEnter = e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (matchesCombo(e.nativeEvent, shortcutFor("send", useSettings.getState().shortcuts)) || (enterToSend && plainEnter)) {
       e.preventDefault();
       void send();
     } else if (e.key === "Escape" && busy) {
@@ -426,7 +427,7 @@ export const Composer = forwardRef<ComposerHandle, { busy: boolean; disabledReas
       <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[11px] text-faint">
         <Folder className="size-3" />
         <span className="truncate" dir="ltr" title={activeProject}>
-          {activeProject ? `${folderName(activeProject)} — ${activeProject}` : t("projects.none")}
+          {activeProject ? `${folderName(activeProject)} · ${activeProject}` : t("projects.none")}
         </span>
       </div>
     </div>

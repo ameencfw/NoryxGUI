@@ -228,7 +228,7 @@ const AssistantBody = memo(function AssistantBody({
       {msg.retry && (
         <div className="mt-2 flex items-center gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[12px] text-warning">
           <RotateCcw className="size-3.5" />
-          {t("chat.retrying", { count: msg.retry.attempt })} — {msg.retry.error.message}
+          {t("chat.retrying", { count: msg.retry.attempt })}: {msg.retry.error.message}
         </div>
       )}
       {msg.error && (

@@ -47,6 +47,9 @@ export interface Settings {
   discordState: string;
   discordShowTime: boolean;
   discordShowButton: boolean;
+  autoCheckUpdates: boolean;
+  /** Custom keyboard shortcuts by action id, e.g. { search: "Mod+P" }. Missing = default. */
+  shortcuts: Record<string, string>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -79,6 +82,8 @@ export const DEFAULT_SETTINGS: Settings = {
   discordState: DEFAULT_STATE,
   discordShowTime: true,
   discordShowButton: true,
+  autoCheckUpdates: true,
+  shortcuts: {},
 };
 
 interface SettingsStore extends Settings {

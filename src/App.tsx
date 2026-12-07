@@ -12,6 +12,8 @@ import { cx } from "@/components/ui";
 import { useT } from "@/i18n";
 import { native } from "@/lib/native";
 import { startDiscordPresence } from "@/store/discord";
+import { checkForUpdates } from "@/store/updater";
+import { matchesCombo, shortcutFor, type ShortcutAction } from "@/lib/shortcuts";
 
 const SettingsDialog = lazy(() => import("@/components/settings/SettingsDialog"));
 const SearchDialog = lazy(() => import("@/components/SearchDialog"));
@@ -27,26 +29,32 @@ function openFolder(path: string) {
 function useGlobalShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const mod = e.ctrlKey || e.metaKey;
-      if (!mod || e.altKey) return;
-      const key = e.key.toLowerCase();
+      // The shortcut recorder in Settings handles its own keys.
+      if (useUi.getState().recordingShortcut) return;
+      const custom = useSettings.getState().shortcuts;
+      const is = (action: ShortcutAction) => matchesCombo(e, shortcutFor(action, custom));
       const ready = useConnection.getState().phase === "ready" && useSettings.getState().onboarded;
-      if (key === "n" && !e.shiftKey && ready) {
+      if (is("newChat") && ready) {
         e.preventDefault();
         useChat.getState().newConversation();
         useUi.setState({ searchOpen: false, settingsTab: null });
         requestAnimationFrame(() => document.getElementById("composer-input")?.focus());
-      } else if (key === "k" && ready) {
+      } else if (is("search") && ready) {
         e.preventDefault();
         useUi.getState().setSearch(!useUi.getState().searchOpen);
-      } else if (key === "," && useSettings.getState().onboarded) {
+      } else if (is("settings") && useSettings.getState().onboarded) {
         e.preventDefault();
         const ui = useUi.getState();
         if (ui.settingsTab) ui.closeSettings();
         else ui.openSettings();
-      } else if (key === "b" && ready) {
+      } else if (is("sidebar") && ready) {
         e.preventDefault();
         useUi.getState().toggleSidebar();
+      } else if (is("usage") && ready) {
+        e.preventDefault();
+        const ui = useUi.getState();
+        if (ui.settingsTab === "usage") ui.closeSettings();
+        else ui.openSettings("usage");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -127,6 +135,14 @@ export default function App() {
   useGlobalShortcuts();
   useAppearance();
   useEffect(() => startDiscordPresence(), []);
+
+  // One quiet update check per launch, a few seconds after everything is ready.
+  const ready = phase === "ready" && onboarded;
+  useEffect(() => {
+    if (!ready || !useSettings.getState().autoCheckUpdates) return;
+    const id = setTimeout(() => void checkForUpdates({ silent: true }), 5000);
+    return () => clearTimeout(id);
+  }, [ready]);
 
   useEffect(() => {
     void useSettings

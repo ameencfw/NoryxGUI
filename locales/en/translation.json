@@ -42,8 +42,8 @@
       "week": "Previous 7 days",
       "older": "Older"
     },
-    "showingProject": "Showing this project only — click to show all projects",
-    "showingAll": "Showing all projects — click to show this project only"
+    "showingProject": "Showing this project only. Click to show all projects.",
+    "showingAll": "Showing all projects. Click to show this project only."
   },
   "connection": {
     "stream": {
@@ -183,13 +183,13 @@
   },
   "install": {
     "title": "OpenCode is required",
-    "body": "NoryxGUI is a friendly window for OpenCode, the open-source AI coding engine. OpenCode isn't installed yet — it only takes a moment.",
+    "body": "NoryxGUI is a friendly window for OpenCode, the open-source AI coding engine. OpenCode isn't installed yet, but it only takes a moment.",
     "unsupportedTitle": "Please update OpenCode",
     "unsupportedBody": "Found OpenCode {version}, but this app needs OpenCode 2.0 or newer.",
     "point": {
       "official": "Downloaded from OpenCode's official release channel (npm registry)",
       "verified": "Checksum verified before anything is installed",
-      "local": "Installed only for NoryxGUI — no system settings are changed"
+      "local": "Installed just for NoryxGUI. Your system settings stay the same"
     },
     "system": "Detected system: {os} · {arch}",
     "button": "Install OpenCode",
@@ -218,7 +218,7 @@
     "stoppedBody": "Start the OpenCode server to continue.",
     "errorTitle": "Could not connect to OpenCode",
     "errorBody": "The OpenCode server could not be started. The details below may help.",
-    "exited": "The OpenCode server stopped unexpectedly. Your conversations are safe — restart it to continue.",
+    "exited": "The OpenCode server stopped unexpectedly. Your conversations are safe. Restart it to keep going.",
     "start": "Start server",
     "restart": "Restart server",
     "stop": "Stop server",
@@ -274,8 +274,8 @@
     "modelsAvailable_other": "{count} models available",
     "orEnv": "Or set {names}",
     "none": "No providers found.",
-    "more_one": "{count} more — search to find it",
-    "more_other": "{count} more — search to find them",
+    "more_one": "{count} more. Search to find it.",
+    "more_other": "{count} more. Search to find them.",
     "connectTitle": "Connect {name}",
     "connectNote": "Your credentials are sent only to OpenCode on this computer, which stores them in its own credential store. NoryxGUI never saves them.",
     "keyPlaceholder": "Paste your API key",
@@ -327,7 +327,8 @@
       "shortcuts": "Shortcuts & help",
       "about": "About",
       "extensions": "Skills & plugins",
-      "discord": "Discord"
+      "discord": "Discord",
+      "usage": "Usage"
     },
     "appearance": "Appearance",
     "language": "Language",
@@ -396,7 +397,18 @@
     "stop": "Stop generating (in the message box)",
     "close": "Close dialogs",
     "settings": "Open settings",
-    "sidebar": "Show or hide the sidebar"
+    "sidebar": "Show or hide the sidebar",
+    "usage": "Open usage",
+    "custom": "Your shortcuts",
+    "customHint": "Click a shortcut, then press the keys you want. Press Esc to cancel.",
+    "fixed": "Fixed shortcuts",
+    "change": "Change shortcut for {action}",
+    "pressKeys": "Press keys…",
+    "reset": "Back to default",
+    "resetAll": "Reset all",
+    "reserved": "That one is used for copy, paste or closing the app. Pick another.",
+    "needsModifier": "Add Ctrl, Alt or Cmd so it doesn't fire while you type.",
+    "taken": "Already used by \"{action}\"."
   },
   "help": {
     "title": "Help",
@@ -518,5 +530,63 @@
       "failed": "Failed",
       "needs_auth": "Needs sign-in"
     }
+  },
+  "usage": {
+    "title": "Usage",
+    "range": "Time range",
+    "range7": "7 days",
+    "range30": "30 days",
+    "rangeAll": "All time",
+    "refresh": "Refresh",
+    "emptyTitle": "No usage yet",
+    "emptyBody": "Start a conversation and your activity will show up here.",
+    "conversations": "Conversations",
+    "prompts": "Messages sent",
+    "tokens": "Tokens",
+    "tokenSplit": "{input} in · {output} out",
+    "cost": "Cost",
+    "freeHint": "Free models or no cost reported",
+    "activeDays": "Active days",
+    "streak": "Current streak",
+    "days_one": "{count} day",
+    "days_other": "{count} days",
+    "stepsTile": "AI steps",
+    "toolCalls": "Tool calls",
+    "successRate": "{rate}% succeeded",
+    "activity": "Activity per day",
+    "chartLabel": "Bar chart of AI steps per day over the last {days} days",
+    "steps_one": "{count} step",
+    "steps_other": "{count} steps",
+    "showTable": "Show as a table",
+    "date": "Date",
+    "stepsHeader": "Steps",
+    "byModel": "By model",
+    "limits": "{name} allowance",
+    "openConsole": "Open usage page",
+    "rolling": "Current window",
+    "weekly": "This week",
+    "monthly": "This month",
+    "budget": "Budget: {spent} of {limit}",
+    "resets": "Resets {time}",
+    "note": "Counted from the conversations stored by OpenCode on this computer. Your provider’s own dashboard is the source of truth for billing."
+  },
+  "updater": {
+    "title": "Updates",
+    "current": "Installed version",
+    "auto": "Check for updates automatically",
+    "autoHint": "Checks once when NoryxGUI starts. Nothing installs without your click.",
+    "check": "Check for updates",
+    "checking": "Checking for updates…",
+    "upToDate": "You’re on the latest version.",
+    "notChecked": "Not checked yet.",
+    "available": "Update available",
+    "versionReady": "Version {version} is ready to install.",
+    "install": "Install {version}",
+    "updateNow": "Update now",
+    "later": "Later",
+    "downloading": "Downloading update…",
+    "installing": "Installing, NoryxGUI will restart…",
+    "failed": "Update failed",
+    "notes": "What’s new"
   }
 }

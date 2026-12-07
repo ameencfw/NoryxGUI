@@ -5,6 +5,7 @@ export type SettingsTab =
   | "opencode"
   | "providers"
   | "extensions"
+  | "usage"
   | "chat"
   | "discord"
   | "performance"
@@ -13,6 +14,8 @@ export type SettingsTab =
 
 interface UiStore {
   settingsTab: SettingsTab | null;
+  /** True while the Settings shortcut recorder is listening for keys. */
+  recordingShortcut: boolean;
   searchOpen: boolean;
   sidebarOpen: boolean;
   sidebarView: "recent" | "favorites" | "archived";
@@ -26,6 +29,7 @@ interface UiStore {
 export const useUi = create<UiStore>((set) => ({
   settingsTab: null,
   searchOpen: false,
+  recordingShortcut: false,
   sidebarOpen: true,
   sidebarView: "recent",
   openSettings: (tab = "general") => set({ settingsTab: tab, searchOpen: false }),

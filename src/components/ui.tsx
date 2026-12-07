@@ -175,7 +175,7 @@ export function Select<T extends string | number>({
       >
         <span className="flex min-w-0 items-center gap-2">
           {current?.icon && <span className="shrink-0 text-accent [&>svg]:size-4">{current.icon}</span>}
-          <span className="truncate">{current?.label ?? "—"}</span>
+          <span className="truncate">{current?.label ?? ""}</span>
         </span>
         <ChevronDown className={cx("size-3.5 shrink-0 text-faint transition-transform", open && "rotate-180")} />
       </button>
