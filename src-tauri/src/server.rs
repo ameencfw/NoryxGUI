@@ -129,19 +129,30 @@ impl ServerState {
         let port = free_port()?;
         let password = random_password();
         let mut cmd = Command::new(&exe);
-        cmd.args(["serve", "--hostname", "127.0.0.1", "--port", &port.to_string()])
-            .env("OPENCODE_SERVER_PASSWORD", &password)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .kill_on_drop(true);
+        cmd.args([
+            "serve",
+            "--hostname",
+            "127.0.0.1",
+            "--port",
+            &port.to_string(),
+        ])
+        .env("OPENCODE_SERVER_PASSWORD", &password)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
         if let Some(dir) = working_dir.filter(|d| std::path::Path::new(d).is_dir()) {
             cmd.current_dir(dir);
         }
         hide_window(&mut cmd);
 
-        self.push_log(format!("[noryxgui] starting {} serve on 127.0.0.1:{port}", exe.display()));
-        let mut child = cmd.spawn().map_err(|e| format!("Could not start OpenCode: {e}"))?;
+        self.push_log(format!(
+            "[noryxgui] starting {} serve on 127.0.0.1:{port}",
+            exe.display()
+        ));
+        let mut child = cmd
+            .spawn()
+            .map_err(|e| format!("Could not start OpenCode: {e}"))?;
         let pid = child.id().unwrap_or(0);
         let stdout = child.stdout.take();
         let stderr = child.stderr.take();
@@ -149,8 +160,14 @@ impl ServerState {
 
         let (ready_tx, mut ready_rx) = tokio::sync::mpsc::channel::<String>(1);
         for (stream, is_stdout) in [
-            (stdout.map(|s| Box::new(s) as Box<dyn tokio::io::AsyncRead + Send + Unpin>), true),
-            (stderr.map(|s| Box::new(s) as Box<dyn tokio::io::AsyncRead + Send + Unpin>), false),
+            (
+                stdout.map(|s| Box::new(s) as Box<dyn tokio::io::AsyncRead + Send + Unpin>),
+                true,
+            ),
+            (
+                stderr.map(|s| Box::new(s) as Box<dyn tokio::io::AsyncRead + Send + Unpin>),
+                false,
+            ),
         ] {
             let Some(stream) = stream else { continue };
             let state = Arc::clone(self);
@@ -245,7 +262,10 @@ mod tests {
     #[test]
     fn redacts_password() {
         assert_eq!(redact("pw=abc123 here", "abc123"), "pw=•••••• here");
-        assert_eq!(redact("server password XYZ", "nope"), "server password ••••••");
+        assert_eq!(
+            redact("server password XYZ", "nope"),
+            "server password ••••••"
+        );
     }
 
     #[test]

@@ -127,14 +127,18 @@ fn candidates(managed_dir: &Path) -> Vec<(PathBuf, &'static str)> {
     #[cfg(windows)]
     if let Some(appdata) = std::env::var_os("APPDATA") {
         list.push((
-            PathBuf::from(appdata).join(r"npm\node_modules\@opencode\cli\bin").join(EXE_NAME),
+            PathBuf::from(appdata)
+                .join(r"npm\node_modules\@opencode\cli\bin")
+                .join(EXE_NAME),
             "npm",
         ));
     }
     #[cfg(not(windows))]
     for prefix in ["/usr/local/lib", "/usr/lib", "/opt/homebrew/lib"] {
         list.push((
-            PathBuf::from(prefix).join("node_modules/@opencode/cli/bin").join(EXE_NAME),
+            PathBuf::from(prefix)
+                .join("node_modules/@opencode/cli/bin")
+                .join(EXE_NAME),
             "npm",
         ));
     }
@@ -213,7 +217,10 @@ mod tests {
     fn parses_versions() {
         assert_eq!(parse_version("opencode v2.4.5\n").as_deref(), Some("2.4.5"));
         assert_eq!(parse_version("2.10.0").as_deref(), Some("2.10.0"));
-        assert_eq!(parse_version("opencode 2.0.0-beta.3").as_deref(), Some("2.0.0-beta.3"));
+        assert_eq!(
+            parse_version("opencode 2.0.0-beta.3").as_deref(),
+            Some("2.0.0-beta.3")
+        );
         assert_eq!(parse_version("no version here"), None);
     }
 

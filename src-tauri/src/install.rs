@@ -83,7 +83,11 @@ pub fn package_candidates() -> Result<Vec<String>, String> {
     let arch = match std::env::consts::ARCH {
         "x86_64" => "x64",
         "aarch64" => "arm64",
-        other => return Err(format!("OpenCode does not publish binaries for {other} CPUs")),
+        other => {
+            return Err(format!(
+                "OpenCode does not publish binaries for {other} CPUs"
+            ))
+        }
     };
     let base = format!("@opencode/cli-{os}-{arch}");
     let baseline = arch == "x64" && !has_avx2();
@@ -136,7 +140,9 @@ pub async fn latest() -> Result<ReleaseInfo, String> {
             Err(e) => last_err = format!("{name}: {e}"),
         }
     }
-    Err(format!("Could not find an OpenCode release for this computer ({last_err})"))
+    Err(format!(
+        "Could not find an OpenCode release for this computer ({last_err})"
+    ))
 }
 
 /// Verifies an npm SRI string such as `sha512-<base64>`.
@@ -165,7 +171,11 @@ pub fn extract_binary(tgz: &[u8], dest_dir: &Path) -> Result<PathBuf, String> {
     let tmp = dest_dir.join(format!("{}.download", crate::detect::EXE_NAME));
     for entry in archive.entries().map_err(|e| e.to_string())? {
         let mut entry = entry.map_err(|e| e.to_string())?;
-        let path = entry.path().map_err(|e| e.to_string())?.to_string_lossy().replace('\\', "/");
+        let path = entry
+            .path()
+            .map_err(|e| e.to_string())?
+            .to_string_lossy()
+            .replace('\\', "/");
         if path != wanted {
             continue;
         }
@@ -179,8 +189,9 @@ pub fn extract_binary(tgz: &[u8], dest_dir: &Path) -> Result<PathBuf, String> {
                 .map_err(|e| e.to_string())?;
         }
         if target.exists() {
-            std::fs::remove_file(&target)
-                .map_err(|e| format!("Could not replace the existing OpenCode binary (is it running?): {e}"))?;
+            std::fs::remove_file(&target).map_err(|e| {
+                format!("Could not replace the existing OpenCode binary (is it running?): {e}")
+            })?;
         }
         std::fs::rename(&tmp, &target).map_err(|e| e.to_string())?;
         return Ok(target);
@@ -188,9 +199,19 @@ pub fn extract_binary(tgz: &[u8], dest_dir: &Path) -> Result<PathBuf, String> {
     Err("The release archive does not contain the OpenCode binary".into())
 }
 
-pub async fn install(app: &AppHandle, dest_dir: &Path) -> Result<crate::detect::Installation, String> {
+pub async fn install(
+    app: &AppHandle,
+    dest_dir: &Path,
+) -> Result<crate::detect::Installation, String> {
     let emit = |phase: &'static str, downloaded: u64, total: Option<u64>| {
-        let _ = app.emit("install-progress", Progress { phase, downloaded, total });
+        let _ = app.emit(
+            "install-progress",
+            Progress {
+                phase,
+                downloaded,
+                total,
+            },
+        );
     };
     emit("resolving", 0, None);
     let release = latest().await?;
@@ -273,7 +294,10 @@ mod tests {
         let mut builder = tar::Builder::new(Vec::new());
         for (name, body) in [
             ("package/package.json", b"{}".as_slice()),
-            (&*format!("package/bin/{}", crate::detect::EXE_NAME), b"BINARY".as_slice()),
+            (
+                &*format!("package/bin/{}", crate::detect::EXE_NAME),
+                b"BINARY".as_slice(),
+            ),
         ] {
             let mut header = tar::Header::new_gnu();
             header.set_size(body.len() as u64);

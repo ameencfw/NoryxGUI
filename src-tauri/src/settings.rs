@@ -50,7 +50,8 @@ pub fn validate_directory(path: &str) -> Result<String, String> {
     if !p.is_absolute() {
         return Err("The folder path must be absolute".into());
     }
-    let canonical = std::fs::canonicalize(&p).map_err(|_| "The folder does not exist".to_string())?;
+    let canonical =
+        std::fs::canonicalize(&p).map_err(|_| "The folder does not exist".to_string())?;
     if !canonical.is_dir() {
         return Err("The path is not a folder".into());
     }

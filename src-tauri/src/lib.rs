@@ -57,7 +57,10 @@ fn config_dir(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 #[tauri::command]
-async fn detect_opencode(app: AppHandle, custom_path: Option<String>) -> Result<detect::DetectResult, String> {
+async fn detect_opencode(
+    app: AppHandle,
+    custom_path: Option<String>,
+) -> Result<detect::DetectResult, String> {
     Ok(detect::detect(custom_path, &managed_dir(&app)?).await)
 }
 
@@ -79,7 +82,10 @@ async fn latest_release() -> Result<install::ReleaseInfo, String> {
 }
 
 #[tauri::command]
-async fn install_opencode(app: AppHandle, server: Server<'_>) -> Result<detect::Installation, String> {
+async fn install_opencode(
+    app: AppHandle,
+    server: Server<'_>,
+) -> Result<detect::Installation, String> {
     // A managed binary that is currently running cannot be replaced on Windows.
     if let Some(info) = server.info().await {
         if PathBuf::from(&info.executable).starts_with(managed_dir(&app)?) {
