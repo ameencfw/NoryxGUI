@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-08
+
+### Added
+
+- Model variants: pick a model's reasoning level (for example low, medium or high) next to the model picker. Level icons show 1 to 4 bars.
+- Default variant for new conversations in Settings → General.
+- Claude plan limits in Settings → Usage: how much of the 5 hour session and the weekly Pro or Max allowance is left, and when it resets. Read from the Claude Code sign-in on this computer (or OpenCode's Anthropic sign-in). The token is only sent to api.anthropic.com and is never stored or refreshed.
+- Reset all settings button. Projects and conversations are kept.
+
+### Changed
+
+- Settings tabs are grouped into App, OpenCode and More.
+- The settings sidebar and page scroll separately.
+- Every settings page shows its title. Tabs that need OpenCode running explain why they are greyed out.
+- Help links moved to About, and "Shortcuts & help" is now "Shortcuts".
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
