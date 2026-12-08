@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Eye, FileText, Search, agentIcon } from "@/components/icons";
+import { VariantIcon, variantLabel } from "../VariantIcon";
 import { ModelIcon } from "../ModelIcon";
 import { useT } from "@/i18n";
 import { useConnection } from "@/store/connection";
@@ -54,7 +55,7 @@ export function ModelPicker({ disabled }: { disabled?: boolean }) {
     setQuery("");
     useChat
       .getState()
-      .setModel({ id: m.id, providerID: m.providerID })
+      .setModel({ id: m.id, providerID: m.providerID, variant: keepVariant(ref?.variant, m) })
       .catch((e) => toast(String(e), "error"));
   };
 
@@ -118,6 +119,73 @@ export function ModelPicker({ disabled }: { disabled?: boolean }) {
                 );
               })}
             </div>
+          ))}
+        </div>
+      </Popover>
+    </>
+  );
+}
+
+/** Keep the chosen variant when switching to a model that offers the same one. */
+function keepVariant(variant: string | undefined, m: ModelInfo): string | undefined {
+  return variant && m.variants?.some((v) => v.id === variant) ? variant : undefined;
+}
+
+/** Variant (e.g. reasoning effort) of the current model. Hidden when the model has none. */
+export function VariantPicker({ disabled }: { disabled?: boolean }) {
+  const t = useT();
+  const { ref, info } = useCurrentModel();
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const variants = info?.variants ?? [];
+  if (!ref || variants.length === 0) return null;
+  const current = ref.variant && variants.some((v) => v.id === ref.variant) ? ref.variant : undefined;
+
+  const choose = (variant: string | undefined) => {
+    setOpen(false);
+    useChat
+      .getState()
+      .setModel({ id: ref.id, providerID: ref.providerID, variant })
+      .catch((e) => toast(String(e), "error"));
+  };
+
+  const options: { id: string | undefined; label: string }[] = [
+    { id: undefined, label: t("composer.variantDefault") },
+    ...variants.map((v) => ({ id: v.id, label: variantLabel(v.id) })),
+  ];
+
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        title={t("composer.variant")}
+        className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12px] text-muted hover:bg-hover hover:text-fg disabled:opacity-50"
+      >
+        <VariantIcon variant={current} className="size-3.5 shrink-0" />
+        <span>{current ? variantLabel(current) : t("composer.variantDefault")}</span>
+        <ChevronDown className="size-3 shrink-0" />
+      </button>
+      <Popover anchor={btn.current} open={open} onClose={() => setOpen(false)} className="w-48">
+        <div className="px-2.5 pt-1 pb-1 text-[11px] font-medium text-faint">{t("composer.variant")}</div>
+        <div role="listbox">
+          {options.map((o) => (
+            <button
+              key={o.id ?? ""}
+              type="button"
+              role="option"
+              aria-selected={o.id === current}
+              onClick={() => choose(o.id)}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-[13px] hover:bg-hover"
+            >
+              <VariantIcon variant={o.id} className="size-4 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1 truncate">{o.label}</span>
+              <Check className={cx("size-3.5 text-accent", o.id !== current && "invisible")} />
+            </button>
           ))}
         </div>
       </Popover>

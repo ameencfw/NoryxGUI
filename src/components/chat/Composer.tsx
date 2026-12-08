@@ -11,7 +11,7 @@ import { prepareFiles, isImage, type AttachmentError } from "@/lib/attachments";
 import { formatBytes } from "@/lib/format";
 import { IconButton, cx } from "../ui";
 import { toast } from "../feedback";
-import { AgentPicker, ModelPicker, useCurrentModel } from "./Pickers";
+import { AgentPicker, ModelPicker, VariantPicker, useCurrentModel } from "./Pickers";
 
 export interface ComposerHandle {
   addFiles: (files: File[]) => void;
@@ -393,6 +393,7 @@ export const Composer = forwardRef<ComposerHandle, { busy: boolean; disabledReas
           </IconButton>
           <AgentPicker disabled={busy} />
           <ModelPicker disabled={busy} />
+          <VariantPicker disabled={busy} />
           <span className="flex-1" />
           <span className="hidden text-[11px] text-faint md:inline">
             {enterToSend ? t("composer.hintEnter") : t("composer.hintMod", { mod: modKey })}

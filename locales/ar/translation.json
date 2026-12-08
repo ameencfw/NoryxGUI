@@ -143,6 +143,8 @@
     "noModel": "اختر نموذجًا",
     "searchModels": "البحث في النماذج",
     "noModels": "لا توجد نماذج مطابقة.",
+    "variant": "النوع",
+    "variantDefault": "افتراضي",
     "supportsImages": "يقبل الصور",
     "supportsPdf": "يقبل ملفات PDF",
     "hintEnter": "Enter للإرسال · Shift+Enter لسطر جديد",
@@ -330,7 +332,7 @@
       "providers": "المزوّدون",
       "chat": "المحادثة",
       "performance": "الأداء",
-      "shortcuts": "الاختصارات والمساعدة",
+      "shortcuts": "الاختصارات",
       "about": "حول",
       "extensions": "المهارات والإضافات",
       "discord": "ديسكورد",
@@ -392,7 +394,22 @@
       "orange": "برتقالي",
       "rose": "وردي",
       "red": "أحمر"
-    }
+    },
+    "group": {
+      "app": "التطبيق",
+      "opencode": "OpenCode",
+      "more": "المزيد"
+    },
+    "needsServer": "شغّل OpenCode لفتح هذه الصفحة.",
+    "defaultVariant": "النوع الافتراضي",
+    "defaultVariantHint": "مستوى التفكير للنموذج الافتراضي.",
+    "reset": "إعادة التعيين",
+    "resetAll": "إعادة تعيين كل الإعدادات",
+    "resetHint": "تُعيد التفضيلات إلى قيمها الافتراضية. تبقى المشاريع والمحادثات.",
+    "resetTitle": "إعادة تعيين كل الإعدادات؟",
+    "resetBody": "ستعود إعدادات المظهر والدردشة والاختصارات وDiscord إلى قيمها الافتراضية. ستبقى مشاريعك ومحادثاتك.",
+    "resetConfirm": "إعادة تعيين",
+    "resetDone": "تمت إعادة تعيين الإعدادات"
   },
   "shortcuts": {
     "new": "محادثة جديدة",
@@ -603,5 +620,25 @@
     "installing": "جارٍ التثبيت، سيُعاد تشغيل NoryxGUI…",
     "failed": "فشل التحديث",
     "notes": "ما الجديد"
+  },
+  "claude": {
+    "title": "حدود خطة Claude",
+    "open": "فتح في claude.ai",
+    "left": "متبقٍ {percent}%",
+    "used": "مستخدم {percent}%",
+    "resets": "يُعاد التعيين {time}",
+    "checked": "آخر تحقق {time}",
+    "window": {
+      "five_hour": "الجلسة الحالية (5 ساعات)",
+      "seven_day": "هذا الأسبوع (كل النماذج)",
+      "seven_day_opus": "هذا الأسبوع (Opus)",
+      "seven_day_sonnet": "هذا الأسبوع (Sonnet)"
+    },
+    "notSignedIn": "سجّل الدخول إلى Claude Code (شغّل \"claude\" وسجّل الدخول بحساب Pro أو Max) لترى المتبقي من خطتك.",
+    "expired": "انتهت صلاحية تسجيل دخول Claude. افتح Claude Code مرة ليجدده، ثم اضغط تحديث هنا.",
+    "httpError": "لم تُرجع Anthropic بيانات الاستخدام (خطأ {status}). حاول بعد دقيقة.",
+    "noData": "لا توجد حدود لهذا الحساب. مفاتيح API تُحاسب حسب الاستخدام وليس لها حدود خطة.",
+    "sourceClaudeCode": "من تسجيل دخول Claude Code على هذا الجهاز",
+    "sourceOpencode": "من تسجيل دخول Anthropic في OpenCode على هذا الجهاز"
   }
 }

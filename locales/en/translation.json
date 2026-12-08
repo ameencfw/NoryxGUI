@@ -141,6 +141,8 @@
     "noModel": "Choose a model",
     "searchModels": "Search models",
     "noModels": "No models match.",
+    "variant": "Variant",
+    "variantDefault": "Default",
     "supportsImages": "Accepts images",
     "supportsPdf": "Accepts PDF files",
     "hintEnter": "Enter to send · Shift+Enter for a new line",
@@ -324,7 +326,7 @@
       "providers": "Providers",
       "chat": "Chat",
       "performance": "Performance",
-      "shortcuts": "Shortcuts & help",
+      "shortcuts": "Shortcuts",
       "about": "About",
       "extensions": "Skills & plugins",
       "discord": "Discord",
@@ -386,7 +388,22 @@
       "orange": "Orange",
       "rose": "Rose",
       "red": "Red"
-    }
+    },
+    "group": {
+      "app": "App",
+      "opencode": "OpenCode",
+      "more": "More"
+    },
+    "needsServer": "Start OpenCode to open this page.",
+    "defaultVariant": "Default variant",
+    "defaultVariantHint": "Reasoning level for the default model.",
+    "reset": "Reset",
+    "resetAll": "Reset all settings",
+    "resetHint": "Puts preferences back to their defaults. Projects and conversations stay.",
+    "resetTitle": "Reset all settings?",
+    "resetBody": "Appearance, chat, shortcuts and Discord settings go back to their defaults. Your projects and conversations are kept.",
+    "resetConfirm": "Reset",
+    "resetDone": "Settings reset"
   },
   "shortcuts": {
     "new": "New conversation",
@@ -588,5 +605,25 @@
     "installing": "Installing, NoryxGUI will restart…",
     "failed": "Update failed",
     "notes": "What’s new"
+  },
+  "claude": {
+    "title": "Claude plan limits",
+    "open": "Open on claude.ai",
+    "left": "{percent}% left",
+    "used": "{percent}% used",
+    "resets": "Resets {time}",
+    "checked": "checked {time}",
+    "window": {
+      "five_hour": "Current session (5 hours)",
+      "seven_day": "This week (all models)",
+      "seven_day_opus": "This week (Opus)",
+      "seven_day_sonnet": "This week (Sonnet)"
+    },
+    "notSignedIn": "Sign in to Claude Code (run \"claude\" and log in with your Pro or Max account) to see how much of your plan is left.",
+    "expired": "Your Claude sign-in has expired. Open Claude Code once so it refreshes, then press refresh here.",
+    "httpError": "Anthropic did not return usage (error {status}). Try again in a minute.",
+    "noData": "No limits reported for this account. API keys are billed per use and have no plan limits.",
+    "sourceClaudeCode": "From your Claude Code sign-in on this computer",
+    "sourceOpencode": "From OpenCode's Anthropic sign-in on this computer"
   }
 }

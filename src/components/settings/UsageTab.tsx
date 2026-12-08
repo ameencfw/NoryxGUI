@@ -19,6 +19,7 @@ import {
 } from "@/components/icons";
 import { Button, EmptyState, Spinner, cx } from "../ui";
 import { ModelIcon } from "../ModelIcon";
+import { ClaudeLimits } from "./ClaudeLimits";
 
 type Range = "7" | "30" | "all";
 const DAY = 86_400_000;
@@ -203,6 +204,7 @@ export default function UsageTab() {
 
   return (
     <>
+      <ClaudeLimits />
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="flex rounded-lg border border-border p-0.5" role="tablist" aria-label={t("usage.range")}>
           {ranges.map((r) => (

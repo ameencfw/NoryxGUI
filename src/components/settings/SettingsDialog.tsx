@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Bot, Brain, Brush, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, ThemeIcon, WrapText, Wrench, X, agentIcon, SunIcon, EyeOff, Tokens, LockIcon } from "@/components/icons";
 import { LANGUAGES, useT } from "@/i18n";
-import { ACCENTS, useSettings, type Accent, type Theme } from "@/store/settings";
+import { ACCENTS, DEFAULT_SETTINGS, useSettings, type Accent, type Theme } from "@/store/settings";
 import { useConnection } from "@/store/connection";
 import { modKey, useUi, type SettingsTab } from "@/store/ui";
 import { native, type ReleaseInfo } from "@/lib/native";
@@ -11,7 +11,7 @@ import { Button, Dialog, Field, IconButton, IconLabel, Input, Kbd, Select, Switc
 import { ProvidersPanel } from "../ProvidersPanel";
 import { useInstaller } from "../setup/SetupScreen";
 import { addProjectFlow } from "../Sidebar";
-import { toast } from "../feedback";
+import { confirmDialog, toast } from "../feedback";
 import { Logo } from "../Logo";
 import {
   SHORTCUT_ACTIONS,
@@ -26,6 +26,7 @@ import { checkForUpdates, installUpdate, useUpdater } from "@/store/updater";
 import { formatRelative } from "@/lib/format";
 import { ModelIcon } from "../ModelIcon";
 import { LanguageBadge } from "../LanguageBadge";
+import { VariantIcon, variantLabel } from "../VariantIcon";
 
 const ExtensionsTab = lazy(() => import("./ExtensionsTab"));
 const DiscordTab = lazy(() => import("./DiscordTab"));
@@ -42,18 +43,42 @@ const ACCENT_SWATCH: Record<Accent, string> = {
   red: "#ef4444",
 };
 
-const TABS: { id: SettingsTab; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "general", icon: Settings2 },
-  { id: "opencode", icon: Cpu },
-  { id: "providers", icon: Plug },
-  { id: "extensions", icon: Sparkles },
-  { id: "usage", icon: Tokens },
-  { id: "chat", icon: MessageSquare },
-  { id: "discord", icon: DiscordIcon },
-  { id: "performance", icon: Gauge },
-  { id: "shortcuts", icon: Keyboard },
-  { id: "about", icon: Info },
+type TabDef = { id: SettingsTab; icon: React.ComponentType<{ className?: string }> };
+
+/** Tabs grouped in the sidebar so related settings sit together. */
+const TAB_GROUPS: { id: string; tabs: TabDef[] }[] = [
+  {
+    id: "app",
+    tabs: [
+      { id: "general", icon: Settings2 },
+      { id: "chat", icon: MessageSquare },
+      { id: "shortcuts", icon: Keyboard },
+      { id: "performance", icon: Gauge },
+    ],
+  },
+  {
+    id: "opencode",
+    tabs: [
+      { id: "opencode", icon: Cpu },
+      { id: "providers", icon: Plug },
+      { id: "extensions", icon: Sparkles },
+      { id: "usage", icon: Tokens },
+    ],
+  },
+  {
+    id: "more",
+    tabs: [
+      { id: "discord", icon: DiscordIcon },
+      { id: "about", icon: Info },
+    ],
+  },
 ];
+
+/** Tabs that need a running OpenCode server. */
+const NEEDS_SERVER: SettingsTab[] = ["providers", "extensions", "usage"];
+
+/** Kept by "Reset settings": projects, history and setup state are not preferences. */
+const KEEP_ON_RESET = ["onboarded", "opencodePath", "projects", "activeProject", "lastSessionId", "favoriteSessions"] as const;
 
 function Section({ title, icon, children }: { title?: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -75,6 +100,23 @@ function General() {
   const agents = useConnection((c) => c.agents);
   const models = useConnection((c) => c.models);
   const modelValue = s.defaultModel ? `${s.defaultModel.providerID}/${s.defaultModel.id}` : "";
+  const defaultInfo = s.defaultModel
+    ? models.find((m) => m.id === s.defaultModel!.id && m.providerID === s.defaultModel!.providerID)
+    : undefined;
+  const variants = defaultInfo?.variants ?? [];
+  const resetAll = async () => {
+    const { ok } = await confirmDialog({
+      title: t("settings.resetTitle"),
+      body: t("settings.resetBody"),
+      confirmLabel: t("settings.resetConfirm"),
+      danger: true,
+    });
+    if (!ok) return;
+    const current = useSettings.getState();
+    const keep = Object.fromEntries(KEEP_ON_RESET.map((k) => [k, current[k]]));
+    s.set({ ...DEFAULT_SETTINGS, ...keep });
+    toast(t("settings.resetDone"), "success");
+  };
   return (
     <>
       <Section icon={<Brush />} title={t("settings.appearance")}>
@@ -156,6 +198,19 @@ function General() {
             className="max-w-56"
           />
         </Field>
+        {s.defaultModel && variants.length > 0 && (
+          <Field label={<IconLabel icon={<Brain />} text={t("settings.defaultVariant")} />} hint={t("settings.defaultVariantHint")}>
+            <Select
+              label={t("settings.defaultVariant")}
+              value={s.defaultModel.variant ?? ""}
+              onChange={(v) => s.set({ defaultModel: { ...s.defaultModel!, variant: v || undefined } })}
+              options={[
+                { value: "", label: t("composer.variantDefault"), icon: <VariantIcon /> },
+                ...variants.map((v) => ({ value: v.id, label: variantLabel(v.id), icon: <VariantIcon variant={v.id} /> })),
+              ]}
+            />
+          </Field>
+        )}
         <Field label={<IconLabel icon={<Bot />} text={t("settings.defaultAgent")} />}>
           <Select
             label={t("settings.defaultAgent")}
@@ -166,6 +221,13 @@ function General() {
               return { value: a.id, label: a.name, icon: <AgentIcon /> };
             })}
           />
+        </Field>
+      </Section>
+      <Section icon={<Restore />} title={t("settings.reset")}>
+        <Field label={<IconLabel icon={<RefreshCw />} text={t("settings.resetAll")} />} hint={t("settings.resetHint")}>
+          <Button size="sm" variant="ghost" onClick={() => void resetAll()}>
+            {t("settings.resetConfirm")}
+          </Button>
         </Field>
       </Section>
     </>
@@ -552,22 +614,6 @@ function ShortcutsTab() {
           </div>
         ))}
       </Section>
-      <Section icon={<CircleHelp />} title={t("help.title")}>
-        <div className="flex flex-wrap gap-2 py-3">
-          <Button size="sm" onClick={() => void native.openUrl(BRAND.opencode.docs)}>
-            <ExternalLink className="size-3.5" />
-            {t("help.opencodeDocs")}
-          </Button>
-          <Button size="sm" onClick={() => void native.openUrl(`${BRAND.repository}#readme`)}>
-            <ExternalLink className="size-3.5" />
-            {t("help.appDocs")}
-          </Button>
-          <Button size="sm" onClick={() => void native.openUrl(`${BRAND.repository}/issues`)}>
-            <ExternalLink className="size-3.5" />
-            {t("help.report")}
-          </Button>
-        </div>
-      </Section>
     </>
   );
 }
@@ -669,6 +715,22 @@ function AboutTab() {
         </div>
       </div>
       <UpdatesSection />
+      <Section icon={<CircleHelp />} title={t("help.title")}>
+        <div className="flex flex-wrap gap-2 py-3">
+          <Button size="sm" onClick={() => void native.openUrl(BRAND.opencode.docs)}>
+            <ExternalLink className="size-3.5" />
+            {t("help.opencodeDocs")}
+          </Button>
+          <Button size="sm" onClick={() => void native.openUrl(`${BRAND.repository}#readme`)}>
+            <ExternalLink className="size-3.5" />
+            {t("help.appDocs")}
+          </Button>
+          <Button size="sm" onClick={() => void native.openUrl(`${BRAND.repository}/issues`)}>
+            <ExternalLink className="size-3.5" />
+            {t("help.report")}
+          </Button>
+        </div>
+      </Section>
       <Section icon={<Globe />} title={t("about.links")}>
         <Field label={<IconLabel icon={<Code />} text={t("about.builtWith")} />}>
           <span className="text-[13px] text-muted">{t("about.stack")}</span>
@@ -705,32 +767,44 @@ export default function SettingsDialog() {
   const phase = useConnection((s) => s.phase);
 
   useEffect(() => {
-    if ((tab === "providers" || tab === "extensions" || tab === "usage") && phase !== "ready") useUi.getState().openSettings("opencode");
+    if (NEEDS_SERVER.includes(tab) && phase !== "ready") useUi.getState().openSettings("opencode");
   }, [tab, phase]);
 
   return (
     <Dialog open onClose={close} title={t("settings.title")} size="xl">
-      <div className="flex min-h-[540px]">
-        <nav className="w-48 shrink-0 border-e border-border p-2" aria-label={t("settings.title")} role="tablist" aria-orientation="vertical">
-          {TABS.map(({ id, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              disabled={(id === "providers" || id === "extensions" || id === "usage") && phase !== "ready"}
-              onClick={() => useUi.getState().openSettings(id)}
-              className={cx(
-                "mb-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] disabled:opacity-40",
-                tab === id ? "bg-hover font-medium text-fg" : "text-muted hover:bg-hover/70 hover:text-fg",
-              )}
-            >
-              <Icon className="size-4" />
-              {t(`settings.tab.${id}`)}
-            </button>
+      <div className="flex h-[min(76vh,720px)] min-h-0">
+        <nav className="w-48 shrink-0 overflow-y-auto overscroll-contain border-e border-border p-2" aria-label={t("settings.title")} role="tablist" aria-orientation="vertical">
+          {TAB_GROUPS.map((g, gi) => (
+            <div key={g.id} className={cx(gi > 0 && "mt-3")}>
+              <div className="px-2.5 pb-1 text-[10.5px] font-medium tracking-wide text-faint uppercase">
+                {t(`settings.group.${g.id}`)}
+              </div>
+              {g.tabs.map(({ id, icon: Icon }) => {
+                const locked = NEEDS_SERVER.includes(id) && phase !== "ready";
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === id}
+                    disabled={locked}
+                    title={locked ? t("settings.needsServer") : undefined}
+                    onClick={() => useUi.getState().openSettings(id)}
+                    className={cx(
+                      "mb-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] disabled:opacity-40",
+                      tab === id ? "bg-hover font-medium text-fg" : "text-muted hover:bg-hover/70 hover:text-fg",
+                    )}
+                  >
+                    <Icon className="size-4" />
+                    {t(`settings.tab.${id}`)}
+                  </button>
+                );
+              })}
+            </div>
           ))}
         </nav>
-        <div key={tab} className="anim-tab min-w-0 flex-1 overflow-y-auto px-6 py-5" role="tabpanel">
+        <div key={tab} className="anim-tab min-w-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5" role="tabpanel">
+          <h2 className="mb-4 text-[15px] font-semibold">{t(`settings.tab.${tab}`)}</h2>
           {tab === "general" && <General />}
           {tab === "opencode" && <OpenCodeTab />}
           {tab === "providers" && (

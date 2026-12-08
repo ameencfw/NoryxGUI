@@ -1,3 +1,4 @@
+mod claude;
 mod detect;
 mod discord;
 mod install;
@@ -51,6 +52,11 @@ fn discord_set(
 #[tauri::command]
 fn discord_clear(discord: State<'_, discord::DiscordState>) {
     discord.clear();
+}
+
+#[tauri::command]
+async fn claude_usage() -> Result<claude::ClaudeUsage, String> {
+    claude::fetch().await
 }
 
 #[tauri::command]
@@ -200,6 +206,7 @@ pub fn run() {
             take_launch_path,
             discord_set,
             discord_clear,
+            claude_usage,
         ])
         .build(tauri::generate_context!())
         .expect("error while building NoryxGUI")

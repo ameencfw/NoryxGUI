@@ -31,6 +31,12 @@ export interface ServerInfo {
   executable: string;
 }
 
+export interface ClaudeUsage {
+  source: "claude-code" | "opencode";
+  plan: string | null;
+  usage: Record<string, unknown>;
+}
+
 export interface ReleaseInfo {
   package: string;
   version: string;
@@ -113,6 +119,9 @@ export const native = {
 
   onInstallProgress: (cb: (p: InstallProgress) => void): Promise<UnlistenFn> =>
     isNative ? listen<InstallProgress>("install-progress", (e) => cb(e.payload)) : Promise.resolve(() => {}),
+
+  /** Claude plan limits from the local Claude Code sign-in. Errors: "not-signed-in", "expired", "http:<status>". */
+  claudeUsage: (): Promise<ClaudeUsage> => (isNative ? invoke("claude_usage") : unavailable()),
 
   /** Folder the app was launched with ("Open with NoryxGUI"); returned only once. */
   takeLaunchPath: (): Promise<string | null> => (isNative ? invoke("take_launch_path") : Promise.resolve(null)),

@@ -138,6 +138,8 @@
     "noModel": "モデルを選択",
     "searchModels": "モデルを検索",
     "noModels": "一致するモデルがありません。",
+    "variant": "バリアント",
+    "variantDefault": "デフォルト",
     "supportsImages": "画像に対応",
     "supportsPdf": "PDF に対応",
     "hintEnter": "Enter で送信 · Shift+Enter で改行",
@@ -317,7 +319,7 @@
       "providers": "プロバイダー",
       "chat": "チャット",
       "performance": "パフォーマンス",
-      "shortcuts": "ショートカットとヘルプ",
+      "shortcuts": "ショートカット",
       "about": "このアプリについて",
       "extensions": "スキルとプラグイン",
       "discord": "Discord",
@@ -379,7 +381,22 @@
       "orange": "オレンジ",
       "rose": "ローズ",
       "red": "レッド"
-    }
+    },
+    "group": {
+      "app": "アプリ",
+      "opencode": "OpenCode",
+      "more": "その他"
+    },
+    "needsServer": "このページを開くには OpenCode を起動してください。",
+    "defaultVariant": "デフォルトのバリアント",
+    "defaultVariantHint": "デフォルトモデルの推論レベル。",
+    "reset": "リセット",
+    "resetAll": "すべての設定をリセット",
+    "resetHint": "設定を初期値に戻します。プロジェクトと会話は残ります。",
+    "resetTitle": "すべての設定をリセットしますか？",
+    "resetBody": "外観、チャット、ショートカット、Discord の設定が初期値に戻ります。プロジェクトと会話は保持されます。",
+    "resetConfirm": "リセット",
+    "resetDone": "設定をリセットしました"
   },
   "shortcuts": {
     "new": "新しい会話",
@@ -578,5 +595,25 @@
     "installing": "インストール中です。NoryxGUI が再起動します…",
     "failed": "アップデートに失敗しました",
     "notes": "新機能"
+  },
+  "claude": {
+    "title": "Claude プランの上限",
+    "open": "claude.ai で開く",
+    "left": "残り {percent}%",
+    "used": "{percent}% 使用",
+    "resets": "{time}にリセット",
+    "checked": "{time}に確認",
+    "window": {
+      "five_hour": "現在のセッション（5 時間）",
+      "seven_day": "今週（全モデル）",
+      "seven_day_opus": "今週（Opus）",
+      "seven_day_sonnet": "今週（Sonnet）"
+    },
+    "notSignedIn": "プランの残量を見るには Claude Code にサインインしてください（\"claude\" を実行し Pro または Max アカウントでログイン）。",
+    "expired": "Claude のサインインの有効期限が切れました。Claude Code を一度開いて更新してから、ここで再読み込みしてください。",
+    "httpError": "Anthropic から使用量を取得できませんでした（エラー {status}）。少し待ってから再試行してください。",
+    "noData": "このアカウントには上限がありません。API キーは従量課金でプランの上限はありません。",
+    "sourceClaudeCode": "このコンピューターの Claude Code のサインインから",
+    "sourceOpencode": "このコンピューターの OpenCode の Anthropic サインインから"
   }
 }
