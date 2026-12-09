@@ -275,7 +275,12 @@ mod tests {
 
     #[test]
     fn masks_secrets() {
-        let line = "key=sk-ant-api03-abcdefghijklmnopqrstuvwxyz and ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123 done";
+        // Split so secret scanners don't see a whole token in the source.
+        let line = concat!(
+            "key=sk-ant-",
+            "api03-abcdefghijklmnopqrstuvwxyz and gh",
+            "p_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123 done"
+        );
         let out = redact_secrets(line);
         assert!(!out.contains("abcdefghijklmnop"));
         assert!(!out.contains("ABCDEFGHIJKLMNOP"));

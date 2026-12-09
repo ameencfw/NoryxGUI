@@ -7,15 +7,19 @@ import { renderMarkdown } from "./markdown";
 import { conversationMarkdown, redactMessages } from "./exportChat";
 import type { Message } from "./opencode/types";
 
+// Fake secrets are split in two so the source never contains a whole token. Otherwise
+// GitHub push protection and other secret scanners reject the file.
+const fake = (a: string, b: string) => a + b;
+
 describe("secret hiding", () => {
   const cases: [string, string][] = [
-    ["sk-ant-api03-AAAAAAAAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAA"],
-    ["sk-proj-abcdefghijklmnopqrstuvwxyz012345", "abcdefghijklmnop"],
-    ["ghp_0123456789abcdefghijklmnopqrstuvwxyz", "0123456789abcdef"],
-    ["github_pat_11AAAAAAA0123456789abcdefghij", "0123456789abcdef"],
-    ["AKIAIOSFODNN7EXAMPLE1234", "IOSFODNN7EXAMPLE"],
-    ["AIzaSyA-1234567890abcdefghijklmnopqrstu", "1234567890abcdef"],
-    ["xoxb-1234567890-abcdefghijklmn", "abcdefghijklmn"],
+    [fake("sk-ant-", "api03-AAAAAAAAAAAAAAAAAAAAAAAAAAAA"), "AAAAAAAAAAAA"],
+    [fake("sk-", "proj-abcdefghijklmnopqrstuvwxyz012345"), "abcdefghijklmnop"],
+    [fake("gh", "p_0123456789abcdefghijklmnopqrstuvwxyz"), "0123456789abcdef"],
+    [fake("github_", "pat_11AAAAAAA0123456789abcdefghij"), "0123456789abcdef"],
+    [fake("AK", "IAIOSFODNN7EXAMPLE1234"), "IOSFODNN7EXAMPLE"],
+    [fake("AI", "zaSyA-1234567890abcdefghijklmnopqrstu"), "1234567890abcdef"],
+    [fake("xo", "xb-1234567890-abcdefghijklmn"), "abcdefghijklmn"],
     ["Authorization: Bearer abc.def.ghijklmnopqrstuvwxyz", "ghijklmnopqrstuvwxyz"],
     ["eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U", "dozjgNryP4J3jVmN"],
     ["postgres://admin:hunter2secret@db.example.com/app", "hunter2secret"],
@@ -39,7 +43,7 @@ describe("secret hiding", () => {
 
   it("hides secrets everywhere in an export, including tool input", () => {
     const messages: Message[] = [
-      { id: "1", type: "user", text: "my key is sk-ant-api03-SECRETSECRETSECRETSECRET", time: { created: 1 } },
+      { id: "1", type: "user", text: fake("my key is sk-ant-", "api03-SECRETSECRETSECRETSECRET"), time: { created: 1 } },
       {
         id: "2",
         type: "assistant",
@@ -52,7 +56,7 @@ describe("secret hiding", () => {
             id: "t",
             name: "bash",
             time: { created: 2 },
-            state: { status: "completed", input: { command: "export TOKEN=ghp_SECRETSECRETSECRETSECRETSECRET" }, content: [{ type: "text", text: "ok" }] },
+            state: { status: "completed", input: { command: fake("export TOKEN=gh", "p_SECRETSECRETSECRETSECRETSECRET") }, content: [{ type: "text", text: "ok" }] },
           },
         ],
       },
