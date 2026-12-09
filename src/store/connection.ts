@@ -22,6 +22,8 @@ interface ConnectionStore {
   providers: ProviderInfo[];
   defaultModel: ModelInfo | null;
   catalogLoading: boolean;
+  /** The first model and agent list after starting has arrived (or failed). */
+  catalogReady: boolean;
 
   boot: () => Promise<void>;
   redetect: () => Promise<DetectResult>;
@@ -77,6 +79,7 @@ export const useConnection = create<ConnectionStore>((set, get) => ({
   providers: [],
   defaultModel: null,
   catalogLoading: false,
+  catalogReady: false,
 
   async redetect() {
     const result = await native.detect(useSettings.getState().opencodePath || undefined);
@@ -103,7 +106,7 @@ export const useConnection = create<ConnectionStore>((set, get) => ({
   async start() {
     const inst = get().installation;
     if (!inst) return set({ phase: "missing" });
-    set({ phase: "starting", error: "" });
+    set({ phase: "starting", error: "", catalogReady: false });
     unsubscribeStream?.();
     unsubscribeStream = null;
     try {
@@ -170,7 +173,7 @@ export const useConnection = create<ConnectionStore>((set, get) => ({
     } catch (e) {
       console.error("Failed to load catalog", e);
     } finally {
-      set({ catalogLoading: false });
+      set({ catalogLoading: false, catalogReady: true });
     }
   },
 }));

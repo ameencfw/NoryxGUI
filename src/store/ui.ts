@@ -2,13 +2,16 @@ import { create } from "zustand";
 
 export type SettingsTab =
   | "general"
+  | "customize"
   | "opencode"
   | "providers"
+  | "local"
   | "extensions"
   | "usage"
   | "chat"
   | "discord"
   | "performance"
+  | "privacy"
   | "shortcuts"
   | "about";
 

@@ -31,10 +31,78 @@ export interface ServerInfo {
   executable: string;
 }
 
+export type AssetSlot = "background" | "font-ui" | "font-code";
+
 export interface ClaudeUsage {
   source: "claude-code" | "opencode";
   plan: string | null;
   usage: Record<string, unknown>;
+}
+
+export interface SkillHit {
+  id: string;
+  name: string;
+  source: string;
+  installs: number;
+  installable: boolean;
+}
+
+export interface RemoteSkill {
+  name: string;
+  description?: string | null;
+  dir: string;
+  files: string[];
+  size: number;
+}
+
+export interface RepoScan {
+  owner: string;
+  repo: string;
+  gitRef: string;
+  skills: RemoteSkill[];
+  tooLarge: string[];
+}
+
+export interface PluginHit {
+  name: string;
+  version: string;
+  description?: string | null;
+  weeklyDownloads: number;
+  homepage?: string | null;
+}
+
+export interface LocalModel {
+  name: string;
+  size: number;
+  parameters?: string | null;
+  quantization?: string | null;
+  family?: string | null;
+  /** "completion", "tools", "vision", "thinking". Empty when unknown (LM Studio). */
+  capabilities: string[];
+  context?: number | null;
+}
+
+export interface LocalRuntime {
+  running: boolean;
+  installed: boolean;
+  version?: string | null;
+  models: LocalModel[];
+  /** OLLAMA_CONTEXT_LENGTH saved for this user; null = Ollama's default. */
+  contextSetting?: number | null;
+  /** Context window of the model Ollama has loaded now, if any. */
+  loadedContext?: number | null;
+}
+
+export interface LocalStatus {
+  ollama: LocalRuntime;
+  lmstudio: LocalRuntime;
+}
+
+export interface PullProgress {
+  model: string;
+  status: string;
+  completed: number;
+  total: number;
 }
 
 export interface ReleaseInfo {
@@ -79,8 +147,47 @@ export const native = {
           problems: [],
         }),
 
-  checkPath: (path: string): Promise<Installation> =>
+  /**
+   * Uses a typed path as OpenCode. Paths outside the standard install locations are
+   * confirmed in a native dialog; resolves to null if the user declines.
+   */
+  checkPath: (path: string): Promise<Installation | null> =>
     isNative ? invoke("check_opencode_path", { path }) : unavailable(),
+
+  /** Native picker for the OpenCode program; the chosen file is approved. Null if cancelled. */
+  pickExecutable: (): Promise<Installation | null> => (isNative ? invoke("pick_opencode_executable") : unavailable()),
+
+  /** Ollama and LM Studio on this computer. */
+  localStatus: (): Promise<LocalStatus> =>
+    isNative
+      ? invoke("local_status")
+      : Promise.resolve({
+          ollama: { running: false, installed: false, models: [] },
+          lmstudio: { running: false, installed: false, models: [] },
+        }),
+  /** Starts Ollama in the background if it's installed. Rejects with "not-installed". */
+  startOllama: (): Promise<void> => (isNative ? invoke("start_ollama") : unavailable()),
+  /** Downloads an Ollama model. Progress arrives through onPullProgress. */
+  ollamaPull: (model: string): Promise<void> => (isNative ? invoke("ollama_pull", { model }) : unavailable()),
+  ollamaCancelPull: (): Promise<void> => (isNative ? invoke("ollama_cancel_pull") : Promise.resolve()),
+  /** Deletes an Ollama model after a native confirmation. False if cancelled. */
+  ollamaDelete: (model: string): Promise<boolean> => (isNative ? invoke("ollama_delete", { model }) : unavailable()),
+  /** Saves Ollama's context window and restarts Ollama, after a native confirmation. False if cancelled. */
+  ollamaSetContext: (tokens: number): Promise<boolean> =>
+    isNative ? invoke("ollama_set_context", { tokens }) : unavailable(),
+  onPullProgress: (cb: (p: PullProgress) => void): Promise<UnlistenFn> =>
+    isNative ? listen<PullProgress>("ollama-pull", (e) => cb(e.payload)) : Promise.resolve(() => {}),
+
+  /** Writes NoryxGUI's light agent: Build with only the skills in `keep`, for local models. */
+  writeLightAgent: (keep: string[]): Promise<void> => (isNative ? invoke("write_light_agent", { keep }) : Promise.resolve()),
+  removeLightAgent: (): Promise<void> => (isNative ? invoke("remove_light_agent") : Promise.resolve()),
+
+  /** Forgets OpenCode programs approved earlier (they must be chosen again). */
+  forgetApprovals: (): Promise<void> => (isNative ? invoke("forget_approvals") : Promise.resolve()),
+
+  /** Language for native confirmation dialogs. */
+  setDialogLanguage: (lang: string): Promise<void> =>
+    isNative ? invoke("set_dialog_language", { lang }) : Promise.resolve(),
 
   latestRelease: (): Promise<ReleaseInfo> => (isNative ? invoke("latest_release") : unavailable()),
 
@@ -143,12 +250,40 @@ export const native = {
     return typeof res === "string" ? res : null;
   },
 
-  async pickFile(title: string): Promise<string | null> {
-    if (!isNative) return null;
-    const { open } = await import("@tauri-apps/plugin-dialog");
-    const res = await open({ directory: false, multiple: false, title });
-    return typeof res === "string" ? res : null;
-  },
+  /**
+   * Opens a native file picker and copies the chosen file into the app's assets folder.
+   * Returns the stored name, e.g. "background.png", or null if cancelled.
+   */
+  importAsset: (slot: AssetSlot): Promise<string | null> => (isNative ? invoke("import_asset", { slot }) : unavailable()),
+  readAsset: (file: string): Promise<ArrayBuffer> => (isNative ? invoke("read_asset", { file }) : unavailable()),
+  removeAsset: (slot: AssetSlot): Promise<void> => (isNative ? invoke("remove_asset", { slot }) : Promise.resolve()),
+  searchSkills: (query: string): Promise<SkillHit[]> => (isNative ? invoke("search_skills", { query }) : unavailable()),
+  /** Lists the skills in a GitHub repository, link or skills.sh id. */
+  scanSkills: (source: string): Promise<RepoScan> => (isNative ? invoke("scan_skills", { source }) : unavailable()),
+  /**
+   * Copies skills into OpenCode's skills folder after a native confirmation.
+   * `target` is "global" or a project folder. Resolves to [] if the user cancels.
+   */
+  installSkills: (scan: RepoScan, skills: RemoteSkill[], target: string): Promise<string[]> =>
+    isNative
+      ? invoke("install_skills", {
+          request: { owner: scan.owner, repo: scan.repo, gitRef: scan.gitRef, skills, target },
+        })
+      : unavailable(),
+  removableSkills: (paths: string[]): Promise<boolean[]> =>
+    isNative ? invoke("removable_skills", { paths }) : Promise.resolve(paths.map(() => false)),
+  /** Deletes an installed skill after a native confirmation. False if the user cancels. */
+  removeSkill: (path: string): Promise<boolean> => (isNative ? invoke("remove_skill", { path }) : unavailable()),
+  /** Asks where to save (native dialog) and writes a .md or .html export. False if cancelled. */
+  saveExport: (kind: "md" | "html", fileName: string, contents: string): Promise<boolean> =>
+    isNative ? invoke("save_export", { kind, fileName, contents }) : unavailable(),
+  /** Stack tags (react, rust, python…) read from the project's files. */
+  projectStack: (project: string): Promise<string[]> =>
+    isNative ? invoke("project_stack", { project }) : Promise.resolve([]),
+  searchPlugins: (query: string): Promise<PluginHit[]> => (isNative ? invoke("search_plugins", { query }) : unavailable()),
+  /** Runs `opencode plugin add|remove <package>` after a native confirmation. False if cancelled. */
+  pluginCommand: (executable: string, action: "add" | "remove", pkg: string): Promise<boolean> =>
+    isNative ? invoke("plugin_command", { executable, action, package: pkg }) : unavailable(),
 
   async openUrl(url: string) {
     if (!/^https?:\/\//i.test(url)) return;

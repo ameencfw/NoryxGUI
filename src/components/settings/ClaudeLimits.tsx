@@ -1,41 +1,39 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 import { SiAnthropic } from "react-icons/si";
-import { useT } from "@/i18n";
-import { isNative, native, type ClaudeUsage } from "@/lib/native";
+import { useT, type TFunction } from "@/i18n";
+import { isNative, native } from "@/lib/native";
 import { formatDateTime, formatRelative } from "@/lib/format";
+import { refreshClaude, useClaude, type ClaudeWindow } from "@/store/claude";
 import { ExternalLink, RefreshCw } from "@/components/icons";
 import { Button, Spinner, cx } from "../ui";
 
-/** Usage windows Anthropic reports, in display order. Unknown or empty ones are skipped. */
-const WINDOWS = ["five_hour", "seven_day", "seven_day_opus", "seven_day_sonnet"] as const;
-const USAGE_PAGE = "https://claude.ai/settings/usage";
+export const CLAUDE_USAGE_PAGE = "https://claude.ai/settings/usage";
 
-interface Window {
-  utilization: number;
-  resets_at: string | null;
+/** Bar color for how much of a limit is used. */
+export function limitTone(used: number): { bar: string; text: string } {
+  if (used >= 90) return { bar: "bg-danger", text: "text-danger" };
+  if (used >= 70) return { bar: "bg-warning", text: "text-warning" };
+  return { bar: "chart-bar", text: "text-fg" };
 }
 
-function asWindow(v: unknown): Window | null {
-  if (!v || typeof v !== "object") return null;
-  const w = v as Record<string, unknown>;
-  return typeof w.utilization === "number"
-    ? { utilization: w.utilization, resets_at: typeof w.resets_at === "string" ? w.resets_at : null }
-    : null;
+export function claudeErrorText(t: TFunction, error: string): string {
+  if (error === "not-signed-in") return t("claude.notSignedIn");
+  if (error === "expired") return t("claude.expired");
+  if (error.startsWith("http:")) return t("claude.httpError", { status: error.slice(5) });
+  return error;
 }
 
-function LimitBar({ label, w }: { label: string; w: Window }) {
+function LimitBar({ w }: { w: ClaudeWindow }) {
   const t = useT();
-  const used = Math.max(0, Math.min(100, w.utilization));
-  const left = Math.round(100 - used);
-  const tone = used >= 90 ? "bg-danger" : used >= 70 ? "bg-warning" : "chart-bar";
-  const resets = w.resets_at ? Date.parse(w.resets_at) : NaN;
+  const label = t(`claude.window.${w.id}`);
+  const tone = limitTone(w.used);
   return (
     <div>
       <div className="mb-1 flex items-baseline justify-between gap-3 text-[13px]">
         <span>{label}</span>
-        <span className={cx("font-medium", used >= 90 ? "text-danger" : "text-fg")}>
-          {t("claude.left", { percent: left })}
-          <span className="ms-1.5 text-[11.5px] font-normal text-faint">{t("claude.used", { percent: Math.round(used) })}</span>
+        <span className={cx("font-medium", tone.text)}>
+          {t("claude.left", { percent: Math.round(100 - w.used) })}
+          <span className="ms-1.5 text-[11.5px] font-normal text-faint">{t("claude.used", { percent: Math.round(w.used) })}</span>
         </span>
       </div>
       <div
@@ -44,13 +42,13 @@ function LimitBar({ label, w }: { label: string; w: Window }) {
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(used)}
+        aria-valuenow={Math.round(w.used)}
       >
-        <div className={cx("h-full rounded-full transition-[width]", tone)} style={{ width: `${used}%` }} />
+        <div className={cx("h-full rounded-full transition-[width]", tone.bar)} style={{ width: `${w.used}%` }} />
       </div>
-      {!Number.isNaN(resets) && (
-        <div className="mt-1 text-[11px] text-faint" title={formatDateTime(resets)}>
-          {t("claude.resets", { time: formatRelative(resets) })}
+      {w.resetsAt !== null && (
+        <div className="mt-1 text-[11px] text-faint" title={formatDateTime(w.resetsAt)}>
+          {t("claude.resets", { time: formatRelative(w.resetsAt) })}
         </div>
       )}
     </div>
@@ -60,42 +58,14 @@ function LimitBar({ label, w }: { label: string; w: Window }) {
 /** Claude Pro / Max allowance left, read from the Claude Code sign-in on this computer. */
 export function ClaudeLimits() {
   const t = useT();
-  const [data, setData] = useState<ClaudeUsage | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [checked, setChecked] = useState<number | null>(null);
+  const { data, windows, error, loading, checked } = useClaude();
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      setData(await native.claudeUsage());
-      setChecked(Date.now());
-    } catch (e) {
-      setError(String((e as Error)?.message ?? e));
-    } finally {
-      setLoading(false);
-    }
+  // Opening the page always shows fresh numbers.
+  useEffect(() => {
+    void refreshClaude();
   }, []);
 
-  useEffect(() => {
-    if (isNative) void load();
-    else setLoading(false);
-  }, [load]);
-
   if (!isNative) return null;
-
-  const windows = data
-    ? WINDOWS.map((k) => [k, asWindow(data.usage[k])] as const).filter((x): x is [(typeof WINDOWS)[number], Window] => !!x[1])
-    : [];
-  const errorText =
-    error === "not-signed-in"
-      ? t("claude.notSignedIn")
-      : error === "expired"
-        ? t("claude.expired")
-        : error.startsWith("http:")
-          ? t("claude.httpError", { status: error.slice(5) })
-          : error;
 
   return (
     <section className="mb-6 rounded-xl border border-border p-4">
@@ -103,13 +73,15 @@ export function ClaudeLimits() {
         <SiAnthropic className="size-4 shrink-0" />
         <h3 className="min-w-0 flex-1 text-[13px] font-semibold">
           {t("claude.title")}
-          {data?.plan && <span className="ms-2 rounded bg-subtle px-1.5 py-0.5 text-[10.5px] font-medium text-muted uppercase">{data.plan}</span>}
+          {data?.plan && (
+            <span className="ms-2 rounded bg-subtle px-1.5 py-0.5 text-[10.5px] font-medium text-muted uppercase">{data.plan}</span>
+          )}
         </h3>
-        <Button size="sm" variant="ghost" onClick={() => void native.openUrl(USAGE_PAGE)}>
+        <Button size="sm" variant="ghost" onClick={() => void native.openUrl(CLAUDE_USAGE_PAGE)}>
           <ExternalLink className="size-3.5" />
           {t("claude.open")}
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => void load()} loading={loading} aria-label={t("usage.refresh")}>
+        <Button size="sm" variant="ghost" onClick={() => void refreshClaude()} loading={loading} aria-label={t("usage.refresh")}>
           <RefreshCw className="size-3.5" />
         </Button>
       </div>
@@ -119,19 +91,19 @@ export function ClaudeLimits() {
           <Spinner className="size-4" />
         </div>
       )}
-      {error && <p className="text-[13px] text-muted">{errorText}</p>}
+      {error && <p className="text-[13px] text-muted">{claudeErrorText(t, error)}</p>}
       {data && windows.length === 0 && <p className="text-[13px] text-muted">{t("claude.noData")}</p>}
-      {data && windows.length > 0 && (
+      {windows.length > 0 && (
         <div className={cx("space-y-3.5", loading && "opacity-60")}>
-          {windows.map(([k, w]) => (
-            <LimitBar key={k} label={t(`claude.window.${k}`)} w={w} />
+          {windows.map((w) => (
+            <LimitBar key={w.id} w={w} />
           ))}
         </div>
       )}
       {data && (
         <p className="mt-3 text-[11px] text-faint">
           {t(data.source === "opencode" ? "claude.sourceOpencode" : "claude.sourceClaudeCode")}
-          {checked && ` · ${t("claude.checked", { time: formatRelative(checked) })}`}
+          {checked && ` · ${t("claude.checked", { time: formatRelative(checked) })} · ${t("claude.auto")}`}
         </p>
       )}
     </section>

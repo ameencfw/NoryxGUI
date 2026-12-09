@@ -1,7 +1,7 @@
 {
   "name": "noryxgui",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A lightweight, beginner-friendly desktop client for OpenCode.",
   "author": "ameencfw (https://amtixdev.xyz)",
   "license": "MIT",

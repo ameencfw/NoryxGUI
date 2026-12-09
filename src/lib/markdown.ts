@@ -47,9 +47,12 @@ hljs.registerAliases(["md"], { languageName: "markdown" });
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/** Above this size a code block is shown without colors, which keeps long outputs fast. */
+const HIGHLIGHT_LIMIT = 40_000;
+
 export function highlight(code: string, lang?: string): string {
   const name = lang?.toLowerCase().trim();
-  if (name && hljs.getLanguage(name)) {
+  if (name && code.length <= HIGHLIGHT_LIMIT && hljs.getLanguage(name)) {
     try {
       return hljs.highlight(code, { language: name, ignoreIllegals: true }).value;
     } catch {

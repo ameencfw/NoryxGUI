@@ -15,6 +15,7 @@ import type {
 } from "@/lib/opencode/types";
 import { onResync, onServerEvent, useConnection } from "./connection";
 import { useSettings } from "./settings";
+import { agentFor } from "@/lib/local";
 
 export interface Thread {
   messages: Message[];
@@ -277,7 +278,11 @@ export const useChat = create<ChatStore>((set, get) => ({
       const directory = settings.activeProject;
       if (!directory) throw new Error("no-project");
       const model = get().draftModel ?? settings.defaultModel ?? undefined;
-      const agent = get().draftAgent || settings.defaultAgent || undefined;
+      const agent = agentFor(
+        model?.providerID ?? useConnection.getState().defaultModel?.providerID,
+        get().draftAgent || settings.defaultAgent || undefined,
+        settings.localSkills,
+      );
       const session = await c.createSession({ directory, model, agent });
       id = session.id;
       set((st) => ({
@@ -289,6 +294,16 @@ export const useChat = create<ChatStore>((set, get) => ({
     }
 
     const sid = id;
+
+    // The setting or model may have changed since the agent was chosen; fix it before sending.
+    const current = get().sessions.find((x) => x.id === sid);
+    if (current?.model) {
+      const want = agentFor(current.model.providerID, current.agent, settings.localSkills);
+      if (want && want !== current.agent) {
+        await c.switchAgent(sid, want).catch(() => {});
+        patchSession(sid, (x) => ({ ...x, agent: want }));
+      }
+    }
 
     // "/name args" for a known OpenCode command runs that command. Its expanded prompt
     // arrives through the event stream, so nothing is added optimistically.
@@ -402,13 +417,21 @@ export const useChat = create<ChatStore>((set, get) => ({
   },
 
   async setModel(model) {
+    const mode = useSettings.getState().localSkills;
     const id = get().activeId;
     if (!id) {
-      set({ draftModel: model });
+      const agent = agentFor(model.providerID, get().draftAgent || undefined, mode);
+      set({ draftModel: model, ...(agent !== undefined && agent !== get().draftAgent ? { draftAgent: agent } : {}) });
       return;
     }
     await client().switchModel(id, model);
     patchSession(id, (s) => ({ ...s, model }));
+    const session = get().sessions.find((x) => x.id === id);
+    const agent = agentFor(model.providerID, session?.agent, mode);
+    if (agent && agent !== session?.agent) {
+      await client().switchAgent(id, agent);
+      patchSession(id, (s) => ({ ...s, agent }));
+    }
   },
 
   async setAgent(agent) {

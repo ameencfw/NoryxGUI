@@ -1,7 +1,7 @@
 // Customisable keyboard shortcuts. A combo is stored as text like "Mod+Shift+K", where
 // "Mod" means Ctrl on Windows/Linux and Cmd on macOS, so a saved setting works on both.
 
-export type ShortcutAction = "newChat" | "search" | "settings" | "sidebar" | "usage" | "send";
+export type ShortcutAction = "newChat" | "search" | "settings" | "sidebar" | "usage" | "send" | "variant";
 
 export const SHORTCUT_ACTIONS: { id: ShortcutAction; labelKey: string; default: string }[] = [
   { id: "newChat", labelKey: "shortcuts.new", default: "Mod+N" },
@@ -10,6 +10,7 @@ export const SHORTCUT_ACTIONS: { id: ShortcutAction; labelKey: string; default: 
   { id: "settings", labelKey: "shortcuts.settings", default: "Mod+," },
   { id: "sidebar", labelKey: "shortcuts.sidebar", default: "Mod+B" },
   { id: "usage", labelKey: "shortcuts.usage", default: "Mod+Shift+U" },
+  { id: "variant", labelKey: "shortcuts.variant", default: "Mod+Shift+E" },
 ];
 
 export const isMacPlatform = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);

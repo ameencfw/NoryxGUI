@@ -7,6 +7,7 @@ import { useConnection } from "@/store/connection";
 import { useChat } from "@/store/chat";
 import { useSettings } from "@/store/settings";
 import type { ModelInfo, ModelRef } from "@/lib/opencode/types";
+import { LIGHT_AGENT, isLocalProvider, useOnline } from "@/lib/local";
 import { Popover, cx } from "../ui";
 import { toast } from "../feedback";
 
@@ -27,6 +28,32 @@ export function useCurrentModel(): { ref: ModelRef | null; info: ModelInfo | nul
   return { ref, info };
 }
 
+/** Same as useCurrentModel, for code outside React (keyboard shortcuts). */
+function currentModelNow(): { ref: ModelRef | null; info: ModelInfo | null } {
+  const chat = useChat.getState();
+  const conn = useConnection.getState();
+  const session = chat.sessions.find((x) => x.id === chat.activeId);
+  const ref =
+    (chat.activeId ? session?.model : null) ??
+    chat.draftModel ??
+    useSettings.getState().defaultModel ??
+    (conn.defaultModel ? { id: conn.defaultModel.id, providerID: conn.defaultModel.providerID } : null);
+  const info = ref ? (conn.models.find((m) => m.id === ref.id && m.providerID === ref.providerID) ?? null) : null;
+  return { ref, info };
+}
+
+/** Steps to the next variant of the current model (Default → first → … → last → Default). */
+export async function cycleVariant(): Promise<string | null | undefined> {
+  const { ref, info } = currentModelNow();
+  const ids = info?.variants?.map((v) => v.id) ?? [];
+  if (!ref || ids.length === 0) return null;
+  const order: (string | undefined)[] = [undefined, ...ids];
+  const at = order.indexOf(ref.variant && ids.includes(ref.variant) ? ref.variant : undefined);
+  const next = order[(at + 1) % order.length];
+  await useChat.getState().setModel({ id: ref.id, providerID: ref.providerID, variant: next });
+  return next;
+}
+
 export function ModelPicker({ disabled }: { disabled?: boolean }) {
   const t = useT();
   const models = useConnection((s) => s.models);
@@ -35,6 +62,7 @@ export function ModelPicker({ disabled }: { disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const btn = useRef<HTMLButtonElement>(null);
+  const online = useOnline();
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -43,12 +71,15 @@ export function ModelPicker({ disabled }: { disabled?: boolean }) {
     );
     const byProvider = new Map<string, ModelInfo[]>();
     for (const m of list) byProvider.set(m.providerID, [...(byProvider.get(m.providerID) ?? []), m]);
-    return [...byProvider.entries()].map(([pid, items]) => ({
+    const groups = [...byProvider.entries()].map(([pid, items]) => ({
       id: pid,
       name: providers.find((p) => p.id === pid)?.name ?? pid,
+      local: isLocalProvider(pid),
       items,
     }));
-  }, [models, providers, query]);
+    // Offline, the models that still work come first.
+    return online ? groups : [...groups.filter((g) => g.local), ...groups.filter((g) => !g.local)];
+  }, [models, providers, query, online]);
 
   const choose = (m: ModelInfo) => {
     setOpen(false);
@@ -91,7 +122,14 @@ export function ModelPicker({ disabled }: { disabled?: boolean }) {
           {groups.length === 0 && <div className="px-3 py-4 text-center text-[12px] text-faint">{t("composer.noModels")}</div>}
           {groups.map((g) => (
             <div key={g.id}>
-              <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-faint">{g.name}</div>
+              <div className="flex items-center gap-1.5 px-2.5 pt-2 pb-1 text-[11px] font-medium text-faint">
+                {g.name}
+                {g.local ? (
+                  <span className="rounded bg-success-soft px-1 text-[10px] text-success">{t("local.worksOffline")}</span>
+                ) : (
+                  !online && <span className="rounded bg-subtle px-1 text-[10px]">{t("local.needsInternet")}</span>
+                )}
+              </div>
               {g.items.map((m) => {
                 const selected = ref?.id === m.id && ref.providerID === m.providerID;
                 return (
@@ -101,7 +139,10 @@ export function ModelPicker({ disabled }: { disabled?: boolean }) {
                     role="option"
                     aria-selected={selected}
                     onClick={() => choose(m)}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-[13px] hover:bg-hover"
+                    className={cx(
+                      "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-[13px] hover:bg-hover",
+                      !online && !g.local && "opacity-50",
+                    )}
                   >
                     <ModelIcon model={m} className="size-4 shrink-0 text-muted" />
                     <span className="min-w-0 flex-1 truncate">{m.name}</span>
@@ -208,8 +249,10 @@ export function AgentPicker({ disabled }: { disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const visible = agents.filter((a) => !a.hidden && a.mode !== "subagent");
-  const currentName = agents.find((a) => a.id === current)?.name ?? current;
-  const CurrentIcon = agentIcon(current);
+  const light = current === LIGHT_AGENT;
+  const shown = light ? "build" : current;
+  const currentName = agents.find((a) => a.id === shown)?.name ?? shown;
+  const CurrentIcon = agentIcon(shown);
 
   return (
     <>
@@ -225,6 +268,11 @@ export function AgentPicker({ disabled }: { disabled?: boolean }) {
       >
         <CurrentIcon className="size-3.5" />
         <span>{currentName}</span>
+        {light && (
+          <span className="rounded bg-success-soft px-1 text-[10px] text-success" title={t("local.lightHint")}>
+            {t("local.lightBadge")}
+          </span>
+        )}
         <ChevronDown className="size-3" />
       </button>
       <Popover anchor={btn.current} open={open} onClose={() => setOpen(false)} className="w-64">
@@ -251,7 +299,7 @@ export function AgentPicker({ disabled }: { disabled?: boolean }) {
                   <div className="text-[12px] text-muted">{t(`agents.${a.id}`)}</div>
                 )}
               </div>
-              <Check className={cx("mt-0.5 size-3.5 text-accent", a.id !== current && "invisible")} />
+              <Check className={cx("mt-0.5 size-3.5 text-accent", a.id !== shown && "invisible")} />
             </button>
           ))}
         </div>

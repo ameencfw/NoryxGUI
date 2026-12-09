@@ -6,13 +6,23 @@ import { useUi } from "@/store/ui";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatView } from "@/components/chat/ChatView";
 import { SetupScreen } from "@/components/setup/SetupScreen";
-import { ConfirmHost, Toaster } from "@/components/feedback";
+import { ConfirmHost, Toaster, toast } from "@/components/feedback";
+import { ExportHost } from "@/components/chat/ExportDialog";
+import { WhatsNewHost } from "@/components/WhatsNew";
+import { AppBackground, useCustomFonts } from "@/components/AppBackground";
+import { UpdateRequired, useUpdateRequired } from "@/components/UpdateBanner";
+import { cycleVariant } from "@/components/chat/Pickers";
+import { variantLabel } from "@/components/VariantIcon";
+import { startClaudeWatch } from "@/store/claude";
+import { startBudgetWatch } from "@/store/budget";
+import { useLiteClass } from "@/lib/lite";
+import { useLightAgentSync } from "@/lib/lightAgent";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { cx } from "@/components/ui";
-import { useT } from "@/i18n";
+import { t, useT } from "@/i18n";
 import { native } from "@/lib/native";
 import { startDiscordPresence } from "@/store/discord";
-import { checkForUpdates } from "@/store/updater";
+import { checkForUpdates, useUpdater } from "@/store/updater";
 import { matchesCombo, shortcutFor, type ShortcutAction } from "@/lib/shortcuts";
 
 const SettingsDialog = lazy(() => import("@/components/settings/SettingsDialog"));
@@ -29,8 +39,8 @@ function openFolder(path: string) {
 function useGlobalShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // The shortcut recorder in Settings handles its own keys.
-      if (useUi.getState().recordingShortcut) return;
+      // The shortcut recorder in Settings handles its own keys, and nothing works behind the update screen.
+      if (useUi.getState().recordingShortcut || useUpdater.getState().blocking) return;
       const custom = useSettings.getState().shortcuts;
       const is = (action: ShortcutAction) => matchesCombo(e, shortcutFor(action, custom));
       const ready = useConnection.getState().phase === "ready" && useSettings.getState().onboarded;
@@ -50,6 +60,14 @@ function useGlobalShortcuts() {
       } else if (is("sidebar") && ready) {
         e.preventDefault();
         useUi.getState().toggleSidebar();
+      } else if (is("variant") && ready) {
+        e.preventDefault();
+        cycleVariant()
+          .then((v) => {
+            if (v === null) toast(t("composer.noVariants"));
+            else toast(t("composer.variantSet", { variant: v ? variantLabel(v) : t("composer.variantDefault") }));
+          })
+          .catch((err) => toast(String(err), "error"));
       } else if (is("usage") && ready) {
         e.preventDefault();
         const ui = useUi.getState();
@@ -116,7 +134,7 @@ function MainLayout() {
       >
         <Sidebar />
       </div>
-      <main className="flex min-w-0 flex-1 flex-col bg-bg">
+      <main className="app-surface flex min-w-0 flex-1 flex-col bg-bg">
         <ChatView />
       </main>
     </div>
@@ -128,21 +146,28 @@ export default function App() {
   const onboarded = useSettings((s) => s.onboarded);
   const phase = useConnection((s) => s.phase);
   const installation = useConnection((s) => s.installation);
+  const catalogReady = useConnection((s) => s.catalogReady);
   const t = useT();
   const settingsOpen = useUi((s) => s.settingsTab !== null);
   const searchOpen = useUi((s) => s.searchOpen);
 
   useGlobalShortcuts();
   useAppearance();
+  useCustomFonts();
+  useLightAgentSync();
   useEffect(() => startDiscordPresence(), []);
+  useEffect(() => startClaudeWatch(), []);
+  useEffect(() => startBudgetWatch(), []);
+  useLiteClass();
+  const updateRequired = useUpdateRequired();
 
-  // One quiet update check per launch, a few seconds after everything is ready.
-  const ready = phase === "ready" && onboarded;
+  // Updates are required: the launch check blocks the app if a newer version exists.
+  // Later checks (every 6 hours) show the sidebar card instead of interrupting work.
   useEffect(() => {
-    if (!ready || !useSettings.getState().autoCheckUpdates) return;
-    const id = setTimeout(() => void checkForUpdates({ silent: true }), 5000);
-    return () => clearTimeout(id);
-  }, [ready]);
+    void checkForUpdates({ silent: true, blocking: true });
+    const id = setInterval(() => void checkForUpdates({ silent: true }), 6 * 3600_000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     void useSettings
@@ -159,12 +184,16 @@ export default function App() {
   }, []);
 
   let content;
-  if (!loaded || phase === "booting") {
-    content = <LoadingScreen status={t("loading.detecting")} />;
-  } else if (phase === "starting") {
+  if (updateRequired) {
+    content = <UpdateRequired />;
+  } else if (!loaded) {
+    content = <LoadingScreen stage="settings" />;
+  } else if (phase === "booting") {
+    content = <LoadingScreen stage="detect" />;
+  } else if (phase === "starting" || (phase === "ready" && onboarded && !catalogReady)) {
     content = (
       <LoadingScreen
-        status={t("opencode.starting")}
+        stage={phase === "starting" ? "start" : "connect"}
         detail={installation ? t("loading.version", { version: installation.version }) : undefined}
       />
     );
@@ -176,12 +205,17 @@ export default function App() {
 
   return (
     <>
+      <AppBackground />
       {content}
-      <Suspense fallback={null}>
-        {settingsOpen && <SettingsDialog />}
-        {searchOpen && <SearchDialog />}
-      </Suspense>
+      {!updateRequired && (
+        <Suspense fallback={null}>
+          {settingsOpen && <SettingsDialog />}
+          {searchOpen && <SearchDialog />}
+        </Suspense>
+      )}
       <ConfirmHost />
+      <ExportHost />
+      {phase === "ready" && onboarded && catalogReady && !updateRequired && <WhatsNewHost />}
       <Toaster />
     </>
   );

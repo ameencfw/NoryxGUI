@@ -1,7 +1,17 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  Brush,
   ChatText,
+  Code,
+  Download,
+  Gauge,
+  Layers,
+  Magic,
+  RefreshCw,
+  ShieldCheck,
+  Terminal,
+  Tree,
   Book,
   Cost,
   FileSearch,
@@ -21,33 +31,79 @@ import { useConnection } from "@/store/connection";
 import { folderName, useSettings } from "@/store/settings";
 import { modKey, useUi } from "@/store/ui";
 import { formatCost, formatNumber } from "@/lib/format";
+import { pickIdeas, pickTitle, type IdeaIcon } from "@/lib/welcome";
+import { projectStack } from "@/lib/suggestions";
 import type { UserMessage } from "@/lib/opencode/types";
-import { Button, IconButton, Spinner } from "../ui";
+import { Button, IconButton, Spinner, cx } from "../ui";
 import { confirmDialog, toast } from "../feedback";
 import { Logo } from "../Logo";
 import { addProjectFlow } from "../Sidebar";
 import { Composer, type ComposerHandle } from "./Composer";
 import { MessageList } from "./MessageList";
 import { Approvals } from "./Approvals";
+import { openExport } from "./ExportDialog";
+import { budgetLevel } from "@/store/budget";
 
-const SUGGESTIONS: [key: string, icon: Icon][] = [
-  ["explain", Book],
-  ["bugs", FileSearch],
-  ["tests", ListChecks],
-  ["readme", FileText],
-];
+const IDEA_ICONS: Record<IdeaIcon, Icon> = {
+  book: Book,
+  search: FileSearch,
+  check: ListChecks,
+  file: FileText,
+  code: Code,
+  gauge: Gauge,
+  shield: ShieldCheck,
+  tree: Tree,
+  brush: Brush,
+  terminal: Terminal,
+  layers: Layers,
+  magic: Magic,
+};
 
 function Welcome({ onPick }: { onPick: (text: string) => void }) {
   const t = useT();
   const activeProject = useSettings((s) => s.activeProject);
+  const [stacks, setStacks] = useState<string[]>([]);
+  const [title, setTitle] = useState(() => pickTitle(!!activeProject, new Date().getHours()));
+  const [ideas, setIdeas] = useState(() => pickIdeas([]));
+  const [spin, setSpin] = useState(0);
+
+  // New headline and ideas whenever the project changes, with ideas for what it's built with.
+  useEffect(() => {
+    let alive = true;
+    setStacks([]);
+    setTitle(pickTitle(!!activeProject, new Date().getHours()));
+    setIdeas(pickIdeas([]));
+    if (activeProject) {
+      void projectStack(activeProject).then((s) => {
+        if (!alive) return;
+        setStacks(s);
+        setIdeas(pickIdeas(s));
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [activeProject]);
+
+  const reshuffle = () => {
+    setTitle((prev) => {
+      let next = prev;
+      for (let i = 0; i < 5 && next === prev; i++) next = pickTitle(!!activeProject, new Date().getHours());
+      return next;
+    });
+    setIdeas(pickIdeas(stacks));
+    setSpin((n) => n + 1);
+  };
+
+  const name = activeProject ? folderName(activeProject) : "";
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-10">
       <Logo className="mb-5 size-11" />
-      <h1 className="text-center text-xl font-semibold tracking-tight">{t("welcome.title")}</h1>
+      <h1 key={title} className="animate-in text-center text-xl font-semibold tracking-tight">
+        {t(`welcome.titles.${title}`, { name })}
+      </h1>
       {activeProject ? (
-        <p className="mt-2 text-center text-sm text-muted">
-          {t("welcome.inProject", { name: folderName(activeProject) })}
-        </p>
+        <p className="mt-2 text-center text-sm text-muted">{t("welcome.inProject", { name })}</p>
       ) : (
         <div className="mt-4 flex flex-col items-center gap-3">
           <p className="text-center text-sm text-muted">{t("welcome.noProject")}</p>
@@ -58,23 +114,30 @@ function Welcome({ onPick }: { onPick: (text: string) => void }) {
         </div>
       )}
       {activeProject && (
-        <div className="mt-7 grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
-          {SUGGESTIONS.map(([key, SuggestIcon]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onPick(t(`welcome.suggest.${key}`))}
-              className="flex items-start gap-2.5 rounded-xl border border-border bg-elevated px-3.5 py-3 text-start text-[13px] text-muted hover:border-border-strong hover:text-fg"
-            >
-              <SuggestIcon className="mt-0.5 size-4 shrink-0 text-accent" variant="Bulk" />
-              {t(`welcome.suggest.${key}`)}
-            </button>
-          ))}
-        </div>
+        <>
+          <div key={spin} className="animate-in mt-7 grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+            {ideas.map(([key, icon]) => {
+              const IdeaIconC = IDEA_ICONS[icon];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onPick(t(`welcome.ideas.${key}`))}
+                  className="flex items-start gap-2.5 rounded-xl border border-border bg-elevated px-3.5 py-3 text-start text-[13px] text-muted hover:border-border-strong hover:text-fg"
+                >
+                  <IdeaIconC className="mt-0.5 size-4 shrink-0 text-accent" variant="Bulk" />
+                  {t(`welcome.ideas.${key}`)}
+                </button>
+              );
+            })}
+          </div>
+          <Button size="sm" variant="ghost" className="mt-3" onClick={reshuffle}>
+            <RefreshCw className="size-3.5" />
+            {t("welcome.shuffle")}
+          </Button>
+        </>
       )}
-      <p className="mt-8 text-center text-[12px] text-faint">
-        {t("welcome.tip", { mod: modKey })}
-      </p>
+      <p className="mt-6 text-center text-[12px] text-faint">{t("welcome.tip", { mod: modKey })}</p>
     </div>
   );
 }
@@ -86,6 +149,8 @@ function Header() {
   const busy = useChat((s) => (s.activeId ? !!s.busy[s.activeId] : false));
   const stream = useConnection((s) => s.stream);
   const tokens = session ? session.tokens.input + session.tokens.output + session.tokens.reasoning : 0;
+  const budgetChat = useSettings((s) => s.budgetChat);
+  const overBudget = session ? budgetLevel(session.cost, budgetChat) : null;
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3">
@@ -127,13 +192,29 @@ function Header() {
             {t("chat.tokens", { count: formatNumber(tokens) })}
           </span>
           <span
-            className="flex items-center gap-1.5 rounded-md bg-subtle px-2 py-1 text-[12px] text-muted"
-            title={t("chat.costHint")}
+            className={cx(
+              "flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px]",
+              overBudget === "over"
+                ? "bg-danger-soft text-danger"
+                : overBudget === "near"
+                  ? "bg-warning-soft text-warning"
+                  : "bg-subtle text-muted",
+            )}
+            title={
+              budgetChat > 0
+                ? `${t("chat.costHint")} · ${t("budget.ofLimit", { spent: formatCost(session.cost), limit: formatCost(budgetChat) })}`
+                : t("chat.costHint")
+            }
           >
             <Cost className="size-3.5 text-warning" />
             {session.cost > 0 ? formatCost(session.cost) : t("chat.free")}
           </span>
         </div>
+      )}
+      {session && (
+        <IconButton label={t("export.title")} title={t("export.title")} onClick={() => openExport(session.id)}>
+          <Download className="size-4" />
+        </IconButton>
       )}
     </header>
   );

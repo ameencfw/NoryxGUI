@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Bot, Brain, Brush, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, ThemeIcon, WrapText, Wrench, X, agentIcon, SunIcon, EyeOff, Tokens, LockIcon } from "@/components/icons";
+import { Bot, Brain, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, WrapText, Wrench, X, agentIcon, EyeOff, Tokens, LockIcon, ShieldCheck } from "@/components/icons";
 import { LANGUAGES, useT } from "@/i18n";
-import { ACCENTS, DEFAULT_SETTINGS, useSettings, type Accent, type Theme } from "@/store/settings";
+import { DEFAULT_SETTINGS, useSettings } from "@/store/settings";
 import { useConnection } from "@/store/connection";
 import { modKey, useUi, type SettingsTab } from "@/store/ui";
 import { native, type ReleaseInfo } from "@/lib/native";
 import { versionGt } from "@/lib/version";
+import { isLowEndDevice } from "@/lib/lite";
+import { openWhatsNew } from "../WhatsNew";
 import { BRAND } from "@/config/brand";
 import { Button, Dialog, Field, IconButton, IconLabel, Input, Kbd, Select, Switch, cx } from "../ui";
 import { ProvidersPanel } from "../ProvidersPanel";
@@ -31,17 +33,9 @@ import { VariantIcon, variantLabel } from "../VariantIcon";
 const ExtensionsTab = lazy(() => import("./ExtensionsTab"));
 const DiscordTab = lazy(() => import("./DiscordTab"));
 const UsageTab = lazy(() => import("./UsageTab"));
-
-const ACCENT_SWATCH: Record<Accent, string> = {
-  violet: "#8b5cf6",
-  blue: "#3b82f6",
-  teal: "#14b8a6",
-  green: "#22c55e",
-  amber: "#f59e0b",
-  orange: "#f97316",
-  rose: "#f43f5e",
-  red: "#ef4444",
-};
+const CustomizeTab = lazy(() => import("./CustomizeTab"));
+const PrivacyTab = lazy(() => import("./PrivacyTab"));
+const LocalModelsTab = lazy(() => import("./LocalModelsTab"));
 
 type TabDef = { id: SettingsTab; icon: React.ComponentType<{ className?: string }> };
 
@@ -51,9 +45,11 @@ const TAB_GROUPS: { id: string; tabs: TabDef[] }[] = [
     id: "app",
     tabs: [
       { id: "general", icon: Settings2 },
+      { id: "customize", icon: Palette },
       { id: "chat", icon: MessageSquare },
       { id: "shortcuts", icon: Keyboard },
       { id: "performance", icon: Gauge },
+      { id: "privacy", icon: ShieldCheck },
     ],
   },
   {
@@ -61,6 +57,7 @@ const TAB_GROUPS: { id: string; tabs: TabDef[] }[] = [
     tabs: [
       { id: "opencode", icon: Cpu },
       { id: "providers", icon: Plug },
+      { id: "local", icon: Server },
       { id: "extensions", icon: Sparkles },
       { id: "usage", icon: Tokens },
     ],
@@ -78,7 +75,7 @@ const TAB_GROUPS: { id: string; tabs: TabDef[] }[] = [
 const NEEDS_SERVER: SettingsTab[] = ["providers", "extensions", "usage"];
 
 /** Kept by "Reset settings": projects, history and setup state are not preferences. */
-const KEEP_ON_RESET = ["onboarded", "opencodePath", "projects", "activeProject", "lastSessionId", "favoriteSessions"] as const;
+const KEEP_ON_RESET = ["onboarded", "lastSeenVersion", "opencodePath", "projects", "activeProject", "lastSessionId", "favoriteSessions"] as const;
 
 function Section({ title, icon, children }: { title?: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -119,7 +116,7 @@ function General() {
   };
   return (
     <>
-      <Section icon={<Brush />} title={t("settings.appearance")}>
+      <Section icon={<Languages />} title={t("settings.language")}>
         <Field label={<IconLabel icon={<Languages />} text={t("settings.language")} />}>
           <Select
             label={t("settings.language")}
@@ -127,38 +124,6 @@ function General() {
             onChange={(v) => s.set({ language: v })}
             options={LANGUAGES.map((l) => ({ value: l.code, label: l.name, icon: <LanguageBadge code={l.code} /> }))}
           />
-        </Field>
-        <Field label={<IconLabel icon={<ThemeIcon />} text={t("settings.theme")} />}>
-          <Select<Theme>
-            label={t("settings.theme")}
-            value={s.theme}
-            onChange={(v) => s.set({ theme: v })}
-            options={[
-              { value: "system", label: t("settings.themeSystem"), icon: <MonitorIcon /> },
-              { value: "light", label: t("settings.themeLight"), icon: <SunIcon /> },
-              { value: "dark", label: t("settings.themeDark"), icon: <ThemeIcon /> },
-            ]}
-          />
-        </Field>
-        <Field label={<IconLabel icon={<Palette />} text={t("settings.accent")} />} hint={t("settings.accentHint")}>
-          <div className="flex flex-wrap justify-end gap-2" role="radiogroup" aria-label={t("settings.accent")}>
-            {ACCENTS.map((a) => (
-              <button
-                key={a}
-                type="button"
-                role="radio"
-                aria-checked={s.accent === a}
-                aria-label={t(`settings.accentName.${a}`)}
-                title={t(`settings.accentName.${a}`)}
-                onClick={() => s.set({ accent: a })}
-                className={cx(
-                  "size-7 rounded-full border-2 transition-transform hover:scale-110",
-                  s.accent === a ? "border-fg" : "border-transparent",
-                )}
-                style={{ background: ACCENT_SWATCH[a] }}
-              />
-            ))}
-          </div>
         </Field>
       </Section>
       <Section icon={<Startup />} title={t("settings.startup")}>
@@ -278,8 +243,15 @@ function OpenCodeTab() {
             />
             <Button
               onClick={async () => {
-                const p = await native.pickFile(t("install.pickExe"));
-                if (p) setCustomPath(p);
+                try {
+                  const inst = await native.pickExecutable();
+                  if (!inst) return;
+                  setCustomPath(inst.path);
+                  await useConnection.getState().useInstallation(inst);
+                  toast(t("opencode.pathSaved"), "success");
+                } catch (e) {
+                  toast(`${t("install.invalidExe")}: ${String((e as Error).message ?? e)}`, "error");
+                }
               }}
             >
               <FileSearch className="size-3.5" />
@@ -296,6 +268,7 @@ function OpenCodeTab() {
                     return;
                   }
                   const inst = await native.checkPath(customPath);
+                  if (!inst) return;
                   await useConnection.getState().useInstallation(inst);
                   toast(t("opencode.pathSaved"), "success");
                 } catch (e) {
@@ -450,6 +423,21 @@ function PerformanceTab() {
   return (
     <>
       <Section icon={<MonitorIcon />} title={t("settings.rendering")}>
+        <Field
+          label={<IconLabel icon={<Startup />} text={t("settings.lite")} />}
+          hint={`${t("settings.liteHint")} ${isLowEndDevice() ? t("settings.liteDetectedSlow") : t("settings.liteDetectedFast")}`}
+        >
+          <Select
+            label={t("settings.lite")}
+            value={s.liteMode}
+            onChange={(v) => s.set({ liteMode: v })}
+            options={[
+              { value: "auto", label: t("settings.liteAuto"), icon: <Magic /> },
+              { value: "on", label: t("settings.liteOn"), icon: <Startup /> },
+              { value: "off", label: t("settings.liteOff"), icon: <Sparkles /> },
+            ]}
+          />
+        </Field>
         <Field label={<IconLabel icon={<Magic />} text={t("settings.liveMarkdown")} />} hint={t("settings.liveMarkdownHint")}>
           <Switch label={t("settings.liveMarkdown")} checked={s.liveMarkdown} onChange={(v) => s.set({ liveMarkdown: v })} />
         </Field>
@@ -488,6 +476,7 @@ const SHORTCUT_ICONS: Record<ShortcutAction, React.ReactNode> = {
   settings: <Settings />,
   sidebar: <PanelLeftClose />,
   usage: <Tokens />,
+  variant: <Brain />,
 };
 
 function ShortcutRow({ action, labelKey }: { action: ShortcutAction; labelKey: string }) {
@@ -635,7 +624,6 @@ const THIRD_PARTY = [
 function UpdatesSection() {
   const t = useT();
   const u = useUpdater();
-  const auto = useSettings((s) => s.autoCheckUpdates);
   const busy = u.status === "checking" || u.status === "downloading" || u.status === "installing";
   const statusText =
     u.status === "checking"
@@ -653,15 +641,8 @@ function UpdatesSection() {
                 : t("updater.notChecked");
   return (
     <Section icon={<Download />} title={t("updater.title")}>
-      <Field label={<IconLabel icon={<Code />} text={t("updater.current")} />}>
+      <Field label={<IconLabel icon={<Code />} text={t("updater.current")} />} hint={t("updater.requiredHint")}>
         <span className="text-[13px] text-muted">v{BRAND.version}</span>
-      </Field>
-      <Field label={<IconLabel icon={<RefreshCw />} text={t("updater.auto")} />} hint={t("updater.autoHint")}>
-        <Switch
-          label={t("updater.auto")}
-          checked={auto}
-          onChange={(v) => useSettings.getState().set({ autoCheckUpdates: v })}
-        />
       </Field>
       <div className="flex flex-wrap items-center gap-3 py-3.5">
         <span className={cx("min-w-0 flex-1 text-[13px]", u.status === "error" ? "text-danger" : "text-muted")}>
@@ -717,6 +698,10 @@ function AboutTab() {
       <UpdatesSection />
       <Section icon={<CircleHelp />} title={t("help.title")}>
         <div className="flex flex-wrap gap-2 py-3">
+          <Button size="sm" onClick={() => openWhatsNew()}>
+            <Sparkles className="size-3.5" />
+            {t("whatsNew.menu")}
+          </Button>
           <Button size="sm" onClick={() => void native.openUrl(BRAND.opencode.docs)}>
             <ExternalLink className="size-3.5" />
             {t("help.opencodeDocs")}
@@ -821,6 +806,9 @@ export default function SettingsDialog() {
             {tab === "extensions" && <ExtensionsTab />}
             {tab === "discord" && <DiscordTab />}
             {tab === "usage" && <UsageTab />}
+            {tab === "customize" && <CustomizeTab />}
+            {tab === "privacy" && <PrivacyTab />}
+            {tab === "local" && <LocalModelsTab />}
           </Suspense>
         </div>
       </div>

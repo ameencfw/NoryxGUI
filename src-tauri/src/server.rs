@@ -54,7 +54,7 @@ fn free_port() -> Result<u16, String> {
 
 /// Masks secrets before a line is stored or shown in the troubleshooting log.
 fn redact(line: &str, password: &str) -> String {
-    let mut out = line.replace(password, "••••••");
+    let mut out = crate::guard::redact_secrets(&line.replace(password, "••••••"));
     if let Some(idx) = out.to_lowercase().find("server password") {
         out.truncate(idx + "server password".len());
         out.push_str(" ••••••");

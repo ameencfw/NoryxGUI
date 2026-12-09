@@ -1,6 +1,7 @@
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { renderMarkdown } from "@/lib/markdown";
-import { native } from "@/lib/native";
+import { openChatLink } from "@/lib/links";
+import { useLite } from "@/lib/lite";
 import { t as translate, useLanguage } from "@/i18n";
 import { cx } from "../ui";
 
@@ -31,8 +32,30 @@ function onProseClick(e: React.MouseEvent<HTMLDivElement>) {
   const link = target.closest<HTMLAnchorElement>("a[href]");
   if (link) {
     e.preventDefault();
-    void native.openUrl(link.href);
+    void openChatLink(link.getAttribute("href") ?? "", link.textContent ?? "");
   }
+}
+
+/**
+ * While a reply streams in, re-render at most every `ms` instead of on every token.
+ * Formatting a long reply on each token is the main CPU cost on slow machines.
+ */
+function useThrottled(value: string, ms: number, active: boolean): string {
+  const [shown, setShown] = useState(value);
+  const last = useRef(0);
+  useEffect(() => {
+    if (!active) {
+      setShown(value);
+      return;
+    }
+    const wait = Math.max(0, last.current + ms - Date.now());
+    const id = setTimeout(() => {
+      last.current = Date.now();
+      setShown(value);
+    }, wait);
+    return () => clearTimeout(id);
+  }, [value, ms, active]);
+  return active ? shown : value;
 }
 
 export const Markdown = memo(function Markdown({
@@ -45,7 +68,9 @@ export const Markdown = memo(function Markdown({
   className?: string;
 }) {
   const lang = useLanguage((s) => s.lang);
-  const html = useMemo(() => renderMarkdown(text, translate("common.copy")), [text, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lite = useLite();
+  const shown = useThrottled(text, lite ? 300 : 80, !!streaming);
+  const html = useMemo(() => renderMarkdown(shown, translate("common.copy")), [shown, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div
       className={cx("prose-chat selectable", streaming && "[&>*:last-child]:caret", className)}

@@ -4,7 +4,7 @@
 
 @theme {
   --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI",
-    "Noto Sans JP", "Noto Sans Arabic", "Segoe UI Arabic", sans-serif;
+    "Noto Sans JP", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Arabic", "Segoe UI Arabic", sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", Consolas, ui-monospace, monospace;
 
   --color-bg: var(--bg);
@@ -25,6 +25,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-success-soft: var(--success-soft);
   --color-code: var(--code);
 }
 
@@ -47,6 +48,7 @@
   --success: #1f9d55;
   --warning: #b7791f;
   --warning-soft: #fdf6e7;
+  --success-soft: #e7f6ee;
   --code: #f6f6f8;
   --chat-font: 15px;
   color-scheme: light;
@@ -71,6 +73,7 @@
   --success: #4ccf86;
   --warning: #e0b04f;
   --warning-soft: #2a2418;
+  --success-soft: #16281e;
   --code: #16171b;
   color-scheme: dark;
 }
@@ -386,34 +389,6 @@ select:focus-visible {
   }
 }
 
-/* Startup screen */
-.loading-glow {
-  background: var(--accent);
-  filter: blur(28px);
-  opacity: 0.35;
-  animation: glow 2.4s ease-in-out infinite;
-}
-@keyframes glow {
-  50% {
-    opacity: 0.15;
-    transform: scale(0.92);
-  }
-}
-.loading-bar > div {
-  animation: slide 1.3s ease-in-out infinite;
-}
-@keyframes slide {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(320%);
-  }
-}
-[dir="rtl"] .loading-bar > div {
-  animation-direction: reverse;
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -609,4 +584,63 @@ button:not(:disabled):active {
 }
 .dark .chart-bar {
   background: color-mix(in oklab, var(--accent) 80%, var(--bg));
+}
+
+/* Custom background (Settings → Customize). The image and overlay sit behind the app;
+   the main area turns transparent and the sidebar becomes frosted glass. Dialogs and
+   menus keep their solid colors so text on them stays readable. */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.app-bg-image {
+  position: absolute;
+  inset: calc(var(--app-bg-blur, 0px) * -2);
+  background-image: var(--app-bg-image);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(var(--app-bg-blur, 0px));
+}
+.app-bg-image[data-fit="contain"] {
+  background-size: contain;
+}
+.app-bg-image[data-fit="tile"] {
+  background-size: auto;
+  background-repeat: repeat;
+}
+.app-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--app-overlay-color, var(--bg));
+  opacity: var(--app-overlay-opacity, 0.7);
+}
+.has-bg body {
+  background: transparent;
+}
+.has-bg .app-surface {
+  background: transparent;
+}
+.has-bg .app-sidebar {
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+
+/* Lite mode (Settings → Performance): drop effects that cost GPU or CPU time on slow machines. */
+.lite *,
+.lite *::before,
+.lite *::after {
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+}
+.lite .app-bg-image {
+  filter: none;
+}
+.has-bg.lite .app-sidebar {
+  background: var(--panel);
+  backdrop-filter: none;
 }

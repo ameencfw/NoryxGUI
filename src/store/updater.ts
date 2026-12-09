@@ -1,6 +1,11 @@
 // App self-update via the Tauri updater. The update manifest (latest.json) and the
 // signed installer are published on amtixdev.xyz; every download is verified against
 // the public key in tauri.conf.json before it is installed.
+//
+// Updates are required: when the launch check finds a newer version the app shows the
+// update screen and can't be used until it is installed. A version found later while the
+// app is open shows a card in the sidebar and becomes required on the next launch.
+// If the update server can't be reached the app works as usual.
 
 import { create } from "zustand";
 import type { Update } from "@tauri-apps/plugin-updater";
@@ -17,15 +22,16 @@ interface UpdaterState {
   total?: number;
   error?: string;
   lastChecked?: number;
-  dismissed: boolean;
+  /** The update was found by the launch check, so the app is blocked until it is installed. */
+  blocking: boolean;
 }
 
-export const useUpdater = create<UpdaterState>(() => ({ status: "idle", downloaded: 0, dismissed: false }));
+export const useUpdater = create<UpdaterState>(() => ({ status: "idle", downloaded: 0, blocking: false }));
 
 let pending: Update | null = null;
 
 /** Checks the update server. Silent checks never surface network errors. */
-export async function checkForUpdates({ silent = false } = {}) {
+export async function checkForUpdates({ silent = false, blocking = false } = {}) {
   if (!isNative) return;
   const st = useUpdater.getState().status;
   if (st === "checking" || st === "downloading" || st === "installing") return;
@@ -41,7 +47,7 @@ export async function checkForUpdates({ silent = false } = {}) {
         notes: update.body ?? undefined,
         date: update.date ?? undefined,
         lastChecked: Date.now(),
-        dismissed: false,
+        blocking: blocking || useUpdater.getState().blocking,
       });
     } else {
       useUpdater.setState({ status: "none", lastChecked: Date.now() });
@@ -73,8 +79,4 @@ export async function installUpdate() {
   } catch (e) {
     useUpdater.setState({ status: "error", error: String((e as Error)?.message ?? e) });
   }
-}
-
-export function dismissUpdate() {
-  useUpdater.setState({ dismissed: true });
 }

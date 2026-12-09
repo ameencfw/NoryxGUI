@@ -19,6 +19,7 @@ import {
   StarOff,
   Tokens,
   Trash2,
+  Download,
   X,
   type Icon,
 } from "@/components/icons";
@@ -34,6 +35,7 @@ import { confirmDialog, toast } from "./feedback";
 import { IconButton, MenuItem, Popover, Spinner, cx } from "./ui";
 import { Logo } from "./Logo";
 import { UpdateBanner } from "./UpdateBanner";
+import { openExport } from "./chat/ExportDialog";
 import { BRAND } from "@/config/brand";
 
 export async function addProjectFlow(t: (k: string) => string) {
@@ -227,6 +229,15 @@ const SessionItem = memo(function SessionItem({
             {archived ? t("chat.unarchive") : t("chat.archive")}
           </MenuItem>
           <MenuItem
+            icon={<Download />}
+            onClick={() => {
+              setMenu(false);
+              openExport(session.id);
+            }}
+          >
+            {t("export.menu")}
+          </MenuItem>
+          <MenuItem
             icon={<Trash2 />}
             danger
             onClick={async () => {
@@ -286,7 +297,7 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="flex h-full w-[272px] shrink-0 flex-col border-e border-border bg-panel" aria-label={t("sidebar.label")}>
+    <aside className="app-sidebar flex h-full w-[272px] shrink-0 flex-col border-e border-border bg-panel" aria-label={t("sidebar.label")}>
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <Logo className="size-6" />
         <span className="flex-1 text-[14px] font-semibold tracking-tight">{BRAND.name}</span>

@@ -1,6 +1,24 @@
 // A small badge in the language's own script. Used instead of flag emoji, which
 // Windows doesn't render, and because languages aren't countries.
-const GLYPH: Record<string, string> = { en: "En", ar: "ع", ja: "あ" };
+const GLYPH: Record<string, string> = {
+  en: "En",
+  es: "Es",
+  pt: "Pt",
+  fr: "Fr",
+  de: "De",
+  it: "It",
+  pl: "Pl",
+  tr: "Tr",
+  id: "Id",
+  vi: "Vi",
+  ru: "Ру",
+  uk: "Ук",
+  ar: "ع",
+  hi: "हि",
+  zh: "中",
+  ja: "あ",
+  ko: "한",
+};
 
 export function LanguageBadge({ code }: { code: string }) {
   return (

@@ -21,6 +21,8 @@ export interface Settings {
   language: Language;
   theme: Theme;
   onboarded: boolean;
+  /** App version whose "What's new" notes were last shown ("" = never). */
+  lastSeenVersion: string;
   opencodePath: string;
   autoStartServer: boolean;
   restoreLastSession: boolean;
@@ -47,7 +49,38 @@ export interface Settings {
   discordState: string;
   discordShowTime: boolean;
   discordShowButton: boolean;
-  autoCheckUpdates: boolean;
+  /** Background image stored in the assets folder ("" = none). */
+  bgImage: string;
+  bgFit: "cover" | "contain" | "tile";
+  /** Blur on the background image, in px. */
+  bgBlur: number;
+  /** Overlay drawn over the background. "" = the theme's background color. */
+  overlayColor: string;
+  /** Overlay strength in percent (0 = image fully visible). */
+  overlayOpacity: number;
+  /** Font family for the app ("" = built-in). */
+  fontUi: string;
+  /** Font family for code ("" = built-in). */
+  fontCode: string;
+  /** Font files imported by the user ("" = none). Used instead of fontUi / fontCode when set. */
+  fontUiFile: string;
+  fontCodeFile: string;
+  /** Lighter rendering for slow computers. "auto" turns it on for low-end hardware. */
+  liteMode: "auto" | "on" | "off";
+  /** Show where a link from a chat goes before opening it. */
+  linkCheck: boolean;
+  /** Sites whose links open without asking (lower-case host names). */
+  trustedHosts: string[];
+  /** Hide API keys and passwords in exported conversations. */
+  exportRedact: boolean;
+  /** Local models only see the skills in localSkillsKeep ("hide"), or every skill ("all"). */
+  localSkills: "hide" | "all";
+  /** Skill IDs local models still get when localSkills is "hide". */
+  localSkillsKeep: string[];
+  /** Warn when one conversation costs more than this many US dollars (0 = off). */
+  budgetChat: number;
+  /** Warn when today's spending passes this many US dollars (0 = off). */
+  budgetDay: number;
   /** Custom keyboard shortcuts by action id, e.g. { search: "Mod+P" }. Missing = default. */
   shortcuts: Record<string, string>;
 }
@@ -56,6 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
   language: "en",
   theme: "system",
   onboarded: false,
+  lastSeenVersion: "",
   opencodePath: "",
   autoStartServer: true,
   restoreLastSession: true,
@@ -82,7 +116,23 @@ export const DEFAULT_SETTINGS: Settings = {
   discordState: DEFAULT_STATE,
   discordShowTime: true,
   discordShowButton: true,
-  autoCheckUpdates: true,
+  bgImage: "",
+  bgFit: "cover",
+  bgBlur: 0,
+  overlayColor: "",
+  overlayOpacity: 70,
+  fontUi: "",
+  fontCode: "",
+  fontUiFile: "",
+  fontCodeFile: "",
+  liteMode: "auto",
+  linkCheck: true,
+  trustedHosts: [],
+  exportRedact: true,
+  localSkills: "hide",
+  localSkillsKeep: [],
+  budgetChat: 0,
+  budgetDay: 0,
   shortcuts: {},
 };
 
@@ -108,6 +158,17 @@ function persist(state: Settings) {
 }
 
 /** Merges stored values over defaults, discarding anything with the wrong type. */
+/** A bare host name such as "github.com" (no scheme, path or port). */
+export function isHostName(v: unknown): v is string {
+  return typeof v === "string" && v.length <= 253 && /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(v);
+}
+
+/** A spending limit in dollars: finite, not negative, at most $100,000, rounded to cents. */
+export function cleanBudget(v: number): number {
+  if (!Number.isFinite(v) || v <= 0) return 0;
+  return Math.round(Math.min(v, 100_000) * 100) / 100;
+}
+
 export function sanitize(raw: Record<string, unknown>): Settings {
   const out = { ...DEFAULT_SETTINGS } as Record<string, unknown>;
   for (const [k, def] of Object.entries(DEFAULT_SETTINGS)) {
@@ -121,6 +182,16 @@ export function sanitize(raw: Record<string, unknown>): Settings {
   if (!isLanguage(s.language)) s.language = "en";
   if (!["system", "light", "dark"].includes(s.theme)) s.theme = "system";
   if (!(ACCENTS as readonly string[]).includes(s.accent)) s.accent = "violet";
+  if (!["cover", "contain", "tile"].includes(s.bgFit)) s.bgFit = "cover";
+  s.bgBlur = Math.min(30, Math.max(0, s.bgBlur));
+  s.overlayOpacity = Math.min(100, Math.max(0, s.overlayOpacity));
+  if (!["auto", "on", "off"].includes(s.liteMode)) s.liteMode = "auto";
+  if (!["hide", "all"].includes(s.localSkills)) s.localSkills = "hide";
+  s.localSkillsKeep = [...new Set(s.localSkillsKeep.filter((id) => typeof id === "string" && /^[\w.:/@-]{1,120}$/.test(id)))].slice(0, 200);
+  s.trustedHosts = [...new Set(s.trustedHosts.filter(isHostName).map((h) => h.toLowerCase()))].slice(0, 200);
+  s.budgetChat = cleanBudget(s.budgetChat);
+  s.budgetDay = cleanBudget(s.budgetDay);
+  if (s.overlayColor && !/^#[0-9a-f]{6}$/i.test(s.overlayColor)) s.overlayColor = "";
   s.projects = s.projects.filter((p) => p && typeof p.path === "string" && typeof p.name === "string");
   return s;
 }
@@ -156,7 +227,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
 
   set(patch) {
     set(patch);
-    if (patch.language) setLanguage(patch.language);
+    if (patch.language) void setLanguage(patch.language);
     if (patch.theme) applyTheme(patch.theme);
     if (patch.accent) applyAccent(patch.accent);
     if (get().loaded) persist(get());
@@ -171,7 +242,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     }
     const s = sanitize(raw);
     set({ ...s, loaded: true });
-    setLanguage(s.language);
+    void setLanguage(s.language);
     applyTheme(s.theme);
     applyAccent(s.accent);
   },

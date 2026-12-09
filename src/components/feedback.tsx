@@ -92,15 +92,22 @@ export function ConfirmHost() {
       size="sm"
       footer={
         <>
-          <Button onClick={() => close(false)}>{t("common.cancel")}</Button>
-          <Button variant={req?.danger ? "danger" : "primary"} onClick={() => close(true)} data-autofocus>
+          {/* For risky actions, Enter cancels instead of confirming. */}
+          <Button onClick={() => close(false)} data-autofocus={req?.danger ? true : undefined}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant={req?.danger ? "danger" : "primary"}
+            onClick={() => close(true)}
+            data-autofocus={req?.danger ? undefined : true}
+          >
             {req?.confirmLabel}
           </Button>
         </>
       }
     >
       <div className="space-y-3 px-5 py-4 text-sm text-muted">
-        {req?.body && <p className="selectable whitespace-pre-line">{req.body}</p>}
+        {req?.body && <p className="selectable whitespace-pre-line [overflow-wrap:anywhere]">{req.body}</p>}
         {req?.checkbox && (
           <label className="flex items-center gap-2 text-fg">
             <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="accent-[var(--accent)]" />

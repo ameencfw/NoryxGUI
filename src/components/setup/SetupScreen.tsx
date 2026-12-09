@@ -161,10 +161,9 @@ function ProgressBar({ p }: { p: InstallProgress }) {
 }
 
 async function chooseExisting(t: ReturnType<typeof useT>) {
-  const path = await native.pickFile(t("install.pickExe"));
-  if (!path) return;
   try {
-    const inst = await native.checkPath(path);
+    const inst = await native.pickExecutable();
+    if (!inst) return;
     await useConnection.getState().useInstallation(inst);
   } catch (e) {
     toast(`${t("install.invalidExe")}: ${String((e as Error).message ?? e)}`, "error");
@@ -260,7 +259,7 @@ function ServerStep() {
   if (phase === "starting") {
     return (
       <LoadingScreen
-        status={t("opencode.starting")}
+        stage="start"
         detail={installation ? t("loading.version", { version: installation.version }) : undefined}
       />
     );
@@ -334,7 +333,7 @@ function Wizard() {
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = () => {
-    useSettings.getState().set({ onboarded: true });
+    useSettings.getState().set({ onboarded: true, lastSeenVersion: BRAND.version });
     useChat.getState().newConversation();
   };
 

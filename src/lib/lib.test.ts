@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SseParser } from "./opencode/events";
 import { classify } from "./attachments";
 import { compareVersions } from "./version";
-import { translate } from "@/i18n";
+import { loadLanguage, translate } from "@/i18n";
 import { renderMarkdown } from "./markdown";
 import { sanitize, DEFAULT_SETTINGS } from "@/store/settings";
 
@@ -49,11 +49,16 @@ describe("compareVersions", () => {
 });
 
 describe("translate", () => {
-  it("interpolates and pluralizes", () => {
+  it("interpolates and pluralizes", async () => {
+    await Promise.all([loadLanguage("ar"), loadLanguage("ja"), loadLanguage("ru")]);
     expect(translate("en", "chat.thoughtFor", { count: 1 })).toBe("Thought for 1 second");
     expect(translate("en", "chat.thoughtFor", { count: 3 })).toBe("Thought for 3 seconds");
     expect(translate("ar", "providers.modelsAvailable", { count: 2 })).toBe("نموذجان متاحان");
     expect(translate("ja", "common.save")).toBe("保存");
+    // Russian has separate forms for 1, 2–4 and 5+.
+    expect(translate("ru", "usage.days", { count: 1 })).toBe("1 день");
+    expect(translate("ru", "usage.days", { count: 3 })).toBe("3 дня");
+    expect(translate("ru", "usage.days", { count: 5 })).toBe("5 дней");
   });
   it("falls back to English, then to the key", () => {
     expect(translate("ja", "nonexistent.key")).toBe("nonexistent.key");

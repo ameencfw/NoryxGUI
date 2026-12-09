@@ -16,8 +16,23 @@ function flatten(obj, prefix = "", out = new Set()) {
   return out;
 }
 
+/** Placeholder names per base key, merged across plural forms. */
+function vars(obj, prefix = "", out = new Map()) {
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (typeof v === "string") {
+      const base = key.replace(/_(zero|one|two|few|many|other)$/, "");
+      const set = out.get(base) ?? new Set();
+      for (const m of v.matchAll(/\{(\w+)\}/g)) set.add(m[1]);
+      out.set(base, set);
+    } else vars(v, key, out);
+  }
+  return out;
+}
+
 const locales = readdirSync(join(root, "locales"));
 const en = flatten(load("en"));
+const enVars = vars(load("en"));
 let failed = false;
 
 for (const lang of locales.filter((l) => l !== "en")) {
@@ -29,6 +44,22 @@ for (const lang of locales.filter((l) => l !== "en")) {
     console.error(`[${lang}] missing ${missing.length} keys:\n  ${missing.join("\n  ")}`);
   }
   if (extra.length) console.warn(`[${lang}] unused keys:\n  ${extra.join("\n  ")}`);
+
+  // Every {placeholder} English uses must survive translation. {count} may be left out
+  // ("one day" instead of "1 day"), so only it is optional.
+  const theirs = vars(load(lang));
+  const bad = [];
+  for (const [key, want] of enVars) {
+    const got = theirs.get(key);
+    if (!got) continue;
+    const lost = [...want].filter((v) => !got.has(v) && v !== "count");
+    const unknown = [...got].filter((v) => !want.has(v));
+    if (lost.length || unknown.length) bad.push(`${key}: lost {${lost.join(", ")}} unknown {${unknown.join(", ")}}`);
+  }
+  if (bad.length) {
+    failed = true;
+    console.error(`[${lang}] placeholders differ in ${bad.length} keys:\n  ${bad.join("\n  ")}`);
+  }
 }
 
 // Static keys used in source code: t("a.b.c")

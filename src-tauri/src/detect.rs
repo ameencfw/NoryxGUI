@@ -68,7 +68,7 @@ pub fn is_supported(v: &str) -> bool {
     version_tuple(v) >= MIN_SUPPORTED
 }
 
-fn has_valid_name(path: &Path) -> bool {
+pub fn has_valid_name(path: &Path) -> bool {
     path.file_name()
         .and_then(|n| n.to_str())
         .map(|n| n.eq_ignore_ascii_case(EXE_NAME))
@@ -117,6 +117,14 @@ pub async fn probe(path: &Path) -> Result<String, String> {
 
 fn home() -> Option<PathBuf> {
     std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from)
+}
+
+/// Standard install locations (managed copy, npm, PATH, official installers).
+pub fn standard_locations(managed_dir: &Path) -> Vec<PathBuf> {
+    candidates(managed_dir)
+        .into_iter()
+        .map(|(p, _)| p)
+        .collect()
 }
 
 /// Well-known install locations, in priority order.
