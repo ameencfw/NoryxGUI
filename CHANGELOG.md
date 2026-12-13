@@ -6,11 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-12
+## [0.5.0] - 2026-12-13 (long-term support)
 
 0.5.0 adds a code editor (IDE) in its own window and lets you see and approve every change
-the AI makes. 0.4.0 stays the long-term support version for anyone who wants things to
-stay as they are.
+the AI makes. Like every release, it's a long-term support version: it keeps getting
+security and bug fixes.
 
 ### Added
 

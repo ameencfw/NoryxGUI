@@ -349,7 +349,11 @@ function optionsFor(readOnly: boolean, indent: string, path: string): Extension 
 
 async function loadLanguage(path: string) {
   const desc = LanguageDescription.matchFilename(languages, baseName(path));
-  if (!desc) return;
+  if (!desc) {
+    // No language for this name (renamed to .txt, say): drop the old colors.
+    if (stateOf(path)) apply(path, { effects: lang.reconfigure([]) });
+    return;
+  }
   try {
     const support = await desc.load();
     // Applied to the file's current state: the text may have been clicked, edited or
@@ -454,6 +458,10 @@ setDocBridge({
     lspSaved(p);
   },
   rename: (from, to) => {
+    // The file on screen keeps its newest text in the view, not in `states` (that copy is
+    // only updated on tab switches). Store it first, or the rename would carry the old copy
+    // and unsaved typing would be lost.
+    if (from === currentPath && showing && activeView && states.has(from)) states.set(from, activeView.state);
     const text = stateOf(from)?.doc.toString() ?? "";
     lspRename(from, to, text);
     if (reviewing.delete(from)) reviewing.add(to);
@@ -464,6 +472,8 @@ setDocBridge({
       }
     }
     if (currentPath === from) currentPath = to;
+    // A new extension (index.js → index.ts) means a new language for the colors.
+    if (states.has(to)) void loadLanguage(to);
   },
   drop: (p) => {
     states.delete(p);

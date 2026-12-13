@@ -60,6 +60,7 @@ export interface Release {
 
 export const RELEASE_NOTES: Record<string, Release> = {
   "0.5.0": {
+    lts: true,
     items: [
       { id: "ide", icon: "code", ide: true, keys: [["editor"]], preview: "ide" },
       { id: "inline", icon: "wand", ide: true, keys: [["Ctrl", "K"]], preview: "inline" },
