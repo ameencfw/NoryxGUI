@@ -39,7 +39,7 @@ you a clean chat interface, a setup wizard, project management and provider sign
 | AI engine | runs separately | [OpenCode](https://opencode.ai) |
 
 It is **not** an Electron app. Tauri uses the web view already built into the operating system
-(WebView2 on Windows) instead of bundling a browser, so the installer is about 2 MB and the
+(WebView2 on Windows) instead of bundling a browser, so the installer is under 5 MB and the
 app itself uses only a few megabytes of memory.
 
 ## Screenshots
@@ -79,7 +79,7 @@ app itself uses only a few megabytes of memory.
 
 ## Installation
 
-**[Download NoryxGUI for Windows](https://amtixdev.xyz/NoryxGUI/download)** (about 2 MB).
+**[Download NoryxGUI for Windows](https://amtixdev.xyz/NoryxGUI/download)** (about 4.5 MB).
 Full docs: **[amtixdev.xyz/NoryxGUI/docs](https://amtixdev.xyz/NoryxGUI/docs)**
 
 | Platform | Format | Status |
