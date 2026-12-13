@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RELEASE_NOTES, notesKey, shouldShowNotes } from "./releaseNotes";
+import { RELEASE_NOTES, notesKey, notesVersion, shouldShowNotes } from "./releaseNotes";
 import en from "../../locales/en/translation.json";
 import pkg from "../../package.json";
 
@@ -8,11 +8,11 @@ const lookup = (key: string) => key.split(".").reduce<string | Dict | undefined>
 
 describe("what's new", () => {
   it("has notes, with text, for the version being released", () => {
-    const release = RELEASE_NOTES[pkg.version];
-    expect(release, `RELEASE_NOTES is missing ${pkg.version}`).toBeDefined();
-    for (const item of release.items) {
-      expect(typeof lookup(`${notesKey(pkg.version)}.${item.id}.title`)).toBe("string");
-      expect(typeof lookup(`${notesKey(pkg.version)}.${item.id}.body`)).toBe("string");
+    const v = notesVersion(pkg.version);
+    expect(v, `RELEASE_NOTES has nothing for ${pkg.version}`).not.toBeNull();
+    for (const item of RELEASE_NOTES[v!].items) {
+      expect(typeof lookup(`${notesKey(v!)}.${item.id}.title`)).toBe("string");
+      expect(typeof lookup(`${notesKey(v!)}.${item.id}.body`)).toBe("string");
     }
   });
 
@@ -33,5 +33,10 @@ describe("what's new", () => {
     expect(shouldShowNotes({ ...base, onboarded: false })).toBe(false);
     expect(shouldShowNotes({ ...base, version: "9.9.9" })).toBe(false);
     expect(notesKey("0.4.0")).toBe("whatsNew.v040");
+    // A fix release shows the notes of the release it fixes, and "Don't show" for those counts.
+    expect(notesVersion("0.4.3")).toBe("0.4.0");
+    expect(notesVersion("9.9.9")).toBeNull();
+    expect(shouldShowNotes({ ...base, version: "0.4.2" })).toBe(true);
+    expect(shouldShowNotes({ ...base, version: "0.4.2", hidden: "0.4.0" })).toBe(false);
   });
 });

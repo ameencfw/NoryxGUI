@@ -90,6 +90,16 @@ export const RELEASE_NOTES: Record<string, Release> = {
   },
 };
 
+/**
+ * The notes to show for a version: its own, or for a fix release (0.5.1) the notes of the
+ * release it fixes (0.5.0). Null when there are none.
+ */
+export function notesVersion(version: string): string | null {
+  if (version in RELEASE_NOTES) return version;
+  const base = version.split(".").slice(0, 2).join(".") + ".0";
+  return base in RELEASE_NOTES ? base : null;
+}
+
 /** i18n key prefix for a version: "0.4.0" → "whatsNew.v040". */
 export function notesKey(version: string): string {
   return `whatsNew.v${version.replace(/\D/g, "")}`;
@@ -127,7 +137,8 @@ export function shouldShowNotes(s: NotesState): boolean {
     s.onboarded &&
     s.auto &&
     s.hidden !== s.version &&
-    s.version in RELEASE_NOTES &&
+    s.hidden !== notesVersion(s.version) &&
+    notesVersion(s.version) !== null &&
     s.now - s.since < NOTES_FOR_MS &&
     !(s.lastShown && sameDay(s.lastShown, s.now))
   );

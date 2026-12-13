@@ -45,6 +45,7 @@ import { useUi } from "@/store/ui";
 import {
   RELEASE_NOTES,
   notesKey,
+  notesVersion,
   shouldShowNotes,
   type NoteIcon,
   type ReleaseItem,
@@ -77,6 +78,8 @@ const ICONS: Record<NoteIcon, Icon> = {
 };
 
 const VERSIONS = Object.keys(RELEASE_NOTES);
+/** The notes this version shows ("0.5.0" for 0.5.1). */
+const NOTES_FOR = notesVersion(BRAND.version) ?? BRAND.version;
 
 const useWhatsNew = create<{ open: boolean }>(() => ({ open: false }));
 
@@ -116,7 +119,7 @@ export function WhatsNewHost({ ready }: { ready: boolean }) {
     useWhatsNew.setState({ open: true });
   }, [loaded, ready, onboarded, version]);
 
-  if (!open || !RELEASE_NOTES[version]) return null;
+  if (!open || !notesVersion(version)) return null;
   return <Tour />;
 }
 
@@ -129,7 +132,7 @@ function close() {
 
 /** "Don't show this again": stops it opening by itself until the next update. */
 function DontShowAgain({ t }: { t: TFunction }) {
-  const hidden = useSettings((s) => s.notesHidden === BRAND.version);
+  const hidden = useSettings((s) => s.notesHidden === NOTES_FOR);
   return (
     <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-muted select-none hover:text-fg">
       <input
@@ -139,7 +142,7 @@ function DontShowAgain({ t }: { t: TFunction }) {
         onChange={(e) =>
           useSettings
             .getState()
-            .set({ notesHidden: e.target.checked ? BRAND.version : "" })
+            .set({ notesHidden: e.target.checked ? NOTES_FOR : "" })
         }
       />
       {t("whatsNew.dontShow")}
@@ -205,7 +208,8 @@ function Tour() {
   const t = useCallback<TFunction>((k, v) => translate(lang, k, v), [lang]);
   const dir = langMeta(lang).dir;
   const titleId = useId();
-  const [version, setVersion] = useState(BRAND.version);
+  // A fix release (0.5.1) opens on the notes of the release it fixes (0.5.0).
+  const [version, setVersion] = useState(() => notesVersion(BRAND.version) ?? VERSIONS[0]);
   const [index, setIndex] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const release = RELEASE_NOTES[version];

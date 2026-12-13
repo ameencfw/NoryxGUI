@@ -31,16 +31,30 @@ export interface Since {
   at: number;
 }
 
-/** When `version` was first launched: the stored date if it's for this version, else now. */
+/**
+ * When this release line was first launched: the stored date if it's for the same line (so
+ * a fix release like 0.5.1 continues 0.5.0's 7 days instead of starting over), else now.
+ */
 export function sinceFor(version: string, now: number, stored: unknown): Since {
   const s = stored as Partial<Since> | null;
-  if (s && s.version === version && typeof s.at === "number" && s.at <= now) return { version, at: s.at };
+  if (s && typeof s.version === "string" && sameLine(s.version, version) && typeof s.at === "number" && s.at <= now) {
+    return { version, at: s.at };
+  }
   return { version, at: now };
 }
 
-/** Whether a badge shows: added in the running version, first launched less than 7 days ago. */
+/** "0.5.0" and "0.5.1" are the same release line; "0.6.0" is not. */
+export function sameLine(a: string, b: string): boolean {
+  const line = (v: string) => v.split(".").slice(0, 2).join(".");
+  return line(a) === line(b);
+}
+
+/**
+ * Whether a badge shows: added in this release line (a fix release like 0.5.1 keeps the
+ * 0.5.0 badges), and this version was first launched less than 7 days ago.
+ */
 export function isNew(id: NewFeature, since: Since, now: number): boolean {
-  return NEW_FEATURES[id] === since.version && now - since.at < NEW_FOR_MS;
+  return sameLine(NEW_FEATURES[id], since.version) && now - since.at < NEW_FOR_MS;
 }
 
 let cached: Since | undefined;

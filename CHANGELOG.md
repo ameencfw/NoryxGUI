@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-13 (long-term support)
+
+A fix release for 0.5.0. Everyone on 0.5.0 gets it automatically.
+
+### Fixed
+
+- Renaming a file in the IDE (for example index.js to index.ts) lost the code typed since the last tab switch if it wasn't saved yet. The text now moves with the file, and the colors switch to the new file type.
+- 0.5.0 is labeled as a long-term support version in the What's new tour.
+
+### Changed
+
+- A fix release keeps the release notes and "New" badges of the release it fixes, and continues its 7 days instead of starting over.
+
 ## [0.5.0] - 2026-12-13 (long-term support)
 
 0.5.0 adds a code editor (IDE) in its own window and lets you see and approve every change
