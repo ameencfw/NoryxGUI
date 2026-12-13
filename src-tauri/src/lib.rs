@@ -2,12 +2,18 @@ mod assets;
 mod claude;
 mod detect;
 mod discord;
+mod git;
 mod guard;
 mod install;
 mod local;
+mod lsp;
 mod market;
+mod remote;
+mod search;
 mod server;
 mod settings;
+mod terminal;
+mod workspace;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -34,6 +40,299 @@ fn folder_from_args(args: &[String], cwd: &Path) -> Option<String> {
             }
         })
         .find_map(|p| settings::validate_directory(&p.to_string_lossy()).ok())
+}
+
+/// Set while the main window waits for the IDE window to close first (it may ask about
+/// unsaved files, and the user can cancel).
+static CLOSING_MAIN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Opens the code editor in its own window, or brings it to the front.
+/// Must be async: creating a window from a synchronous command deadlocks on Windows
+/// (the command would block the thread that has to create the window).
+#[tauri::command]
+async fn open_ide(app: AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("ide") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    tauri::WebviewWindowBuilder::new(&app, "ide", tauri::WebviewUrl::App("index.html".into()))
+        .title("NoryxGUI IDE")
+        .inner_size(1280.0, 820.0)
+        .min_inner_size(640.0, 420.0)
+        .center()
+        // Lets the file tree use drag and drop to move files.
+        .disable_drag_drop_handler()
+        // Edge's own shortcuts (Ctrl+J downloads, Ctrl+H history, F5 reload...) are off,
+        // so the IDE's shortcuts work. Copy, paste and undo still work.
+        .browser_accelerator_keys(false)
+        // Shown by the page once its first frame is ready (no white flash).
+        .visible(false)
+        .build()
+        .map_err(|e| e.to_string())?;
+    show_later(app, "ide");
+    Ok(())
+}
+
+/// The IDE sends code to the chat in the main window and brings it forward.
+#[tauri::command]
+fn focus_main_window(app: AppHandle) {
+    focus_main(&app);
+}
+
+/// The user chose to keep the IDE open, so the main window stays open too.
+#[tauri::command]
+fn ide_close_cancelled() {
+    CLOSING_MAIN.store(false, std::sync::atomic::Ordering::SeqCst);
+}
+
+#[tauri::command]
+fn term_shells() -> Vec<terminal::Shell> {
+    terminal::shells()
+}
+
+/// Starts a shell in the project folder. `shell` is an id from `term_shells`.
+#[tauri::command]
+async fn term_spawn(
+    terms: State<'_, terminal::Terminals>,
+    remotes: State<'_, remote::Remotes>,
+    root: String,
+    shell: String,
+    cols: u16,
+    rows: u16,
+    on_event: tauri::ipc::Channel<terminal::TermEvent>,
+) -> Result<u32, String> {
+    // In a remote project the terminal is a shell on the server.
+    if remote::is_remote(&root) {
+        return remotes.shell(&root, cols, rows, on_event).await;
+    }
+    terms.spawn(&root, &shell, cols, rows, on_event)
+}
+
+#[tauri::command]
+async fn term_write(
+    terms: State<'_, terminal::Terminals>,
+    remotes: State<'_, remote::Remotes>,
+    id: u32,
+    data: String,
+) -> Result<(), String> {
+    if id >= remote::TERM_BASE {
+        return remotes.term_write(id, &data).await;
+    }
+    terms.write(id, &data)
+}
+
+#[tauri::command]
+async fn term_resize(
+    terms: State<'_, terminal::Terminals>,
+    remotes: State<'_, remote::Remotes>,
+    id: u32,
+    cols: u16,
+    rows: u16,
+) -> Result<(), String> {
+    if id >= remote::TERM_BASE {
+        return remotes.term_resize(id, cols, rows).await;
+    }
+    terms.resize(id, cols, rows)
+}
+
+#[tauri::command]
+async fn term_kill(terms: State<'_, terminal::Terminals>, remotes: State<'_, remote::Remotes>, id: u32) -> Result<(), String> {
+    if id >= remote::TERM_BASE {
+        remotes.term_kill(id).await;
+    } else {
+        terms.kill(id);
+    }
+    Ok(())
+}
+
+/// Connects to a server over SSH. The page shows the server's fingerprint the first
+/// time (`Unknown`) and calls again with `trust` set when the user agrees.
+#[tauri::command]
+async fn remote_connect(
+    app: AppHandle,
+    remotes: State<'_, remote::Remotes>,
+    args: remote::ConnectArgs,
+) -> Result<remote::ConnectResult, String> {
+    let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    remotes.connect(&dir, args).await
+}
+
+#[tauri::command]
+async fn remote_disconnect(remotes: State<'_, remote::Remotes>, id: String) -> Result<(), String> {
+    remotes.disconnect(&id).await;
+    Ok(())
+}
+
+/// Copies files the user picked on this computer into a folder of the remote project.
+#[tauri::command]
+async fn remote_upload(
+    remotes: State<'_, remote::Remotes>,
+    root: String,
+    dir: String,
+    sources: Vec<String>,
+) -> Result<Vec<String>, String> {
+    remotes.upload(&root, &dir, &sources).await
+}
+
+/// Copies a file from the remote project to the path the user picked.
+#[tauri::command]
+async fn remote_download(remotes: State<'_, remote::Remotes>, root: String, rel: String, dest: String) -> Result<(), String> {
+    remotes.download(&root, &rel, &dest).await
+}
+
+#[tauri::command]
+async fn ws_search(
+    remotes: State<'_, remote::Remotes>,
+    root: String,
+    query: search::Query,
+) -> Result<search::Results, String> {
+    if remote::is_remote(&root) {
+        return remotes.search(&root, &query).await;
+    }
+    tauri::async_runtime::spawn_blocking(move || search::search(&root, &query))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_status(root: String) -> Result<Vec<git::Status>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::status(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_head(root: String, rel: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::head(&root, &rel))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_changes(root: String) -> Result<git::Changes, String> {
+    tauri::async_runtime::spawn_blocking(move || git::changes(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_stage(root: String, paths: Vec<String>) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::stage(&root, &paths))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_unstage(root: String, paths: Vec<String>) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::unstage(&root, &paths))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Throws away changes; the page asks the user first. New files go to the Recycle Bin.
+#[tauri::command]
+async fn git_discard(root: String, paths: Vec<String>, untracked: Vec<String>) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::discard(&root, &paths, &untracked))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_commit(root: String, message: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || git::commit(&root, &message))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_diff(root: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || git::diff(&root, 30_000))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_index(root: String, rel: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::index_text(&root, &rel))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn lsp_servers(root: String) -> Result<Vec<lsp::Server>, String> {
+    tauri::async_runtime::spawn_blocking(move || lsp::servers(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Starts a language server from the fixed list (`server` is its id) in the project folder.
+#[tauri::command]
+async fn lsp_start(
+    servers: State<'_, lsp::Servers>,
+    root: String,
+    server: String,
+    on_event: tauri::ipc::Channel<lsp::LspEvent>,
+) -> Result<u32, String> {
+    servers.start(&root, &server, on_event)
+}
+
+#[tauri::command]
+fn lsp_send(servers: State<'_, lsp::Servers>, id: u32, json: String) -> Result<(), String> {
+    servers.send(id, &json)
+}
+
+#[tauri::command]
+fn lsp_stop(servers: State<'_, lsp::Servers>, id: u32) {
+    servers.stop(id);
+}
+
+/// Asks WebView2 to give memory back while a window is minimized, and to work normally
+/// again when it's shown. Pages keep running; their caches are trimmed.
+#[cfg(windows)]
+fn webview_memory(app: &AppHandle, label: &str, low: bool) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+    };
+    use windows_core::Interface;
+    let Some(win) = app.get_webview_window(label) else {
+        return;
+    };
+    let _ = win.with_webview(move |w| {
+        // SAFETY: called on the UI thread with the live controller Tauri hands us.
+        unsafe {
+            let Ok(core) = w.controller().CoreWebView2() else {
+                return;
+            };
+            // Older WebView2 runtimes don't have this; nothing changes then.
+            if let Ok(core) = core.cast::<ICoreWebView2_19>() {
+                let level = if low {
+                    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+                } else {
+                    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+                };
+                let _ = core.SetMemoryUsageTargetLevel(level);
+            }
+        }
+    });
+}
+
+#[cfg(not(windows))]
+fn webview_memory(_app: &AppHandle, _label: &str, _low: bool) {}
+
+/// Windows start hidden and the page shows itself after its first frame. If that never
+/// happens (a script error, a very slow start), show the window anyway.
+fn show_later(app: AppHandle, label: &'static str) {
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        if let Some(w) = app.get_webview_window(label) {
+            if !w.is_visible().unwrap_or(true) {
+                let _ = w.show();
+            }
+        }
+    });
 }
 
 fn focus_main(app: &AppHandle) {
@@ -68,7 +367,7 @@ async fn claude_usage() -> Result<claude::ClaudeUsage, String> {
 #[tauri::command]
 async fn import_asset(app: AppHandle, slot: String) -> Result<Option<String>, String> {
     let (title, label, exts): (&str, &str, &[&str]) = match slot.as_str() {
-        "background" => (
+        "background" | "ide-background" => (
             "pickImage",
             "Image",
             &["png", "jpg", "jpeg", "webp", "gif", "avif", "bmp"],
@@ -229,6 +528,111 @@ async fn plugin_command(
 
 /// Asks where to save an exported conversation (native dialog) and writes it there.
 /// Only text formats are written. Returns false if the user cancelled.
+// ── Code editor: files inside the open project ──
+
+#[tauri::command]
+async fn ws_list(remotes: State<'_, remote::Remotes>, root: String, rel: String) -> Result<Vec<workspace::Entry>, String> {
+    if remote::is_remote(&root) {
+        return remotes.list(&root, &rel).await;
+    }
+    tauri::async_runtime::spawn_blocking(move || workspace::list(&root, &rel))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn ws_read(remotes: State<'_, remote::Remotes>, root: String, rel: String) -> Result<workspace::FileContent, String> {
+    if remote::is_remote(&root) {
+        return remotes.read(&root, &rel).await;
+    }
+    tauri::async_runtime::spawn_blocking(move || workspace::read(&root, &rel))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn ws_write(
+    remotes: State<'_, remote::Remotes>,
+    root: String,
+    rel: String,
+    text: String,
+    expected: Option<u64>,
+    crlf: bool,
+    bom: bool,
+) -> Result<u64, String> {
+    if remote::is_remote(&root) {
+        return remotes.write(&root, &rel, &text, expected, crlf, bom).await;
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        workspace::write(&root, &rel, &text, expected, crlf, bom)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn ws_create(remotes: State<'_, remote::Remotes>, root: String, rel: String, dir: bool) -> Result<(), String> {
+    if remote::is_remote(&root) {
+        return remotes.create(&root, &rel, dir).await;
+    }
+    workspace::create(&root, &rel, dir)
+}
+
+#[tauri::command]
+async fn ws_rename(remotes: State<'_, remote::Remotes>, root: String, from: String, to: String) -> Result<(), String> {
+    if remote::is_remote(&root) {
+        return remotes.rename(&root, &from, &to).await;
+    }
+    workspace::rename(&root, &from, &to)
+}
+
+#[tauri::command]
+async fn ws_delete(remotes: State<'_, remote::Remotes>, root: String, rel: String) -> Result<(), String> {
+    if remote::is_remote(&root) {
+        return remotes.delete(&root, &rel).await;
+    }
+    tauri::async_runtime::spawn_blocking(move || workspace::delete(&root, &rel))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn ws_files(remotes: State<'_, remote::Remotes>, root: String) -> Result<Vec<String>, String> {
+    if remote::is_remote(&root) {
+        return remotes.files(&root).await;
+    }
+    tauri::async_runtime::spawn_blocking(move || workspace::files(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn ws_reveal(root: String, rel: String) -> Result<(), String> {
+    if remote::is_remote(&root) {
+        return Err("remote".into());
+    }
+    workspace::reveal(&root, &rel)
+}
+
+#[tauri::command]
+fn ws_watch(
+    app: AppHandle,
+    watch: State<'_, workspace::Watch>,
+    root: String,
+) -> Result<(), String> {
+    // Remote projects aren't watched; the IDE refreshes them on focus and after saves.
+    if remote::is_remote(&root) {
+        watch.stop();
+        return Ok(());
+    }
+    watch.start(app, &root)
+}
+
+#[tauri::command]
+fn ws_unwatch(watch: State<'_, workspace::Watch>) {
+    watch.stop();
+}
+
 #[tauri::command]
 async fn save_export(
     app: AppHandle,
@@ -264,6 +668,46 @@ async fn save_export(
     std::fs::write(&path, contents).map_err(|e| e.to_string())?;
     Ok(true)
 }
+
+/// Asks where to save a settings backup (native dialog) and writes it. False if cancelled.
+#[tauri::command]
+async fn settings_export(app: AppHandle, file_name: String, contents: String) -> Result<bool, String> {
+    if contents.len() > SETTINGS_FILE_MAX {
+        return Err("too large".into());
+    }
+    let name: String = file_name
+        .chars()
+        .filter(|c| !c.is_control() && !r#"<>:"/\|?*"#.contains(*c))
+        .take(100)
+        .collect();
+    let Some(mut path) =
+        guard::save_file(&app, guard::text("saveSettings", &[]), name, ("JSON", &["json"])).await
+    else {
+        return Ok(false);
+    };
+    if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("json")) {
+        path.set_extension("json");
+    }
+    std::fs::write(&path, contents).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+/// Lets the user pick a settings backup and returns its text. None if cancelled.
+#[tauri::command]
+async fn settings_import(app: AppHandle) -> Result<Option<String>, String> {
+    let Some(path) = guard::pick_file(&app, guard::text("openSettings", &[]), Some(("JSON", &["json"]))).await
+    else {
+        return Ok(None);
+    };
+    let len = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
+    if len > SETTINGS_FILE_MAX as u64 {
+        return Err("too large".into());
+    }
+    std::fs::read_to_string(&path).map(Some).map_err(|e| e.to_string())
+}
+
+/// Settings backups are small; anything bigger is not one.
+const SETTINGS_FILE_MAX: usize = 1024 * 1024;
 
 /// Ollama and LM Studio on this computer: running or not, and their models.
 #[tauri::command]
@@ -479,6 +923,7 @@ async fn start_server(
     trust: State<'_, guard::Trust>,
     executable: String,
     working_dir: Option<String>,
+    ask_edits: Option<bool>,
 ) -> Result<server::ServerInfo, String> {
     // Only a standard install or a program the user approved is ever started.
     if !guard::executable_allowed(&trust, Path::new(&executable), &managed_dir(&app)?) {
@@ -486,7 +931,10 @@ async fn start_server(
             "This OpenCode program is not approved. Choose it again in Settings → OpenCode.".into(),
         );
     }
-    server.inner().start(app, executable, working_dir).await
+    server
+        .inner()
+        .start(app, executable, working_dir, ask_edits.unwrap_or(false))
+        .await
 }
 
 #[tauri::command]
@@ -553,7 +1001,42 @@ pub fn run() {
         .manage(server_state)
         .manage(launch)
         .manage(discord::DiscordState::default())
+        .manage(workspace::Watch::default())
+        .manage(terminal::Terminals::default())
+        .manage(lsp::Servers::default())
+        .manage(remote::Remotes::default())
+        // Closing the main window closes the IDE first, so its unsaved-files prompt can run.
+        .on_window_event(|window, event| match (window.label(), event) {
+            ("main", tauri::WindowEvent::CloseRequested { api, .. }) => {
+                if let Some(ide) = window.app_handle().get_webview_window("ide") {
+                    api.prevent_close();
+                    CLOSING_MAIN.store(true, std::sync::atomic::Ordering::SeqCst);
+                    let _ = ide.close();
+                }
+            }
+            ("ide", tauri::WindowEvent::Destroyed) => {
+                // Shells started in the IDE end with it.
+                window.state::<terminal::Terminals>().kill_all();
+                window.state::<lsp::Servers>().stop_all();
+                // Remote connections end with the IDE.
+                let remotes = window.app_handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    remotes.state::<remote::Remotes>().disconnect_all().await;
+                });
+                if CLOSING_MAIN.swap(false, std::sync::atomic::Ordering::SeqCst) {
+                    if let Some(main) = window.app_handle().get_webview_window("main") {
+                        let _ = main.close();
+                    }
+                }
+            }
+            (label, tauri::WindowEvent::Resized(_)) => {
+                let low = window.is_minimized().unwrap_or(false);
+                webview_memory(window.app_handle(), label, low);
+            }
+            _ => {}
+        })
         .setup(|app| {
+            show_later(app.handle().clone(), "main");
             let dir = app.path().app_local_data_dir()?;
             app.manage(guard::Trust::load(dir.join("trusted-executables.json")));
             Ok(())
@@ -586,6 +1069,8 @@ pub fn run() {
             search_plugins,
             project_stack,
             save_export,
+            settings_export,
+            settings_import,
             set_dialog_language,
             forget_approvals,
             write_light_agent,
@@ -598,6 +1083,42 @@ pub fn run() {
             ollama_set_context,
             pick_opencode_executable,
             plugin_command,
+            ws_list,
+            ws_read,
+            ws_write,
+            ws_create,
+            ws_rename,
+            ws_delete,
+            ws_files,
+            ws_reveal,
+            ws_watch,
+            ws_unwatch,
+            open_ide,
+            focus_main_window,
+            ide_close_cancelled,
+            term_shells,
+            term_spawn,
+            term_write,
+            term_resize,
+            term_kill,
+            ws_search,
+            git_status,
+            git_head,
+            git_changes,
+            git_stage,
+            git_unstage,
+            git_discard,
+            git_commit,
+            git_diff,
+            git_index,
+            lsp_servers,
+            remote_connect,
+            remote_disconnect,
+            remote_upload,
+            remote_download,
+            lsp_start,
+            lsp_send,
+            lsp_stop,
         ])
         .build(tauri::generate_context!())
         .expect("error while building NoryxGUI")

@@ -1,9 +1,18 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { renderMarkdown } from "@/lib/markdown";
 import { openChatLink } from "@/lib/links";
+import { openInIde, parseFileRef } from "@/lib/ideLink";
 import { useLite } from "@/lib/lite";
 import { t as translate, useLanguage } from "@/i18n";
 import { cx } from "../ui";
+
+function safeDecode(s: string): string {
+  try {
+    return decodeURI(s);
+  } catch {
+    return s;
+  }
+}
 
 async function copyText(text: string) {
   try {
@@ -14,9 +23,17 @@ async function copyText(text: string) {
   }
 }
 
-/** Handles clicks inside rendered Markdown: code copy buttons and external links. */
+/** Handles clicks inside rendered Markdown: code copy buttons, file references and links. */
 function onProseClick(e: React.MouseEvent<HTMLDivElement>) {
   const target = e.target as HTMLElement;
+  const file = target.closest<HTMLElement>("[data-file]");
+  if (file) {
+    // Selecting text inside it shouldn't open anything.
+    if (window.getSelection()?.toString()) return;
+    const n = (v?: string) => (v ? Number(v) || undefined : undefined);
+    void openInIde({ path: file.dataset.file ?? "", line: n(file.dataset.line), col: n(file.dataset.col) });
+    return;
+  }
   const copyBtn = target.closest<HTMLButtonElement>("[data-copy-code]");
   if (copyBtn) {
     const code = copyBtn.closest(".code-block")?.querySelector("pre")?.textContent ?? "";
@@ -32,7 +49,11 @@ function onProseClick(e: React.MouseEvent<HTMLDivElement>) {
   const link = target.closest<HTMLAnchorElement>("a[href]");
   if (link) {
     e.preventDefault();
-    void openChatLink(link.getAttribute("href") ?? "", link.textContent ?? "");
+    const href = link.getAttribute("href") ?? "";
+    // [App.tsx](src/App.tsx#L42): a link to a file in the project, not a web page.
+    const ref = /^[a-z][\w+.-]*:/i.test(href) ? null : parseFileRef(safeDecode(href));
+    if (ref) void openInIde(ref);
+    else void openChatLink(href, link.textContent ?? "");
   }
 }
 

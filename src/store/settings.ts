@@ -17,12 +17,26 @@ export interface Project {
   lastOpened: number;
 }
 
+/** A named set of preferences the user can switch to (see settingsTransfer.ts). */
+export interface SettingsProfile {
+  name: string;
+  /** Portable settings only; cleaned again when the profile is applied. */
+  values: Record<string, unknown>;
+  saved: number;
+}
+
 export interface Settings {
   language: Language;
   theme: Theme;
   onboarded: boolean;
   /** App version whose "What's new" notes were last shown ("" = never). */
   lastSeenVersion: string;
+  /** Open "What's new" by itself after an update (once a day for 7 days). */
+  notesAuto: boolean;
+  /** Version whose "What's new" the user asked not to see again ("" = none). */
+  notesHidden: string;
+  /** When "What's new" last opened by itself (ms), so it opens at most once a day. */
+  notesLastShown: number;
   opencodePath: string;
   autoStartServer: boolean;
   restoreLastSession: boolean;
@@ -67,6 +81,58 @@ export interface Settings {
   fontCodeFile: string;
   /** Lighter rendering for slow computers. "auto" turns it on for low-end hardware. */
   liteMode: "auto" | "on" | "off";
+  /** Code editor. */
+  editorFontSize: number;
+  editorWrap: boolean;
+  editorLineNumbers: boolean;
+  /** Indent for new files and the width of a tab character. Files keep their own indent. */
+  editorTabSize: number;
+  editorAutoSave: "off" | "delay" | "focus";
+  /** Milliseconds to wait before an auto save in "delay" mode. */
+  editorAutoSaveDelay: number;
+  editorLineHeight: number;
+  editorLigatures: boolean;
+  editorCursorStyle: "line" | "block" | "underline";
+  editorCursorBlink: boolean;
+  editorIndentGuides: boolean;
+  editorBracketColors: boolean;
+  editorActiveLine: boolean;
+  editorWhitespace: boolean;
+  editorFolding: boolean;
+  editorAutoClose: boolean;
+  editorAutocomplete: boolean;
+  /** Use the indent found in each file instead of the indent size above. */
+  editorDetectIndent: boolean;
+  editorInsertSpaces: boolean;
+  editorTrimWhitespace: boolean;
+  editorFinalNewline: boolean;
+  editorConfirmDelete: boolean;
+  /** Show files and folders whose name starts with a dot. */
+  editorHiddenFiles: boolean;
+  /** OpenCode asks before editing files; the chat and the IDE show the change with Allow / Reject. */
+  aiAskBeforeEdits: boolean;
+  /** Show changes the AI or another program made to an open file, with Keep and Undo. */
+  editorReviewChanges: boolean;
+  /** Git colors in the Explorer and change marks next to the line numbers. */
+  editorGitDecorations: boolean;
+  editorMinimap: boolean;
+  editorStickyScroll: boolean;
+  /** IDE background: none, the chat's image, or its own image (editorBgImage). */
+  editorBgMode: "none" | "chat" | "custom";
+  /** The IDE's own background image in the assets folder ("" = none). */
+  editorBgImage: string;
+  /** How much the IDE's colors cover the image, in percent (higher = easier to read). */
+  editorBgOpacity: number;
+  /** Blur on the IDE's background image, in px. */
+  editorBgBlur: number;
+  /** Today's AI spending in the IDE's status bar. */
+  editorStatusUsage: boolean;
+  /** Errors, hover info and go to definition from a language server, when one is installed. */
+  editorLanguageServers: boolean;
+  /** Shell for new terminals in the IDE (an id from term_shells; "" = the first one found). */
+  terminalShell: string;
+  terminalFontSize: number;
+
   /** Show where a link from a chat goes before opening it. */
   linkCheck: boolean;
   /** Sites whose links open without asking (lower-case host names). */
@@ -83,6 +149,9 @@ export interface Settings {
   budgetDay: number;
   /** Custom keyboard shortcuts by action id, e.g. { search: "Mod+P" }. Missing = default. */
   shortcuts: Record<string, string>;
+  /** Saved profiles, and the name of the one applied last ("" = none). */
+  profiles: SettingsProfile[];
+  activeProfile: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -90,6 +159,9 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   onboarded: false,
   lastSeenVersion: "",
+  notesAuto: true,
+  notesHidden: "",
+  notesLastShown: 0,
   opencodePath: "",
   autoStartServer: true,
   restoreLastSession: true,
@@ -126,6 +198,43 @@ export const DEFAULT_SETTINGS: Settings = {
   fontUiFile: "",
   fontCodeFile: "",
   liteMode: "auto",
+  editorFontSize: 13,
+  editorWrap: false,
+  editorLineNumbers: true,
+  editorTabSize: 2,
+  editorAutoSave: "off",
+  editorAutoSaveDelay: 1000,
+  editorLineHeight: 1.5,
+  editorLigatures: false,
+  editorCursorStyle: "line",
+  editorCursorBlink: true,
+  editorIndentGuides: true,
+  editorBracketColors: true,
+  editorActiveLine: true,
+  editorWhitespace: false,
+  editorFolding: true,
+  editorAutoClose: true,
+  editorAutocomplete: true,
+  editorDetectIndent: true,
+  editorInsertSpaces: true,
+  editorTrimWhitespace: false,
+  editorFinalNewline: false,
+  editorConfirmDelete: true,
+  editorHiddenFiles: true,
+  aiAskBeforeEdits: true,
+  editorReviewChanges: true,
+  editorGitDecorations: true,
+  editorMinimap: true,
+  editorStickyScroll: true,
+  editorStatusUsage: true,
+  editorBgMode: "none",
+  editorBgImage: "",
+  editorBgOpacity: 85,
+  editorBgBlur: 0,
+  editorLanguageServers: true,
+  terminalShell: "",
+  terminalFontSize: 13,
+
   linkCheck: true,
   trustedHosts: [],
   exportRedact: true,
@@ -134,6 +243,8 @@ export const DEFAULT_SETTINGS: Settings = {
   budgetChat: 0,
   budgetDay: 0,
   shortcuts: {},
+  profiles: [],
+  activeProfile: "",
 };
 
 interface SettingsStore extends Settings {
@@ -147,8 +258,18 @@ interface SettingsStore extends Settings {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let readOnly = false;
+
+/**
+ * For the IDE window: settings are read but never saved there, so two windows can't
+ * overwrite each other's changes. The main window owns the settings file.
+ */
+export function makeSettingsReadOnly() {
+  readOnly = true;
+}
 
 function persist(state: Settings) {
+  if (readOnly) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     const out: Record<string, unknown> = {};
@@ -186,14 +307,58 @@ export function sanitize(raw: Record<string, unknown>): Settings {
   s.bgBlur = Math.min(30, Math.max(0, s.bgBlur));
   s.overlayOpacity = Math.min(100, Math.max(0, s.overlayOpacity));
   if (!["auto", "on", "off"].includes(s.liteMode)) s.liteMode = "auto";
+  s.editorFontSize = Math.min(28, Math.max(9, Math.round(s.editorFontSize) || 13));
+  if (![2, 4, 8].includes(s.editorTabSize)) s.editorTabSize = 2;
+  if (!["off", "delay", "focus"].includes(s.editorAutoSave)) s.editorAutoSave = "off";
+  if (![500, 1000, 2000, 5000].includes(s.editorAutoSaveDelay)) s.editorAutoSaveDelay = 1000;
+  if (![1.3, 1.4, 1.5, 1.6, 1.8].includes(s.editorLineHeight)) s.editorLineHeight = 1.5;
+  if (!["line", "block", "underline"].includes(s.editorCursorStyle)) s.editorCursorStyle = "line";
+  if (!/^[a-z0-9]{0,20}$/.test(s.terminalShell)) s.terminalShell = "";
+  if (!["none", "chat", "custom"].includes(s.editorBgMode)) s.editorBgMode = "none";
+  s.editorBgOpacity = Math.min(100, Math.max(40, Math.round(s.editorBgOpacity) || 85));
+  s.editorBgBlur = Math.min(30, Math.max(0, Math.round(s.editorBgBlur) || 0));
+  s.terminalFontSize = Math.min(28, Math.max(9, Math.round(s.terminalFontSize) || 13));
   if (!["hide", "all"].includes(s.localSkills)) s.localSkills = "hide";
   s.localSkillsKeep = [...new Set(s.localSkillsKeep.filter((id) => typeof id === "string" && /^[\w.:/@-]{1,120}$/.test(id)))].slice(0, 200);
   s.trustedHosts = [...new Set(s.trustedHosts.filter(isHostName).map((h) => h.toLowerCase()))].slice(0, 200);
   s.budgetChat = cleanBudget(s.budgetChat);
   s.budgetDay = cleanBudget(s.budgetDay);
   if (s.overlayColor && !/^#[0-9a-f]{6}$/i.test(s.overlayColor)) s.overlayColor = "";
+  s.shortcuts =
+    s.shortcuts && typeof s.shortcuts === "object"
+      ? Object.fromEntries(
+          Object.entries(s.shortcuts)
+            .filter(([k, v]) => /^[\w.-]{1,60}$/.test(k) && typeof v === "string" && v.length <= 60)
+            .slice(0, 200),
+        )
+      : {};
+  if (s.defaultModel && !(typeof s.defaultModel.id === "string" && typeof s.defaultModel.providerID === "string")) {
+    s.defaultModel = null;
+  }
+  s.profiles = cleanProfiles(s.profiles);
+  if (!s.profiles.some((p) => p.name === s.activeProfile)) s.activeProfile = "";
   s.projects = s.projects.filter((p) => p && typeof p.path === "string" && typeof p.name === "string");
   return s;
+}
+
+/** Longest profile name and most profiles kept. */
+export const PROFILE_NAME_MAX = 40;
+export const PROFILES_MAX = 20;
+
+function cleanProfiles(list: unknown[]): SettingsProfile[] {
+  const seen = new Set<string>();
+  const out: SettingsProfile[] = [];
+  for (const p of list) {
+    if (!p || typeof p !== "object") continue;
+    const { name, values, saved } = p as Record<string, unknown>;
+    if (typeof name !== "string" || !values || typeof values !== "object" || Array.isArray(values)) continue;
+    const clean = name.trim().slice(0, PROFILE_NAME_MAX);
+    if (!clean || seen.has(clean.toLowerCase())) continue;
+    seen.add(clean.toLowerCase());
+    out.push({ name: clean, values: values as Record<string, unknown>, saved: typeof saved === "number" ? saved : 0 });
+    if (out.length >= PROFILES_MAX) break;
+  }
+  return out;
 }
 
 export function applyAccent(accent: Accent) {

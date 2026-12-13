@@ -1,6 +1,7 @@
 import { memo, useMemo, useRef, useState } from "react";
 import {
   Archive,
+  Code,
   Clock,
   DiscordIcon,
   ArchiveRestore,
@@ -37,6 +38,8 @@ import { Logo } from "./Logo";
 import { UpdateBanner } from "./UpdateBanner";
 import { openExport } from "./chat/ExportDialog";
 import { BRAND } from "@/config/brand";
+import { comboLabels, shortcutFor } from "@/lib/shortcuts";
+import { NewBadge } from "./NewBadge";
 
 export async function addProjectFlow(t: (k: string) => string) {
   const picked = await native.pickFolder(t("projects.pickTitle"), useSettings.getState().defaultProjectDir || undefined);
@@ -259,6 +262,25 @@ const SessionItem = memo(function SessionItem({
   );
 });
 
+/** Opens the code editor in its own window. */
+function OpenIdeButton() {
+  const t = useT();
+  const custom = useSettings((s) => s.shortcuts);
+  const keys = comboLabels(shortcutFor("editor", custom)).join("+");
+  return (
+    <span className="relative">
+      <IconButton
+        size="sm"
+        label={`${t("ide.open")} (${keys})`}
+        onClick={() => void native.openIde().catch((e) => toast(String(e), "error"))}
+      >
+        <Code className="size-4" />
+      </IconButton>
+      <NewBadge id="ide" corner />
+    </span>
+  );
+}
+
 export function Sidebar() {
   const t = useT();
   const sessions = useChat((s) => s.sessions);
@@ -301,6 +323,7 @@ export function Sidebar() {
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <Logo className="size-6" />
         <span className="flex-1 text-[14px] font-semibold tracking-tight">{BRAND.name}</span>
+        <OpenIdeButton />
         <IconButton label={`${t("sidebar.hide")} (${modKey}+B)`} size="sm" onClick={() => useUi.getState().toggleSidebar()}>
           <PanelLeftClose className="size-4 rtl:-scale-x-100" />
         </IconButton>

@@ -9,6 +9,7 @@ export type SettingsTab =
   | "extensions"
   | "usage"
   | "chat"
+  | "editor"
   | "discord"
   | "performance"
   | "privacy"

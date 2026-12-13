@@ -33,7 +33,7 @@ export function cssFamily(name: string): string {
 }
 
 /** Object URL for a stored background image, or null. Revoked when the image changes. */
-function useBackgroundUrl(file: string): string | null {
+export function useBackgroundUrl(file: string): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!file) {

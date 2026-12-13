@@ -1,7 +1,7 @@
 // Customisable keyboard shortcuts. A combo is stored as text like "Mod+Shift+K", where
 // "Mod" means Ctrl on Windows/Linux and Cmd on macOS, so a saved setting works on both.
 
-export type ShortcutAction = "newChat" | "search" | "settings" | "sidebar" | "usage" | "send" | "variant";
+export type ShortcutAction = "newChat" | "search" | "settings" | "sidebar" | "usage" | "send" | "variant" | "editor";
 
 export const SHORTCUT_ACTIONS: { id: ShortcutAction; labelKey: string; default: string }[] = [
   { id: "newChat", labelKey: "shortcuts.new", default: "Mod+N" },
@@ -11,6 +11,7 @@ export const SHORTCUT_ACTIONS: { id: ShortcutAction; labelKey: string; default: 
   { id: "sidebar", labelKey: "shortcuts.sidebar", default: "Mod+B" },
   { id: "usage", labelKey: "shortcuts.usage", default: "Mod+Shift+U" },
   { id: "variant", labelKey: "shortcuts.variant", default: "Mod+Shift+E" },
+  { id: "editor", labelKey: "shortcuts.editor", default: "Mod+E" },
 ];
 
 export const isMacPlatform = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -18,7 +19,7 @@ export const isMacPlatform = typeof navigator !== "undefined" && /Mac|iPhone|iPa
 const MODIFIER_KEYS = new Set(["Control", "Meta", "Shift", "Alt", "AltGraph", "CapsLock", "OS"]);
 
 // Combos the app shouldn't take over: text editing and things the OS/WebView relies on.
-const RESERVED = new Set(["Mod+C", "Mod+V", "Mod+X", "Mod+A", "Mod+Z", "Mod+Y", "Mod+Shift+Z", "Alt+F4", "Mod+W", "Mod+Q"]);
+const RESERVED = new Set(["Mod+C", "Mod+V", "Mod+X", "Mod+A", "Mod+Z", "Mod+Y", "Mod+Shift+Z", "Alt+F4", "Mod+W", "Mod+Q", "Mod+S", "Mod+P", "Mod+L", "Mod+F"]);
 
 function normalizeKey(key: string): string {
   if (key === " ") return "Space";

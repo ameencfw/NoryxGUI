@@ -14,9 +14,26 @@
         document.documentElement.classList.toggle("dark", dark);
       } catch (e) {}
     </script>
+    <link rel="stylesheet" href="/boot.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="boot"><img src="/logo.png" alt="" /></div></div>
+    <script>
+      // Windows start hidden so there's no white flash; show this one as soon as its first
+      // frame (the background and logo above) is ready. Rust shows it anyway after a few
+      // seconds if this never runs.
+      (function () {
+        var tauri = window.__TAURI_INTERNALS__;
+        var label = tauri && tauri.metadata && tauri.metadata.currentWindow && tauri.metadata.currentWindow.label;
+        if (label === "ide") document.documentElement.classList.add("ide-boot");
+        if (!tauri || !label) return;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            tauri.invoke("plugin:window|show", { label: label }).catch(function () {});
+          });
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

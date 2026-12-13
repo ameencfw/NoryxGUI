@@ -191,9 +191,14 @@ export const Composer = forwardRef<
   // Edit & resend: load the message into the composer.
   useEffect(() => {
     if (!seed) return;
-    setText(seed.text);
-    setAttachments(seed.attachments);
-    setSkills(seed.skills ?? []);
+    if (seed.append) {
+      setText((cur) => (cur.trim() ? `${cur.replace(/\s+$/, "")}\n\n${seed.text}` : seed.text));
+      setAttachments((cur) => [...cur, ...seed.attachments]);
+    } else {
+      setText(seed.text);
+      setAttachments(seed.attachments);
+      setSkills(seed.skills ?? []);
+    }
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [seed]);
 

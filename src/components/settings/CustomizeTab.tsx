@@ -47,7 +47,7 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
   );
 }
 
-function Slider({
+export function Slider({
   label,
   value,
   min,
@@ -95,7 +95,7 @@ async function installedFonts(): Promise<string[] | null> {
 }
 
 /** Opens the native picker for a slot. The file never passes through the page as a path. */
-async function importInto(slot: AssetSlot): Promise<string | null> {
+export async function importInto(slot: AssetSlot): Promise<string | null> {
   const file = await native.importAsset(slot);
   return file ? `${file}#${Date.now()}` : null;
 }

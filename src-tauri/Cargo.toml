@@ -1,6 +1,6 @@
 [package]
 name = "noryxgui"
-version = "0.4.0"
+version = "0.5.0"
 description = "A lightweight, beginner-friendly desktop client for OpenCode"
 authors = ["ameencfw"]
 license = "MIT"
@@ -34,6 +34,19 @@ rand = "0.8"
 discord-rich-presence = "1.1.0"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
+notify = "8"
+trash = "5"
+portable-pty = "0.9.0"
+regex = "1.13.2"
+# SSH and SFTP for remote workspaces (pure Rust; `ring` instead of aws-lc-rs, which needs
+# CMake and NASM to build on Windows).
+russh = { version = "0.66", default-features = false, features = ["ring", "flate2", "cipher-aes-ctr", "cipher-aes-gcm", "kex-ecdh", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1"] }
+russh-sftp = "4"
+
+# Same versions Tauri uses; only for asking WebView2 to free memory while a window is minimized.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
 
 [profile.release]
 codegen-units = 1

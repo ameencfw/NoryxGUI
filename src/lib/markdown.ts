@@ -1,5 +1,6 @@
 import { Marked, type Tokens } from "marked";
 import DOMPurify from "dompurify";
+import { parseFileRef } from "./fileRef";
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
 import c from "highlight.js/lib/languages/c";
@@ -77,6 +78,16 @@ function createRenderer(copyLabel: string) {
           `<pre><code class="hljs">${highlight(text, language)}</code></pre></div>`
         );
       },
+      // `src/App.tsx:42` becomes a link that opens the file at that line in the IDE.
+      codespan({ text }: Tokens.Codespan) {
+        const ref = parseFileRef(text);
+        if (!ref) return `<code>${escapeHtml(text)}</code>`;
+        const attrs =
+          ` data-file="${escapeHtml(ref.path)}"` +
+          (ref.line ? ` data-line="${ref.line}"` : "") +
+          (ref.col ? ` data-col="${ref.col}"` : "");
+        return `<code class="file-ref"${attrs}>${escapeHtml(text)}</code>`;
+      },
     },
   });
   return m;
@@ -89,7 +100,7 @@ export function renderMarkdown(src: string, copyLabel = "Copy"): string {
   if (!cached || cached.label !== copyLabel) cached = { label: copyLabel, m: createRenderer(copyLabel) };
   const html = cached.m.parse(src, { async: false }) as string;
   return DOMPurify.sanitize(html, {
-    ADD_ATTR: ["data-copy-code", "target"],
+    ADD_ATTR: ["data-copy-code", "target", "data-file", "data-line", "data-col"],
     FORBID_TAGS: ["style", "form", "input", "iframe"],
   });
 }

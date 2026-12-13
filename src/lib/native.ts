@@ -31,7 +31,7 @@ export interface ServerInfo {
   executable: string;
 }
 
-export type AssetSlot = "background" | "font-ui" | "font-code";
+export type AssetSlot = "background" | "ide-background" | "font-ui" | "font-code";
 
 export interface ClaudeUsage {
   source: "claude-code" | "opencode";
@@ -178,6 +178,11 @@ export const native = {
   onPullProgress: (cb: (p: PullProgress) => void): Promise<UnlistenFn> =>
     isNative ? listen<PullProgress>("ollama-pull", (e) => cb(e.payload)) : Promise.resolve(() => {}),
 
+  /** Opens the code editor in its own window (or brings it to the front). */
+  openIde: (): Promise<void> => (isNative ? invoke("open_ide") : Promise.reject(new Error("The IDE needs the desktop app."))),
+  focusMainWindow: (): Promise<void> => (isNative ? invoke("focus_main_window") : Promise.resolve()),
+  ideCloseCancelled: (): Promise<void> => (isNative ? invoke("ide_close_cancelled") : Promise.resolve()),
+
   /** Writes NoryxGUI's light agent: Build with only the skills in `keep`, for local models. */
   writeLightAgent: (keep: string[]): Promise<void> => (isNative ? invoke("write_light_agent", { keep }) : Promise.resolve()),
   removeLightAgent: (): Promise<void> => (isNative ? invoke("remove_light_agent") : Promise.resolve()),
@@ -193,8 +198,9 @@ export const native = {
 
   install: (): Promise<Installation> => (isNative ? invoke("install_opencode") : unavailable()),
 
-  startServer: (executable: string, workingDir?: string): Promise<ServerInfo> => {
-    if (isNative) return invoke("start_server", { executable, workingDir: workingDir ?? null });
+  /** `askEdits`: OpenCode asks before editing files (Allow / Always allow / Reject). */
+  startServer: (executable: string, workingDir?: string, askEdits = false): Promise<ServerInfo> => {
+    if (isNative) return invoke("start_server", { executable, workingDir: workingDir ?? null, askEdits });
     const dev = devServer();
     return dev ? Promise.resolve(dev) : unavailable();
   },
@@ -277,6 +283,11 @@ export const native = {
   /** Asks where to save (native dialog) and writes a .md or .html export. False if cancelled. */
   saveExport: (kind: "md" | "html", fileName: string, contents: string): Promise<boolean> =>
     isNative ? invoke("save_export", { kind, fileName, contents }) : unavailable(),
+  /** Asks where to save a settings backup (.json) and writes it. False if cancelled. */
+  exportSettings: (fileName: string, contents: string): Promise<boolean> =>
+    isNative ? invoke("settings_export", { fileName, contents }) : unavailable(),
+  /** Lets the user pick a settings backup and returns its text. Null if cancelled. */
+  importSettings: (): Promise<string | null> => (isNative ? invoke("settings_import") : unavailable()),
   /** Stack tags (react, rust, python…) read from the project's files. */
   projectStack: (project: string): Promise<string[]> =>
     isNative ? invoke("project_stack", { project }) : Promise.resolve([]),

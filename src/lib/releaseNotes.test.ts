@@ -16,12 +16,22 @@ describe("what's new", () => {
     }
   });
 
-  it("shows once after an update, never on a fresh install", () => {
-    expect(shouldShowNotes("0.4.0", "0.3.0", true)).toBe(true);
-    expect(shouldShowNotes("0.4.0", "", true)).toBe(true);
-    expect(shouldShowNotes("0.4.0", "0.4.0", true)).toBe(false);
-    expect(shouldShowNotes("0.4.0", "", false)).toBe(false);
-    expect(shouldShowNotes("9.9.9", "0.4.0", true)).toBe(false);
+  it("opens once a day for 7 days after an update", () => {
+    const day = 24 * 60 * 60 * 1000;
+    const since = new Date(2026, 11, 13, 9).getTime();
+    const base = { version: "0.4.0", onboarded: true, auto: true, hidden: "", since, lastShown: 0, now: since };
+    expect(shouldShowNotes(base)).toBe(true);
+    // Already shown today, then again the next day.
+    expect(shouldShowNotes({ ...base, lastShown: since, now: since + 3 * 60 * 60 * 1000 })).toBe(false);
+    expect(shouldShowNotes({ ...base, lastShown: since, now: since + day })).toBe(true);
+    // Not after 7 days.
+    expect(shouldShowNotes({ ...base, now: since + 7 * day })).toBe(false);
+    // "Don't show this again", the setting, a fresh install, versions without notes.
+    expect(shouldShowNotes({ ...base, hidden: "0.4.0" })).toBe(false);
+    expect(shouldShowNotes({ ...base, hidden: "0.3.0" })).toBe(true);
+    expect(shouldShowNotes({ ...base, auto: false })).toBe(false);
+    expect(shouldShowNotes({ ...base, onboarded: false })).toBe(false);
+    expect(shouldShowNotes({ ...base, version: "9.9.9" })).toBe(false);
     expect(notesKey("0.4.0")).toBe("whatsNew.v040");
   });
 });

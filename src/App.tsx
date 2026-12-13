@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useSettings } from "@/store/settings";
 import { useConnection } from "@/store/connection";
 import { useChat } from "@/store/chat";
@@ -18,6 +18,7 @@ import { startBudgetWatch } from "@/store/budget";
 import { useLiteClass } from "@/lib/lite";
 import { useLightAgentSync } from "@/lib/lightAgent";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { useIdeBridge } from "@/lib/ideBridge";
 import { cx } from "@/components/ui";
 import { t, useT } from "@/i18n";
 import { native } from "@/lib/native";
@@ -68,6 +69,9 @@ function useGlobalShortcuts() {
             else toast(t("composer.variantSet", { variant: v ? variantLabel(v) : t("composer.variantDefault") }));
           })
           .catch((err) => toast(String(err), "error"));
+      } else if (is("editor") && ready) {
+        e.preventDefault();
+        void native.openIde().catch((err) => toast(String(err), "error"));
       } else if (is("usage") && ready) {
         e.preventDefault();
         const ui = useUi.getState();
@@ -80,7 +84,7 @@ function useGlobalShortcuts() {
   }, []);
 }
 
-function useAppearance() {
+export function useAppearance() {
   const fontSize = useSettings((s) => s.fontSize);
   const reduceMotion = useSettings((s) => s.reduceMotion);
   const wrapCode = useSettings((s) => s.wrapCode);
@@ -105,6 +109,7 @@ function useAppearance() {
 
 function MainLayout() {
   const sidebarOpen = useUi((s) => s.sidebarOpen);
+  useIdeBridge();
   const phase = useConnection((s) => s.phase);
   const restored = useRef(false);
 
@@ -184,13 +189,17 @@ export default function App() {
   }, []);
 
   let content;
+  let loading = false;
   if (updateRequired) {
     content = <UpdateRequired />;
   } else if (!loaded) {
+    loading = true;
     content = <LoadingScreen stage="settings" />;
   } else if (phase === "booting") {
+    loading = true;
     content = <LoadingScreen stage="detect" />;
   } else if (phase === "starting" || (phase === "ready" && onboarded && !catalogReady)) {
+    loading = true;
     content = (
       <LoadingScreen
         stage={phase === "starting" ? "start" : "connect"}
@@ -202,11 +211,19 @@ export default function App() {
   } else {
     content = <MainLayout />;
   }
+  // When loading ends, the finished loading screen fades out over the app as it fades in.
+  const leaving = useLeaving(loading, 380);
+  if (!loading) content = <div className={cx("h-full", leaving && "app-enter")}>{content}</div>;
 
   return (
     <>
       <AppBackground />
       {content}
+      {leaving && (
+        <div className="loading-exit fixed inset-0 z-40">
+          <LoadingScreen stage="connect" done />
+        </div>
+      )}
       {!updateRequired && (
         <Suspense fallback={null}>
           {settingsOpen && <SettingsDialog />}
@@ -215,8 +232,25 @@ export default function App() {
       )}
       <ConfirmHost />
       <ExportHost />
-      {phase === "ready" && onboarded && catalogReady && !updateRequired && <WhatsNewHost />}
+      {/* Always mounted, so a model list refresh doesn't restart an open tour at its first page. */}
+      {!updateRequired && <WhatsNewHost ready={phase === "ready" && onboarded && catalogReady} />}
       <Toaster />
     </>
   );
+}
+
+/** True for `ms` after `active` turns false, so something can fade out instead of vanishing. */
+function useLeaving(active: boolean, ms: number): boolean {
+  const [leaving, setLeaving] = useState(false);
+  const was = useRef(active);
+  useEffect(() => {
+    if (was.current && !active) {
+      setLeaving(true);
+      const id = setTimeout(() => setLeaving(false), ms);
+      was.current = active;
+      return () => clearTimeout(id);
+    }
+    was.current = active;
+  }, [active, ms]);
+  return leaving;
 }

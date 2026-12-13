@@ -22,7 +22,10 @@ describe("shortcuts", () => {
     expect(validateCombo("K")).toBe("needs-modifier");
     expect(validateCombo("Shift+K")).toBe("needs-modifier");
     expect(validateCombo("Mod+C")).toBe("reserved");
-    expect(validateCombo("Mod+P")).toBeNull();
+    expect(validateCombo("Mod+J")).toBeNull();
+    // The code editor uses these.
+    expect(validateCombo("Mod+P")).toBe("reserved");
+    expect(validateCombo("Mod+S")).toBe("reserved");
     expect(validateCombo("F2")).toBeNull();
   });
 

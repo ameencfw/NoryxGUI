@@ -26,6 +26,27 @@ function trimIconsax(): Plugin {
   };
 }
 
+/**
+ * Tauri freezes Object.prototype (freezePrototype in tauri.conf.json). xterm.js then fails
+ * to load, because it sets `toString` on a plain object with `=`, and assigning over a
+ * frozen inherited property throws. Defining it with Object.defineProperty works the same
+ * and is allowed.
+ */
+function xtermFrozenPrototype(): Plugin {
+  return {
+    name: "xterm-frozen-prototype",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/@xterm[\\/]xterm[\\/]lib[\\/]/.test(id)) return null;
+      const out = code.replace(
+        /([\w$]+)\.toString=([\w$]+);/g,
+        'Object.defineProperty($1,"toString",{value:$2,writable:!0,configurable:!0,enumerable:!0});',
+      );
+      return out === code ? null : { code: out, map: null };
+    },
+  };
+}
+
 /** Vendor code in its own chunks, so no single file is huge and app changes keep vendor files untouched. */
 const VENDOR_CHUNKS = [
   { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
@@ -34,7 +55,7 @@ const VENDOR_CHUNKS = [
 ];
 
 export default defineConfig({
-  plugins: [trimIconsax(), react(), tailwindcss()],
+  plugins: [trimIconsax(), xtermFrozenPrototype(), react(), tailwindcss()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

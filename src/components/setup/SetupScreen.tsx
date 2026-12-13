@@ -333,7 +333,7 @@ function Wizard() {
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = () => {
-    useSettings.getState().set({ onboarded: true, lastSeenVersion: BRAND.version });
+    useSettings.getState().set({ onboarded: true, lastSeenVersion: BRAND.version, notesHidden: BRAND.version });
     useChat.getState().newConversation();
   };
 

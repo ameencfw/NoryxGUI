@@ -1,0 +1,71 @@
+/* First frame, before the app's code loads: the theme's background and the logo.
+   This is a file, not a <style> block in index.html, on purpose: an inline block makes
+   Tauri add its hash to the page's style-src policy, and then the browser ignores
+   'unsafe-inline' and blocks the styles CodeMirror adds at runtime (the editor breaks). */
+/* Only <html> is colored. It's the bottom layer, under a custom background image;
+   coloring <body> here would cover that image (body is made transparent for it). */
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+html {
+  background: #ffffff;
+}
+html.dark {
+  background: #111215;
+}
+html.dark.ide-boot {
+  background: #1f1f1f;
+}
+#boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+/* The app's startup screen draws its logo at 38% from the top (32% on short windows);
+   the first frame puts it on the same spot so the hand-over doesn't jump. The IDE keeps
+   it centered for its own splash. */
+html:not(.ide-boot) #boot {
+  display: block;
+}
+html:not(.ide-boot) #boot img {
+  position: absolute;
+  left: calc(50% - 32px);
+  top: calc(38% - 32px);
+  border-radius: 22%;
+}
+@media (max-height: 620px) {
+  html:not(.ide-boot) #boot img {
+    top: calc(32% - 32px);
+  }
+}
+#boot img {
+  width: 64px;
+  height: 64px;
+  opacity: 0;
+  animation: boot-in 0.5s ease-out 0.1s forwards, boot-breathe 2.4s ease-in-out 0.6s infinite;
+}
+@keyframes boot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes boot-breathe {
+  50% {
+    transform: scale(1.04);
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #boot img {
+    animation: none;
+    opacity: 1;
+  }
+}

@@ -55,7 +55,8 @@ interface ChatStore {
   draftModel: ModelRef | null;
   draftAgent: string;
   /** Text pushed into the composer (edit & resend). */
-  composerSeed: { text: string; attachments: OutgoingAttachment[]; skills?: string[]; nonce: number } | null;
+  /** Fills the message box. `append` adds to what's typed instead of replacing it. */
+  composerSeed: { text: string; attachments: OutgoingAttachment[]; skills?: string[]; append?: boolean; nonce: number } | null;
 
   loadSessions: () => Promise<void>;
   loadArchived: () => Promise<void>;

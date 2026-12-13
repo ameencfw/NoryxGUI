@@ -4,14 +4,52 @@
 
 import type { SettingsTab } from "@/store/ui";
 
-export type NoteIcon = "offline" | "shield" | "puzzle" | "export" | "brush" | "language" | "gauge";
+export type NoteIcon =
+  | "offline"
+  | "shield"
+  | "puzzle"
+  | "export"
+  | "brush"
+  | "language"
+  | "gauge"
+  | "code"
+  | "diff"
+  | "git"
+  | "terminal"
+  | "server"
+  | "wand"
+  | "command"
+  | "layers"
+  | "link"
+  | "image"
+  | "coin";
+
+/** A drawn preview of the feature in the "What's new" tour (components/whatsnew/Previews.tsx). */
+export type NotePreview =
+  | "ide"
+  | "inline"
+  | "review"
+  | "git"
+  | "run"
+  | "remote"
+  | "palette"
+  | "profiles"
+  | "lighter"
+  | "links"
+  | "ideBg"
+  | "spending";
 
 export interface ReleaseItem {
   /** Key under whatsNew.v<version>.<id> (title and body). */
   id: string;
   icon: NoteIcon;
-  /** Settings tab the "Open" button goes to. */
+  /** Settings tab the "Try it" button goes to. */
   tab?: SettingsTab;
+  /** The "Try it" button opens the IDE instead. */
+  ide?: boolean;
+  /** Keys shown next to the title, e.g. ["Ctrl", "K"]. "editor" means the user's Open IDE shortcut. */
+  keys?: string[][];
+  preview?: NotePreview;
 }
 
 export interface Release {
@@ -21,6 +59,22 @@ export interface Release {
 }
 
 export const RELEASE_NOTES: Record<string, Release> = {
+  "0.5.0": {
+    items: [
+      { id: "ide", icon: "code", ide: true, keys: [["editor"]], preview: "ide" },
+      { id: "inline", icon: "wand", ide: true, keys: [["Ctrl", "K"]], preview: "inline" },
+      { id: "review", icon: "diff", tab: "editor", preview: "review" },
+      { id: "git", icon: "git", ide: true, keys: [["Ctrl", "Shift", "G"]], preview: "git" },
+      { id: "run", icon: "terminal", ide: true, keys: [["Ctrl", "`"], ["Ctrl", "L"]], preview: "run" },
+      { id: "remote", icon: "server", ide: true, preview: "remote" },
+      { id: "palette", icon: "command", ide: true, keys: [["Ctrl", "Shift", "P"]], preview: "palette" },
+      { id: "links", icon: "link", ide: true, preview: "links" },
+      { id: "ideBg", icon: "image", tab: "editor", preview: "ideBg" },
+      { id: "spending", icon: "coin", tab: "editor", preview: "spending" },
+      { id: "profiles", icon: "layers", tab: "general", preview: "profiles" },
+      { id: "lighter", icon: "gauge", tab: "performance", preview: "lighter" },
+    ],
+  },
   "0.4.0": {
     lts: true,
     items: [
@@ -40,10 +94,40 @@ export function notesKey(version: string): string {
   return `whatsNew.v${version.replace(/\D/g, "")}`;
 }
 
+/** How long after an update "What's new" keeps opening by itself. */
+export const NOTES_FOR_MS = 7 * 24 * 60 * 60 * 1000;
+
+export interface NotesState {
+  version: string;
+  onboarded: boolean;
+  /** The user's "Show what's new after updates" setting. */
+  auto: boolean;
+  /** Version the user said "Don't show this again" for (set at setup for fresh installs). */
+  hidden: string;
+  /** When this version was first launched (ms). */
+  since: number;
+  /** When it last opened by itself (ms, 0 = never). */
+  lastShown: number;
+  now: number;
+}
+
+function sameDay(a: number, b: number): boolean {
+  const x = new Date(a);
+  const y = new Date(b);
+  return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
+}
+
 /**
- * Whether to open "What's new" now: the user finished setup before, hasn't seen this
- * version's notes, and there are notes for it.
+ * Whether to open "What's new" now: once a day for 7 days after an update, unless the user
+ * turned it off or said not to show this version again. Never right after a fresh install.
  */
-export function shouldShowNotes(version: string, lastSeen: string, onboarded: boolean): boolean {
-  return onboarded && lastSeen !== version && version in RELEASE_NOTES;
+export function shouldShowNotes(s: NotesState): boolean {
+  return (
+    s.onboarded &&
+    s.auto &&
+    s.hidden !== s.version &&
+    s.version in RELEASE_NOTES &&
+    s.now - s.since < NOTES_FOR_MS &&
+    !(s.lastShown && sameDay(s.lastShown, s.now))
+  );
 }

@@ -111,7 +111,7 @@ export const useConnection = create<ConnectionStore>((set, get) => ({
     unsubscribeStream = null;
     try {
       const settings = useSettings.getState();
-      const server = await native.startServer(inst.path, settings.activeProject || undefined);
+      const server = await native.startServer(inst.path, settings.activeProject || undefined, settings.aiAskBeforeEdits);
       const client = new OpenCodeClient({ url: server.url, username: server.username, password: server.password });
       await client.info();
       set({ server, client, phase: "ready" });

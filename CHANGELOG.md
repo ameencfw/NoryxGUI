@@ -4,6 +4,69 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.5.0] - 2026-12-12
+
+0.5.0 adds a code editor (IDE) in its own window and lets you see and approve every change
+the AI makes. 0.4.0 stays the long-term support version for anyone who wants things to
+stay as they are.
+
+### Added
+
+- Built-in code editor (IDE) in its own window. Open it with the code button at the top of the sidebar or Ctrl+E. It edits the project open in the main window, follows it when you switch projects, and uses VS Code's default colors (Dark Modern or Light Modern with Dark+ / Light+ syntax colors, following the app's light or dark theme). File and folder icons come from the BeSimple CodeEditor icon theme. It is laid out like VS Code: an activity bar on the left (files, go to file, chat, settings), the Explorer with indent guides, tabs, breadcrumbs above the code, indent guides and colored bracket pairs in the code, and a status bar with line and column, indent, encoding, line endings and language.
+  - File tree: open, create, rename (F2), delete to the Recycle Bin (Del), move by dragging, copy path, show in folder, and send a file to the chat. Large folders are virtualized. Ctrl+B hides it; drag its edge to resize.
+  - Tabs with unsaved markers, Ctrl+S to save, Ctrl+Alt+S to save all, Ctrl+W to close, Ctrl+Tab to switch, Ctrl+P to go to a file (add `:12` to jump to a line).
+  - CodeMirror 6 editor with syntax highlighting for over 100 languages (each loaded only when a file needs it), search and replace, multiple cursors, bracket matching, folding and autocomplete.
+  - Ctrl+L sends the selected lines (with file name and line numbers) to the chat in the main window and brings it forward.
+  - Files the AI or another program changes reload by themselves. If you have unsaved edits, the editor asks whether to reload or keep yours, and saving never overwrites a newer version without asking.
+  - Image preview, read-only mode for files that aren't valid UTF-8, and line endings (LF or CRLF) and byte order marks are kept as they were.
+  - Asks before closing with unsaved files. Closing the main window closes the IDE first, and cancelling keeps both open.
+  - Settings → Editor, grouped like VS Code:
+    - Text: font size, line height, font ligatures, word wrap, cursor style (line, block or underline) and blinking.
+    - Display: line numbers, current line highlight, indent guides, colored bracket pairs, folding arrows and visible whitespace.
+    - Editing: indent size, spaces or tabs, detect the indent from each file, auto close brackets and quotes, and suggestions while typing.
+    - Files: auto save (off, after a delay of 0.5 to 5 seconds, or when switching files or windows), trim trailing spaces and add a final newline on save (Markdown is left alone), show hidden files, and ask before deleting.
+    - Display also has the minimap, sticky scroll and git colors, each with its own switch.
+    - AI and code help: show changes made outside the editor, and language servers (with a list of which ones are installed and the command to install the others).
+    - Terminal: the shell for new terminals and the terminal font size.
+  - Search in files (Ctrl+Shift+F) in the side bar: match case, whole word and regular expressions, files to include or exclude (`src/**, *.ts`), results grouped by file. Clicking a result opens the file with the match selected. The search runs in Rust and skips heavy folders, binary files and files over 1 MB.
+  - Changes made by the AI (or any other program) to an open file show as a diff in the editor, with Keep and Undo on each change and for the whole file, instead of the file silently reloading.
+  - Git colors: modified, added, untracked, deleted and conflicted files are colored in the Explorer with a letter (folders get a dot), and marks next to the line numbers show added, changed and deleted lines since the last commit. Without git, nothing changes.
+  - Language servers for errors and warnings, hover info, go to definition (F12 or Ctrl+click) and completions: TypeScript and JavaScript, Rust, Python, Go, C/C++, CSS, HTML and JSON, whichever are installed (in the project's node_modules or on PATH). The status bar shows the error and warning count and the server's state. Alt+click now adds a cursor, as in VS Code.
+  - Minimap and sticky scroll, like VS Code, each can be turned off.
+  - Markdown preview beside the file (Ctrl+Shift+V or the eye button), using the same safe renderer as the chat.
+  - Problems panel (Ctrl+Shift+M, or click the error count in the status bar) next to the terminal: every error and warning in open files, grouped by file. Click one to go there, or use the sparkle button to send it (with the code around it) to the AI to fix.
+  - Source control view (Ctrl+Shift+G) with the number of changed files on its icon: staged and unstaged changes, stage, unstage and discard (new files go to the Recycle Bin, and it asks first), a side-by-side diff of any file, and commit with Ctrl+Enter. The sparkle button asks the AI to write the commit message from the diff, in a short session that's deleted afterwards and uses the read-only plan agent when there is one.
+  - Run section at the bottom of the Explorer: the project's package.json scripts (with npm, pnpm, yarn or bun, from the lock file) and cargo run, build, test and check for Rust projects. Clicking one runs it in a new terminal named after it.
+  - Uses less memory and CPU: minimized windows ask WebView2 to free memory, a language server with no open files stops after 90 seconds, git status is checked only when git's own files change (instead of every 5 seconds), and terminals keep 1000 lines of history like VS Code.
+  - Ctrl+J shows or hides the bottom panel, like VS Code.
+  - Edit with AI in place (Ctrl+K): select code (or place the cursor), describe the change, and the AI's code replaces it, shown as a diff with Keep and Undo for each change. It uses a short, read-only AI session that's deleted afterwards.
+  - Command palette (Ctrl+Shift+P or F1): every IDE action with its shortcut, editor settings to turn on and off (word wrap, minimap, sticky scroll, theme and more), restarting or installing the language server, and the project's scripts. Recently used commands come first.
+  - Remote projects over SSH: connect to a server (a VPS) from the new Remote view and its files open in the IDE. The file tree, tabs, saving (with the same "changed meanwhile" check), search in files, quick open, rename, delete and drag to move all work on the server, and the terminal is a shell there, so the project's scripts run on it too. Right-click to upload files from this computer or download a file. Ctrl+K, Ctrl+L and "Fix with AI" work on server files as on local ones. Sign in with a password or an SSH key (passwords and key passphrases are never saved). The first time, the server's key fingerprint is shown to check and trust; after that a different key is refused, like ssh. Uses russh (pure Rust).
+  - Files the AI mentions in the chat, like `src/App.tsx:42`, are links that open the file at that line in the IDE (opening the IDE first if needed). Every file diff in the chat has an Open button that jumps to the first change. Paths outside the project are refused.
+  - The IDE status bar shows today's AI spending, yellow near the daily limit from Settings > Usage and red past it. Click it to open Usage; turn it off in Settings > Editor.
+  - A background for the IDE (Settings > Editor > Background): none, the same image as the chat, or one just for the IDE, with how much the editor covers it and blur. Sticky scroll stays solid over it.
+  - The What's new tour is animated: each change slides in from the side you moved toward, its drawing builds up line by line (the Ctrl+K request types itself out), and the text rises in steps. It also no longer jumps back to the first page when the model list refreshes.
+  - Fixed: the IDE minimap drew everything in one plain color as blocks; it now shows small characters in the code's syntax colors.
+  - Fixed: jumping to a line in a file that wasn't open yet (search results, go to definition) opened the file but didn't scroll to the line.
+  - Settings backup and profiles (Settings, General): export your preferences to a file and import them on another computer, or save named profiles such as Work and Light and switch between them. Projects, chats, the OpenCode path and imported background or font files stay on this computer and are never in a backup or profile. Imported files are checked like the settings file, so bad values fall back to defaults.
+  - A new What's new screen: a full-window tour of each release with a drawing of every change, its shortcut, and a Try it button that takes you there. Arrow keys move through it. It opens by itself once a day for 7 days after an update, with a "Don't show this again" box and a setting in General to turn it off. The notes can be read in any of the 17 languages from a picker in the tour, without changing the app's language. Things added in 0.5.0 also carry a small New badge (the IDE button, the Editor settings tab, Backup and profiles, the Open IDE shortcut and the IDE's Search, Source control, Remote and Terminal buttons) for 7 days after the update, or until the next update.
+  - One-click language server install: click the server's name in the status bar (or Install in Settings → Editor) to run its install command in a terminal; the server starts by itself once it's installed. The command always comes from the app's own list of servers.
+  - Edits the AI wants to make show above the editor, like Antigravity: each file's change as a diff (removed lines red with "-", added lines green with "+"), with Allow, Always allow and Reject. The answer goes to the chat's OpenCode session, and a change approved here isn't shown again for review once it lands.
+- File changes in the chat: edit tool calls show what they changed as a diff with line numbers, removed lines in red and added lines in green, and permission requests for edits show the exact change above Allow once, Always allow and Deny.
+- Settings → Editor → "Ask before the AI edits files" (on by default): OpenCode asks before each file edit. It's passed to OpenCode when the app starts it, so your OpenCode config files aren't changed.
+  - Select text in the terminal and press Ctrl+L (or the sparkle button) to send it to the chat, handy for build errors.
+    - Changes show in the IDE right away.
+  - Terminal panel under the editor, like VS Code's (Ctrl+` to show or hide, Ctrl+Shift+` for a new one, or the terminal button in the activity bar). Shells run in a real pseudo console (ConPTY) in the project folder: PowerShell, PowerShell 7, Command Prompt, Git Bash or WSL, whichever are installed. Several terminals at once, VS Code's terminal colors, Ctrl+C copies a selection, right click copies or pastes, Ctrl+click opens links, and the panel can be resized or maximized. Hiding the panel keeps the shells running; closing the IDE ends them. The IDE window only reads settings, so the two windows never overwrite each other's changes.
+- File access for the editor runs in Rust and is limited to the open project folder: paths that leave it (`..`, links pointing elsewhere), drive roots and the Windows folder are refused. Saves are written to a temporary file first so a crash can't leave a half-written file.
+
+### Changed
+
+- Ctrl+S, Ctrl+P, Ctrl+L and Ctrl+F can no longer be used for custom shortcuts, because the editor uses them.
+- Smoother start: windows open only once their first frame is ready (no white flash), a new startup screen: the logo stays exactly where the first frame draws it, with a progress ring, a slow orbit and pulses around it, the name appearing letter by letter over a fading dot grid, and the steps as a small boot log with the real time each one took. It fades into the app instead of cutting, and Lite mode keeps only the progress. The IDE shows an outline of its layout with a soft shimmer while it loads, and the editor fades in over it.
+- The built-in browser's own shortcuts are turned off in both windows, so keys like Ctrl+J no longer open Edge's Downloads panel (and Ctrl+H, Ctrl+R, F5 and Ctrl+Shift+I no longer open history, reload the page or open developer tools). Copy, paste and undo work as before.
+
 ## [0.4.0] - 2026-12-09 (long-term support)
 
 0.4.0 is a long-term support release. It gets security and bug fixes for an extended

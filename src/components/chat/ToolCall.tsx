@@ -16,6 +16,20 @@ import { useT } from "@/i18n";
 import { useSettings } from "@/store/settings";
 import type { ToolBlock } from "@/lib/opencode/types";
 import { Spinner, cx } from "../ui";
+import { DiffBlock, diffFromInput, filesFromMetadata, type FileDiff } from "../DiffBlock";
+import { firstChangedLine, openInIde } from "@/lib/ideLink";
+import { isNative } from "@/lib/native";
+
+const EDIT_TOOL = /(edit|write|patch|apply)/i;
+
+/** What an edit tool changed: from its result, or from its input while it runs. */
+function editDiffs(tool: ToolBlock): FileDiff[] {
+  if (!EDIT_TOOL.test(tool.name) || tool.state.status === "streaming" || tool.state.status === "error") return [];
+  const fromMeta = filesFromMetadata(tool.state.metadata);
+  if (fromMeta.length) return fromMeta;
+  const one = diffFromInput(tool.state.input);
+  return one ? [one] : [];
+}
 
 function iconFor(name: string) {
   const n = name.toLowerCase();
@@ -60,6 +74,7 @@ export const ToolCall = memo(function ToolCall({ tool }: { tool: ToolBlock }) {
           .join("\n")
       : "";
   const shown = full ? output : output.slice(0, MAX_OUTPUT);
+  const diffs = editDiffs(tool);
 
   const statusLabel =
     state.status === "streaming"
@@ -99,6 +114,18 @@ export const ToolCall = memo(function ToolCall({ tool }: { tool: ToolBlock }) {
       </button>
       {state.status === "error" && (
         <div className="selectable border-t border-border px-3 py-2 text-[12px] text-danger">{state.error.message}</div>
+      )}
+      {diffs.length > 0 && (
+        <div className="space-y-2 border-t border-border p-2">
+          {diffs.map((d, i) => (
+            <DiffBlock
+              key={`${d.file}:${i}`}
+              diff={d}
+              maxLines={30}
+              onOpenFile={isNative ? () => void openInIde({ path: d.file, line: firstChangedLine(d.patch) }) : undefined}
+            />
+          ))}
+        </div>
       )}
       {open && showDetails && (
         <div className="anim-pop space-y-2 border-t border-border px-3 py-2.5" dir="ltr">

@@ -112,6 +112,7 @@ impl ServerState {
         app: AppHandle,
         executable: String,
         working_dir: Option<String>,
+        ask_edits: bool,
     ) -> Result<ServerInfo, String> {
         self.stop().await;
 
@@ -137,6 +138,7 @@ impl ServerState {
             &port.to_string(),
         ])
         .env("OPENCODE_SERVER_PASSWORD", &password)
+        .envs(ask_edits_config(ask_edits))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -274,5 +276,43 @@ mod tests {
         let b = random_password();
         assert!(a.len() >= 40);
         assert_ne!(a, b);
+    }
+}
+
+/// Environment for OpenCode when edits need approval: a permission rule that asks before
+/// every file edit, added to OPENCODE_CONFIG_CONTENT (kept if the user already set one).
+fn ask_edits_config(ask: bool) -> Vec<(String, String)> {
+    if !ask {
+        return vec![];
+    }
+    let rule = serde_json::json!({ "action": "edit", "resource": "*", "effect": "ask" });
+    let mut config = std::env::var("OPENCODE_CONFIG_CONTENT")
+        .ok()
+        .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+        .filter(|v| v.is_object())
+        .unwrap_or_else(|| serde_json::json!({}));
+    let list = config
+        .as_object_mut()
+        .map(|o| o.entry("permissions").or_insert_with(|| serde_json::json!([])));
+    match list {
+        Some(serde_json::Value::Array(rules)) => rules.push(rule),
+        // A permissions value that isn't a list: leave the user's config alone.
+        _ => return vec![],
+    }
+    vec![("OPENCODE_CONFIG_CONTENT".into(), config.to_string())]
+}
+
+#[cfg(test)]
+mod ask_edits_tests {
+    use super::ask_edits_config;
+
+    #[test]
+    fn adds_an_ask_rule_for_edits() {
+        assert!(ask_edits_config(false).is_empty());
+        let env = ask_edits_config(true);
+        assert_eq!(env[0].0, "OPENCODE_CONFIG_CONTENT");
+        let v: serde_json::Value = serde_json::from_str(&env[0].1).unwrap();
+        assert_eq!(v["permissions"][0]["action"], "edit");
+        assert_eq!(v["permissions"][0]["effect"], "ask");
     }
 }

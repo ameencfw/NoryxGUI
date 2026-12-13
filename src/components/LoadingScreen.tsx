@@ -4,7 +4,6 @@ import { BRAND } from "@/config/brand";
 import { native } from "@/lib/native";
 import { comboLabels, shortcutFor } from "@/lib/shortcuts";
 import { useSettings } from "@/store/settings";
-import { Logo } from "./Logo";
 import { cx } from "./ui";
 
 /** Startup stages in order. Each screen shows how far along the app is, not a looping bar. */
@@ -17,62 +16,44 @@ const SLOW_MS = 12_000;
 const STUCK_MS = 30_000;
 const TIP_MS = 6_000;
 
-function useElapsed(key: string) {
-  const [start, setStart] = useState(() => Date.now());
-  const [now, setNow] = useState(() => Date.now());
+// When each step started and ended, kept outside React: the screen is mounted again
+// between steps (and once more for the fade out), and the times must carry over.
+const times: Partial<Record<LoadingStage, { start: number; end?: number }>> = {};
+
+function track(stage: LoadingStage, done: boolean) {
+  const now = performance.now();
+  const index = done ? STAGES.length : STAGES.indexOf(stage);
+  STAGES.forEach((s, i) => {
+    if (i < index) {
+      times[s] ??= { start: now };
+      times[s]!.end ??= now;
+    } else if (i === index) {
+      // Running again (OpenCode restarted later on): time it, and what follows, afresh.
+      if (times[s]?.end !== undefined) STAGES.slice(i).forEach((x) => delete times[x]);
+      times[s] ??= { start: now };
+    }
+  });
+}
+
+// The entrance plays once per launch. Later mounts (the fade out over the app, a restart
+// of OpenCode) show the screen as it is, without replaying it.
+let introPlayed = false;
+/** The tip on screen, kept so the fade out shows the same one. */
+let lastTip = -1;
+
+/** Re-renders a few times a second while a step runs, for its live timer. */
+function useTick(active: boolean) {
+  const [, setN] = useState(0);
   useEffect(() => {
-    setStart(Date.now());
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    if (!active) return;
+    const id = setInterval(() => setN((n) => n + 1), 250);
     return () => clearInterval(id);
-  }, [key]);
-  return now - start;
+  }, [active]);
 }
 
-/** Progress ring around the logo: fills as steps finish, so the wait has a visible end. */
-function Ring({ value }: { value: number }) {
-  const r = 46;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 100 100" className="absolute -inset-3 size-[calc(100%+1.5rem)] -rotate-90" aria-hidden>
-      <circle cx="50" cy="50" r={r} fill="none" strokeWidth="2" className="stroke-border" />
-      <circle
-        cx="50"
-        cy="50"
-        r={r}
-        fill="none"
-        strokeWidth="2"
-        strokeLinecap="round"
-        className="stroke-accent transition-[stroke-dashoffset] duration-700 ease-out"
-        strokeDasharray={c}
-        strokeDashoffset={c * (1 - value)}
-      />
-    </svg>
-  );
-}
-
-function StepIcon({ state }: { state: "done" | "active" | "todo" }) {
-  if (state === "done") {
-    return (
-      <svg viewBox="0 0 16 16" className="size-4 text-success" aria-hidden>
-        <circle cx="8" cy="8" r="7" fill="currentColor" opacity=".15" />
-        <path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  if (state === "active") {
-    return (
-      <svg viewBox="0 0 16 16" className="size-4 animate-spin text-accent" aria-hidden>
-        <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.8" />
-        <path d="M14 8a6 6 0 0 0-6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 16 16" className="size-4 text-faint" aria-hidden>
-      <circle cx="8" cy="8" r="2.5" fill="currentColor" opacity=".5" />
-    </svg>
-  );
+function formatMs(ms: number): string {
+  if (ms < 1000) return `${Math.max(1, Math.round(ms))} ms`;
+  return `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`;
 }
 
 /** Short tips that are true for this install (shortcuts use the user's own key bindings). */
@@ -87,16 +68,82 @@ function useTips(): string[] {
     t("loading.tips.variant", { keys: keys("variant") }),
     t("loading.tips.offline"),
     t("loading.tips.export"),
+    t("loading.tips.ide", { keys: keys("editor") }),
   ];
 }
 
+/**
+ * The logo with its rings: real progress on the inner ring, a slow orbit outside it, and
+ * pulses going out while it works. It sits exactly where the very first frame (index.html,
+ * boot.css) draws the logo, so the hand-over doesn't jump.
+ */
+function Emblem({ progress, done }: { progress: number; done?: boolean }) {
+  const r = 46;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className={cx("ld-emblem", done && "ld-emblem-done")} aria-hidden>
+      {!done && (
+        <>
+          <span className="ld-pulse" />
+          <span className="ld-pulse" style={{ animationDelay: "1.2s" }} />
+        </>
+      )}
+      <svg viewBox="0 0 100 100" className="ld-orbit">
+        <circle cx="50" cy="50" r="49" fill="none" strokeWidth="0.6" strokeDasharray="1.5 3.5" className="stroke-border-strong" />
+        <circle cx="50" cy="1" r="1.6" className="fill-accent" />
+      </svg>
+      <svg viewBox="0 0 100 100" className="ld-ring">
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="2.2" className="stroke-border" />
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          className="ld-progress stroke-accent"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - progress)}
+        />
+      </svg>
+      <img src="/logo.png" alt="" className="ld-logo" draggable={false} />
+    </div>
+  );
+}
+
+/** The app name, one letter after another. */
+function Wordmark() {
+  return (
+    <div className="flex items-baseline justify-center gap-2.5">
+      <span className="text-[22px] font-semibold tracking-tight" aria-label={BRAND.name}>
+        {[...BRAND.name].map((ch, i) => (
+          <span key={i} className="ld-letter" style={{ animationDelay: `${140 + i * 38}ms` }} aria-hidden>
+            {ch}
+          </span>
+        ))}
+      </span>
+      <span className="ld-fade rounded-md border border-border px-1.5 py-px font-mono text-[11px] text-faint tabular-nums" style={{ animationDelay: "480ms" }}>
+        {BRAND.version}
+      </span>
+    </div>
+  );
+}
+
 /** Full-window startup screen: real steps, real timing, and help if something takes too long. */
-export function LoadingScreen({ stage, detail }: { stage: LoadingStage; detail?: string }) {
+export function LoadingScreen({ stage, detail, done }: { stage: LoadingStage; detail?: string; done?: boolean }) {
   const t = useT();
   const tips = useTips();
-  const index = STAGES.indexOf(stage);
-  const elapsed = useElapsed(stage);
-  const [tip, setTip] = useState(() => Math.floor(Math.random() * tips.length));
+  track(stage, !!done);
+  const [intro] = useState(() => !introPlayed);
+  useEffect(() => {
+    introPlayed = true;
+  }, []);
+  const index = done ? STAGES.length : STAGES.indexOf(stage);
+  useTick(!done);
+  const [tip, setTip] = useState(() => (lastTip >= 0 ? lastTip : Math.floor(Math.random() * tips.length)) % tips.length);
+  useEffect(() => {
+    lastTip = tip;
+  }, [tip]);
   const [log, setLog] = useState<string[] | null>(null);
 
   useEffect(() => {
@@ -104,65 +151,59 @@ export function LoadingScreen({ stage, detail }: { stage: LoadingStage; detail?:
     return () => clearInterval(id);
   }, [tips.length]);
 
-  // Done steps count fully; the current one counts a little, so the ring never sits still at 0.
-  const progress = Math.min(1, (index + Math.min(0.85, elapsed / 20_000)) / STAGES.length);
-  const slow = elapsed > SLOW_MS && (stage === "start" || stage === "detect");
-  const stuck = elapsed > STUCK_MS && stage === "start";
-  const seconds = Math.floor(elapsed / 1000);
+  const now = performance.now();
+  const elapsed = done ? 0 : now - (times[stage]?.start ?? now);
+  // Done steps count fully; the current one a little, so the ring never sits still.
+  const progress = done ? 1 : Math.min(1, (index + Math.min(0.85, elapsed / 20_000)) / STAGES.length);
+  const slow = !done && elapsed > SLOW_MS && (stage === "start" || stage === "detect");
+  const stuck = !done && elapsed > STUCK_MS && stage === "start";
 
   return (
-    <div className="flex h-full flex-col items-center justify-center bg-bg px-6" role="status" aria-live="polite">
-      <div className="relative mb-7 size-20">
-        <Ring value={progress} />
-        <Logo className="relative size-20" />
+    <div className={cx("ld-root relative h-full overflow-hidden bg-bg", !intro && "ld-static")} role="status" aria-live="polite">
+      <div className="ld-grid" aria-hidden />
+      <Emblem progress={progress} done={done} />
+
+      <div className="ld-content absolute inset-x-0 flex flex-col items-center px-6">
+        <Wordmark />
+
+        <ol className="ld-log ld-fade mt-6 w-full max-w-[340px] rounded-xl border border-border px-3.5 py-3 font-mono text-[12px]" style={{ animationDelay: "380ms" }} aria-label={t("loading.steps")}>
+          {STAGES.map((s, i) => {
+            const state = i < index ? "done" : i === index ? "active" : "todo";
+            const tm = times[s];
+            const ms = tm ? (tm.end ?? now) - tm.start : 0;
+            return (
+              <li key={s} className={cx("ld-row flex items-center gap-2.5 py-[3px]", `ld-${state}`)}>
+                <span className="ld-mark" />
+                <span className={cx("min-w-0 flex-1 truncate font-sans text-[12.5px]", state === "active" && "ld-shimmer font-medium")}>
+                  {t(`loading.stage.${s}`)}
+                </span>
+                <span className="text-[11px] tabular-nums">{state === "todo" ? "" : formatMs(ms)}</span>
+              </li>
+            );
+          })}
+          {detail && <li className="mt-1.5 truncate border-t border-border pt-2 text-[11px] text-faint">{detail}</li>}
+        </ol>
+
+        <div className="mt-4 min-h-10 max-w-sm text-center">
+          {slow && <p className="ld-fade text-[12px] text-muted">{t(stage === "start" ? "loading.slowStart" : "loading.slowDetect")}</p>}
+          {stuck && !log && (
+            <button
+              type="button"
+              className="mt-2 text-[12px] font-medium text-accent hover:underline"
+              onClick={() => void native.serverLogs().then((l) => setLog(l.slice(-8)))}
+            >
+              {t("loading.showLog")}
+            </button>
+          )}
+          {log && (
+            <pre className="selectable mt-2 max-h-40 w-[min(32rem,90vw)] overflow-auto rounded-lg border border-border bg-subtle p-3 text-start text-[11px] leading-relaxed whitespace-pre-wrap text-muted">
+              {log.length ? log.join("\n") : t("opencode.noLogs")}
+            </pre>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-baseline gap-2">
-        <span className="text-lg font-semibold tracking-tight">{BRAND.name}</span>
-        <span className="text-[12px] text-faint tabular-nums">{BRAND.version}</span>
-      </div>
-
-      <ol className="mt-6 w-64 space-y-2.5" aria-label={t("loading.steps")}>
-        {STAGES.map((s, i) => {
-          const state = i < index ? "done" : i === index ? "active" : "todo";
-          return (
-            <li key={s} className="flex items-center gap-2.5">
-              <StepIcon state={state} />
-              <span
-                className={cx(
-                  "flex-1 text-[13px] transition-colors",
-                  state === "active" ? "font-medium text-fg" : state === "done" ? "text-muted" : "text-faint",
-                )}
-              >
-                {t(`loading.stage.${s}`)}
-              </span>
-              {state === "active" && seconds >= 3 && <span className="text-[11px] text-faint tabular-nums">{seconds}s</span>}
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className="mt-5 min-h-10 max-w-sm text-center">
-        {detail && <div className="truncate text-[12px] text-faint">{detail}</div>}
-        {slow && <p className="mt-1 text-[12px] text-muted">{t(stage === "start" ? "loading.slowStart" : "loading.slowDetect")}</p>}
-        {stuck && !log && (
-          <button
-            type="button"
-            className="mt-2 text-[12px] font-medium text-accent hover:underline"
-            onClick={() => void native.serverLogs().then((l) => setLog(l.slice(-8)))}
-          >
-            {t("loading.showLog")}
-          </button>
-        )}
-      </div>
-
-      {log && (
-        <pre className="selectable mt-2 max-h-40 w-full max-w-lg overflow-auto rounded-lg border border-border bg-subtle p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-muted">
-          {log.length ? log.join("\n") : t("opencode.noLogs")}
-        </pre>
-      )}
-
-      <p key={tip} className="animate-in absolute bottom-8 max-w-md px-6 text-center text-[12px] text-faint">
+      <p key={tip} className="ld-tip absolute inset-x-0 bottom-7 mx-auto max-w-md px-6 text-center text-[12px] text-faint">
         {tips[tip]}
       </p>
     </div>

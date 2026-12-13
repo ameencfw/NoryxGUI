@@ -1,13 +1,15 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Bot, Brain, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, WrapText, Wrench, X, agentIcon, EyeOff, Tokens, LockIcon, ShieldCheck } from "@/components/icons";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Bot, Brain, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Layers, Trash2, Upload, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, WrapText, Wrench, X, agentIcon, EyeOff, Tokens, LockIcon, ShieldCheck } from "@/components/icons";
 import { LANGUAGES, useT } from "@/i18n";
-import { DEFAULT_SETTINGS, useSettings } from "@/store/settings";
+import { DEFAULT_SETTINGS, PROFILE_NAME_MAX, PROFILES_MAX, useSettings } from "@/store/settings";
+import { backupFileName, changedKeys, exportText, parseImport, pickPortable, portablePatch } from "@/lib/settingsTransfer";
 import { useConnection } from "@/store/connection";
 import { modKey, useUi, type SettingsTab } from "@/store/ui";
 import { native, type ReleaseInfo } from "@/lib/native";
 import { versionGt } from "@/lib/version";
 import { isLowEndDevice } from "@/lib/lite";
 import { openWhatsNew } from "../WhatsNew";
+import { NewBadge } from "../NewBadge";
 import { BRAND } from "@/config/brand";
 import { Button, Dialog, Field, IconButton, IconLabel, Input, Kbd, Select, Switch, cx } from "../ui";
 import { ProvidersPanel } from "../ProvidersPanel";
@@ -36,6 +38,7 @@ const UsageTab = lazy(() => import("./UsageTab"));
 const CustomizeTab = lazy(() => import("./CustomizeTab"));
 const PrivacyTab = lazy(() => import("./PrivacyTab"));
 const LocalModelsTab = lazy(() => import("./LocalModelsTab"));
+const EditorTab = lazy(() => import("./EditorTab"));
 
 type TabDef = { id: SettingsTab; icon: React.ComponentType<{ className?: string }> };
 
@@ -47,6 +50,7 @@ const TAB_GROUPS: { id: string; tabs: TabDef[] }[] = [
       { id: "general", icon: Settings2 },
       { id: "customize", icon: Palette },
       { id: "chat", icon: MessageSquare },
+      { id: "editor", icon: Code },
       { id: "shortcuts", icon: Keyboard },
       { id: "performance", icon: Gauge },
       { id: "privacy", icon: ShieldCheck },
@@ -75,15 +79,16 @@ const TAB_GROUPS: { id: string; tabs: TabDef[] }[] = [
 const NEEDS_SERVER: SettingsTab[] = ["providers", "extensions", "usage"];
 
 /** Kept by "Reset settings": projects, history and setup state are not preferences. */
-const KEEP_ON_RESET = ["onboarded", "lastSeenVersion", "opencodePath", "projects", "activeProject", "lastSessionId", "favoriteSessions"] as const;
+const KEEP_ON_RESET = ["onboarded", "lastSeenVersion", "notesHidden", "notesLastShown", "opencodePath", "projects", "activeProject", "lastSessionId", "favoriteSessions", "profiles", "activeProfile"] as const;
 
-function Section({ title, icon, children }: { title?: string; icon?: React.ReactNode; children: React.ReactNode }) {
+function Section({ title, icon, badge, children }: { title?: string; icon?: React.ReactNode; badge?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="mb-6">
       {title && (
         <h3 className="mb-1 flex items-center gap-1.5 text-[12px] font-medium tracking-wide text-faint uppercase">
           {icon && <span className="text-accent [&>svg]:size-3.5">{icon}</span>}
           {title}
+          {badge}
         </h3>
       )}
       <div className="divide-y divide-border">{children}</div>
@@ -132,6 +137,9 @@ function General() {
         </Field>
         <Field label={<IconLabel icon={<Restore />} text={t("settings.restoreLast")} />}>
           <Switch label={t("settings.restoreLast")} checked={s.restoreLastSession} onChange={(v) => s.set({ restoreLastSession: v })} />
+        </Field>
+        <Field label={<IconLabel icon={<Sparkles />} text={t("whatsNew.auto")} />} hint={t("whatsNew.autoHint")}>
+          <Switch label={t("whatsNew.auto")} checked={s.notesAuto} onChange={(v) => s.set({ notesAuto: v })} />
         </Field>
       </Section>
       <Section icon={<ChatText />} title={t("settings.defaults")}>
@@ -188,6 +196,7 @@ function General() {
           />
         </Field>
       </Section>
+      <BackupSection />
       <Section icon={<Restore />} title={t("settings.reset")}>
         <Field label={<IconLabel icon={<RefreshCw />} text={t("settings.resetAll")} />} hint={t("settings.resetHint")}>
           <Button size="sm" variant="ghost" onClick={() => void resetAll()}>
@@ -196,6 +205,189 @@ function General() {
         </Field>
       </Section>
     </>
+  );
+}
+
+/** Export and import a settings file, and named profiles to switch between. */
+function BackupSection() {
+  const t = useT();
+  const current = useSettings();
+  const { profiles, activeProfile: active } = current;
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const activeChanged = useMemo(() => {
+    const p = profiles.find((x) => x.name === active);
+    return p ? changedKeys(current, p.values).length > 0 : false;
+  }, [profiles, active, current]);
+
+  const doExport = async () => {
+    setBusy(true);
+    try {
+      if (await native.exportSettings(backupFileName(), exportText(useSettings.getState(), BRAND.version))) {
+        toast(t("settings.backup.exported"), "success");
+      }
+    } catch (e) {
+      toast(t("settings.backup.failed", { error: String(e) }), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doImport = async () => {
+    let text: string | null;
+    try {
+      text = await native.importSettings();
+    } catch (e) {
+      toast(t("settings.backup.failed", { error: String(e) }), "error");
+      return;
+    }
+    if (text == null) return;
+    const res = parseImport(text, useSettings.getState());
+    if (!res.ok) {
+      toast(t("settings.backup.invalid"), "error");
+      return;
+    }
+    const { ok } = await confirmDialog({
+      title: t("settings.backup.importTitle"),
+      body: t("settings.backup.importBody"),
+      confirmLabel: t("settings.backup.importConfirm"),
+    });
+    if (!ok) return;
+    useSettings.getState().set({ ...res.patch, activeProfile: "" });
+    toast(t("settings.backup.imported", { count: res.count }), "success");
+  };
+
+  const saveProfile = async (raw: string) => {
+    const clean = raw.trim().slice(0, PROFILE_NAME_MAX);
+    if (!clean) return;
+    const st = useSettings.getState();
+    const existing = st.profiles.find((p) => p.name.toLowerCase() === clean.toLowerCase());
+    if (existing && existing.name !== st.activeProfile) {
+      const { ok } = await confirmDialog({
+        title: t("settings.profiles.replaceTitle", { name: existing.name }),
+        body: t("settings.profiles.replaceBody"),
+        confirmLabel: t("settings.profiles.replace"),
+      });
+      if (!ok) return;
+    }
+    if (!existing && st.profiles.length >= PROFILES_MAX) {
+      toast(t("settings.profiles.tooMany", { max: PROFILES_MAX }), "error");
+      return;
+    }
+    const profile = { name: existing?.name ?? clean, values: pickPortable(st) as Record<string, unknown>, saved: Date.now() };
+    st.set({
+      profiles: existing ? st.profiles.map((p) => (p === existing ? profile : p)) : [...st.profiles, profile],
+      activeProfile: profile.name,
+    });
+    setName("");
+    toast(t("settings.profiles.saved", { name: profile.name }), "success");
+  };
+
+  const applyProfile = async (profileName: string) => {
+    const st = useSettings.getState();
+    const p = st.profiles.find((x) => x.name === profileName);
+    if (!p) return;
+    // Ask first when the current setup isn't saved anywhere and would be lost.
+    if ((!st.activeProfile || activeChanged) && changedKeys(st, p.values).length) {
+      const { ok } = await confirmDialog({
+        title: t("settings.profiles.switchTitle", { name: p.name }),
+        body: t("settings.profiles.switchBody"),
+        confirmLabel: t("settings.profiles.switch"),
+      });
+      if (!ok) return;
+    }
+    const now = useSettings.getState();
+    now.set({ ...portablePatch(now, p.values), activeProfile: p.name });
+    toast(t("settings.profiles.switched", { name: p.name }), "success");
+  };
+
+  const deleteProfile = async (profileName: string) => {
+    const { ok } = await confirmDialog({
+      title: t("settings.profiles.deleteTitle", { name: profileName }),
+      body: t("settings.profiles.deleteBody"),
+      confirmLabel: t("settings.profiles.delete"),
+      danger: true,
+    });
+    if (!ok) return;
+    const st = useSettings.getState();
+    st.set({
+      profiles: st.profiles.filter((p) => p.name !== profileName),
+      activeProfile: st.activeProfile === profileName ? "" : st.activeProfile,
+    });
+  };
+
+  return (
+    <Section icon={<Layers />} title={t("settings.backup.title")} badge={<NewBadge id="settings.backup" className="ms-1" />}>
+      <Field label={<IconLabel icon={<Upload />} text={t("settings.backup.export")} />} hint={t("settings.backup.exportHint")}>
+        <Button size="sm" variant="ghost" loading={busy} onClick={() => void doExport()}>
+          {t("settings.backup.exportButton")}
+        </Button>
+      </Field>
+      <Field label={<IconLabel icon={<Download />} text={t("settings.backup.import")} />} hint={t("settings.backup.importHint")}>
+        <Button size="sm" variant="ghost" onClick={() => void doImport()}>
+          {t("settings.backup.importButton")}
+        </Button>
+      </Field>
+      <div className="py-3.5">
+        <div className="text-sm font-medium">
+          <IconLabel icon={<Layers />} text={t("settings.profiles.title")} />
+        </div>
+        <div className="mt-0.5 text-[13px] text-muted">{t("settings.profiles.hint")}</div>
+        <form
+          className="mt-3 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveProfile(name);
+          }}
+        >
+          <Input
+            value={name}
+            maxLength={PROFILE_NAME_MAX}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("settings.profiles.namePlaceholder")}
+            aria-label={t("settings.profiles.namePlaceholder")}
+            className="min-w-0 flex-1"
+          />
+          <Button size="sm" type="submit" disabled={!name.trim()}>
+            {t("settings.profiles.saveCurrent")}
+          </Button>
+        </form>
+        {profiles.length > 0 && (
+          <ul className="mt-3 divide-y divide-border rounded-lg border border-border">
+            {profiles.map((p) => {
+              const isActive = p.name === active;
+              return (
+                <li key={p.name} className="flex items-center gap-2 px-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm" dir="auto">
+                      {p.name}
+                    </div>
+                    {isActive && (
+                      <div className={cx("text-[12px]", activeChanged ? "text-amber-500" : "text-accent")}>
+                        {activeChanged ? t("settings.profiles.changed") : t("settings.profiles.inUse")}
+                      </div>
+                    )}
+                  </div>
+                  {isActive && activeChanged && (
+                    <Button size="sm" variant="ghost" onClick={() => void saveProfile(p.name)}>
+                      {t("settings.profiles.update")}
+                    </Button>
+                  )}
+                  {(!isActive || activeChanged) && (
+                    <Button size="sm" variant="ghost" onClick={() => void applyProfile(p.name)}>
+                      {isActive ? t("settings.profiles.revert") : t("settings.profiles.apply")}
+                    </Button>
+                  )}
+                  <IconButton label={t("settings.profiles.delete")} onClick={() => void deleteProfile(p.name)}>
+                    <Trash2 />
+                  </IconButton>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </Section>
   );
 }
 
@@ -477,6 +669,7 @@ const SHORTCUT_ICONS: Record<ShortcutAction, React.ReactNode> = {
   sidebar: <PanelLeftClose />,
   usage: <Tokens />,
   variant: <Brain />,
+  editor: <Code />,
 };
 
 function ShortcutRow({ action, labelKey }: { action: ShortcutAction; labelKey: string }) {
@@ -534,7 +727,10 @@ function ShortcutRow({ action, labelKey }: { action: ShortcutAction; labelKey: s
   return (
     <div className="py-2.5">
       <div className="flex items-center justify-between gap-3 text-[13px]">
-        <IconLabel icon={SHORTCUT_ICONS[action]} text={t(labelKey)} />
+        <span className="flex items-center gap-2">
+          <IconLabel icon={SHORTCUT_ICONS[action]} text={t(labelKey)} />
+          {action === "editor" && <NewBadge id="shortcut.editor" />}
+        </span>
         <span className="flex items-center gap-1.5">
           <button
             type="button"
@@ -782,6 +978,7 @@ export default function SettingsDialog() {
                   >
                     <Icon className="size-4" />
                     {t(`settings.tab.${id}`)}
+                    {id === "editor" && <NewBadge id="settings.editor" className="ms-auto" />}
                   </button>
                 );
               })}
@@ -800,6 +997,7 @@ export default function SettingsDialog() {
           )}
           {tab === "chat" && <ChatTab />}
           {tab === "performance" && <PerformanceTab />}
+          {tab === "editor" && <EditorTab />}
           {tab === "shortcuts" && <ShortcutsTab />}
           {tab === "about" && <AboutTab />}
           <Suspense fallback={null}>

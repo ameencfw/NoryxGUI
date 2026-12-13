@@ -290,6 +290,247 @@ select:focus-visible {
   color: var(--fg);
 }
 
+/* IDE window: VS Code's default themes. Light Modern / Light+ ... */
+.ide-window {
+  --bg: #ffffff;
+  --panel: #f8f8f8;
+  --subtle: #f3f3f3;
+  --hover: #f2f2f2;
+  --border: #e5e5e5;
+  --elevated: #ffffff;
+  --fg: #3b3b3b;
+  --muted: #616161;
+  --faint: #8b8b8b;
+  --accent: #005fb8;
+  --accent-soft: #e8f2fc;
+  --accent-fg: #ffffff;
+  --ide-selection: #add6ff;
+  --ide-line: #f5f5f5;
+  --ide-gutter: #6e7681;
+  --ide-gutter-active: #171184;
+  --ide-find: #ffdf5d;
+  --syn-comment: #008000;
+  --syn-keyword: #0000ff;
+  --syn-control: #af00db;
+  --syn-string: #a31515;
+  --syn-regexp: #811f3f;
+  --syn-escape: #ee0000;
+  --syn-number: #098658;
+  --syn-function: #795e26;
+  --syn-type: #267f99;
+  --syn-variable: #001080;
+  --syn-constant: #0070c1;
+  --syn-tag: #800000;
+  --syn-attr: #e50000;
+  --syn-operator: #000000;
+  --syn-punctuation: #800000;
+  --syn-inserted: #098658;
+  --syn-deleted: #a31515;
+  --syn-invalid: #cd3131;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+/* ... and Dark Modern / Dark+ */
+.dark .ide-window {
+  --bg: #1f1f1f;
+  --panel: #181818;
+  --subtle: #2b2b2b;
+  --hover: #2a2d2e;
+  --border: #2b2b2b;
+  --elevated: #202020;
+  --fg: #cccccc;
+  --muted: #9d9d9d;
+  --faint: #6e7681;
+  --accent: #0078d4;
+  --accent-soft: #04395e;
+  --accent-fg: #ffffff;
+  --ide-selection: #264f78;
+  --ide-line: #282828;
+  --ide-gutter: #6e7681;
+  --ide-gutter-active: #cccccc;
+  --ide-find: #9e6a03;
+  --syn-comment: #6a9955;
+  --syn-keyword: #569cd6;
+  --syn-control: #c586c0;
+  --syn-string: #ce9178;
+  --syn-regexp: #d16969;
+  --syn-escape: #d7ba7d;
+  --syn-number: #b5cea8;
+  --syn-function: #dcdcaa;
+  --syn-type: #4ec9b0;
+  --syn-variable: #9cdcfe;
+  --syn-constant: #4fc1ff;
+  --syn-tag: #569cd6;
+  --syn-attr: #9cdcfe;
+  --syn-operator: #d4d4d4;
+  --syn-punctuation: #808080;
+  --syn-inserted: #b5cea8;
+  --syn-deleted: #ce9178;
+  --syn-invalid: #f44747;
+}
+/* IDE window parts, VS Code style */
+.ide-window {
+  --ide-activity-bg: #f8f8f8;
+  --ide-activity-fg: #1f1f1f;
+  --ide-activity-inactive: #616161;
+  --ide-side-bg: #f8f8f8;
+  --ide-list-active: #e4e6f1;
+  --ide-list-hover: #f2f2f2;
+  --ide-tab-bar: #f8f8f8;
+  --ide-tab-inactive-fg: #868686;
+  --ide-tab-active-fg: #3b3b3b;
+  --ide-status-bg: #f8f8f8;
+  --ide-status-fg: #3b3b3b;
+  --ide-tree-guide: #a9a9a9;
+  --ide-indent-guide: #d3d3d3;
+  --ide-whitespace: #33333333;
+  --ide-bracket-1: #0431fa;
+  --ide-bracket-2: #319331;
+  --ide-bracket-3: #7b3814;
+  font-size: 13px;
+}
+.dark .ide-window {
+  --ide-activity-bg: #181818;
+  --ide-activity-fg: #d7d7d7;
+  --ide-activity-inactive: #868686;
+  --ide-side-bg: #181818;
+  --ide-list-active: #37373d;
+  --ide-list-hover: #2a2d2e;
+  --ide-tab-bar: #181818;
+  --ide-tab-inactive-fg: #9d9d9d;
+  --ide-tab-active-fg: #ffffff;
+  --ide-status-bg: #181818;
+  --ide-status-fg: #cccccc;
+  --ide-tree-guide: #585858;
+  --ide-indent-guide: #404040;
+  --ide-whitespace: #e3e4e229;
+  --ide-bracket-1: #ffd700;
+  --ide-bracket-2: #da70d6;
+  --ide-bracket-3: #179fff;
+}
+.ide-activity {
+  background: var(--ide-activity-bg);
+  border-inline-end: 1px solid var(--border);
+}
+.ide-activity-item {
+  color: var(--ide-activity-inactive);
+}
+.ide-activity-item:hover,
+.ide-activity-active {
+  color: var(--ide-activity-fg);
+}
+.ide-activity-active::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  background: var(--accent);
+}
+.ide-sidebar {
+  background: var(--ide-side-bg);
+}
+.ide-row {
+  color: var(--fg);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+.ide-row:hover {
+  background: var(--ide-list-hover);
+}
+.ide-row-selected,
+.ide-row-selected:hover {
+  background: var(--ide-list-active);
+}
+.ide-tree:focus .ide-row-selected {
+  outline-color: var(--accent);
+}
+.ide-row-drop {
+  background: var(--accent-soft);
+}
+.ide-guide {
+  background: transparent;
+}
+.ide-tree:hover .ide-guide,
+.ide-tree:focus .ide-guide {
+  background: var(--ide-tree-guide);
+}
+.ide-tabbar {
+  background: var(--ide-tab-bar);
+}
+.ide-tab {
+  color: var(--ide-tab-inactive-fg);
+  border-inline-end: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.ide-tab-active {
+  color: var(--ide-tab-active-fg);
+  background: var(--bg);
+  border-bottom-color: var(--bg);
+  box-shadow: inset 0 1px 0 var(--accent);
+}
+.ide-tabbar > .flex-1,
+.ide-tabbar > div:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.ide-status {
+  background: var(--ide-status-bg);
+  color: var(--ide-status-fg);
+  border-top: 1px solid var(--border);
+}
+/* Indent guides in the code (drawn as a background, one line per indent level) */
+.ide-window .cm-guides {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--ide-indent-guide) 0 1px,
+    transparent 1px calc(var(--guide-unit) * 1ch)
+  );
+  background-size: calc(var(--guide-levels) * var(--guide-unit) * 1ch) 100%;
+  background-repeat: no-repeat;
+  background-position: 6px 0;
+}
+/* VS Code defaults: no font ligatures, fold arrows only while hovering the gutter */
+.ide-window:not(.ide-ligatures) .cm-content {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+.ide-window .cm-foldGutter .cm-gutterElement {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.ide-window .cm-gutters:hover .cm-foldGutter .cm-gutterElement {
+  opacity: 1;
+}
+.ide-window .cm-bracket-1 {
+  color: var(--ide-bracket-1);
+}
+.ide-window .cm-bracket-2 {
+  color: var(--ide-bracket-2);
+}
+.ide-window .cm-bracket-3 {
+  color: var(--ide-bracket-3);
+}
+.ide-editor .cm-editor {
+  height: 100%;
+}
+.ide-tabs {
+  scrollbar-width: thin;
+}
+/* Transparent images show on a checkerboard */
+.ide-checker {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(45deg, var(--subtle) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--subtle) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--subtle) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--subtle) 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+}
+
 /* Syntax highlighting (highlight.js classes), theme-aware */
 .hljs-comment,
 .hljs-quote {
@@ -643,4 +884,1049 @@ button:not(:disabled):active {
 .has-bg.lite .app-sidebar {
   background: var(--panel);
   backdrop-filter: none;
+}
+/* IDE terminal panel, in VS Code's Dark Modern / Light Modern colors */
+.ide-window {
+  --ide-panel-bg: #f8f8f8;
+  --ide-panel-border: #e5e5e5;
+  --ide-term-fg: #3b3b3b;
+  --ide-term-selection: #add6ff;
+  --ide-term-black: #000000;
+  --ide-term-red: #cd3131;
+  --ide-term-green: #00bc00;
+  --ide-term-yellow: #949800;
+  --ide-term-blue: #0451a5;
+  --ide-term-magenta: #bc05bc;
+  --ide-term-cyan: #0598bc;
+  --ide-term-white: #555555;
+  --ide-term-bright-black: #666666;
+  --ide-term-bright-red: #cd3131;
+  --ide-term-bright-green: #14ce14;
+  --ide-term-bright-yellow: #b5ba00;
+  --ide-term-bright-blue: #0451a5;
+  --ide-term-bright-magenta: #bc05bc;
+  --ide-term-bright-cyan: #0598bc;
+  --ide-term-bright-white: #a5a5a5;
+}
+.dark .ide-window {
+  --ide-panel-bg: #181818;
+  --ide-panel-border: #2b2b2b;
+  --ide-term-fg: #cccccc;
+  --ide-term-selection: #264f78;
+  --ide-term-black: #000000;
+  --ide-term-red: #cd3131;
+  --ide-term-green: #0dbc79;
+  --ide-term-yellow: #e5e510;
+  --ide-term-blue: #2472c8;
+  --ide-term-magenta: #bc3fbc;
+  --ide-term-cyan: #11a8cd;
+  --ide-term-white: #e5e5e5;
+  --ide-term-bright-black: #666666;
+  --ide-term-bright-red: #f14c4c;
+  --ide-term-bright-green: #23d18b;
+  --ide-term-bright-yellow: #f5f543;
+  --ide-term-bright-blue: #3b8eea;
+  --ide-term-bright-magenta: #d670d6;
+  --ide-term-bright-cyan: #29b8db;
+  --ide-term-bright-white: #e5e5e5;
+}
+.ide-panel {
+  background: var(--ide-panel-bg);
+}
+.ide-panel-sash {
+  background: var(--ide-panel-border);
+  position: relative;
+}
+/* A wider grab area than the 1px line */
+.ide-panel-sash::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+.ide-panel-sash:hover {
+  background: var(--accent);
+}
+.ide-panel-title {
+  color: var(--ide-tab-active-fg);
+  box-shadow: inset 0 -1px 0 #0078d4;
+}
+.ide-terminal .xterm {
+  height: 100%;
+}
+.ide-terminal .xterm-viewport {
+  background-color: var(--ide-panel-bg) !important;
+}
+/* IDE: git colors, search view, sticky scroll, review banner and hover, in VS Code's colors */
+.ide-window {
+  --ide-git-M: #895503;
+  --ide-git-A: #587c0c;
+  --ide-git-U: #007100;
+  --ide-git-R: #007100;
+  --ide-git-D: #ad0707;
+  --ide-git-C: #ad0707;
+  --ide-gutter-added: #2ea043;
+  --ide-gutter-modified: #005fb8;
+  --ide-gutter-deleted: #f85149;
+  --ide-input-bg: #ffffff;
+  --ide-input-border: #cecece;
+  --ide-option-on-bg: #bed6ed;
+  --ide-option-on-border: #005fb8;
+  --ide-badge-bg: #cccccc;
+  --ide-badge-fg: #3b3b3b;
+  --ide-match: #ea5c0055;
+}
+.dark .ide-window {
+  --ide-git-M: #e2c08d;
+  --ide-git-A: #81b88b;
+  --ide-git-U: #73c991;
+  --ide-git-R: #73c991;
+  --ide-git-D: #c74e39;
+  --ide-git-C: #e4676b;
+  --ide-gutter-added: #2ea043;
+  --ide-gutter-modified: #0078d4;
+  --ide-gutter-deleted: #f85149;
+  --ide-input-bg: #313131;
+  --ide-input-border: #3c3c3c;
+  --ide-option-on-bg: #2489db82;
+  --ide-option-on-border: #2488db;
+  --ide-badge-bg: #616161;
+  --ide-badge-fg: #f8f8f8;
+  --ide-match: rgba(234, 92, 0, 0.33);
+}
+.ide-git-M { color: var(--ide-git-M); }
+.ide-git-A { color: var(--ide-git-A); }
+.ide-git-U { color: var(--ide-git-U); }
+.ide-git-R { color: var(--ide-git-R); }
+.ide-git-D { color: var(--ide-git-D); text-decoration: line-through; }
+.ide-git-C { color: var(--ide-git-C); }
+.ide-git-badge {
+  text-decoration: none;
+  min-width: 12px;
+  text-align: center;
+}
+.ide-window .cm-git-gutter .cm-gutterElement {
+  width: 3px;
+  padding: 0;
+  margin-inline-start: 2px;
+}
+.ide-window .cm-git-added,
+.ide-window .cm-git-modified {
+  height: 100%;
+  width: 3px;
+}
+.ide-window .cm-git-added {
+  background: var(--ide-gutter-added);
+}
+.ide-window .cm-git-modified {
+  background: var(--ide-gutter-modified);
+}
+.ide-window .cm-git-deleted {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 4px solid var(--ide-gutter-deleted);
+  transform: translateY(-4px);
+}
+.ide-search-box {
+  background: var(--ide-input-bg);
+  border: 1px solid var(--ide-input-border);
+}
+.ide-search-box:focus-within,
+input.ide-search-box:focus {
+  border-color: #0078d4;
+}
+.ide-search-toggle {
+  border: 1px solid transparent;
+  color: var(--muted);
+}
+.ide-search-toggle:hover {
+  background: var(--hover);
+}
+.ide-search-toggle-on {
+  background: var(--ide-option-on-bg);
+  border-color: var(--ide-option-on-border);
+  color: var(--fg);
+}
+.ide-search-count {
+  background: var(--ide-badge-bg);
+  color: var(--ide-badge-fg);
+}
+.ide-search-match {
+  background: var(--ide-match);
+  color: inherit;
+  border-radius: 2px;
+}
+/* Sticky scroll: the lines that open the blocks you're in, over the top of the code */
+.ide-window .cm-sticky {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 3;
+  background: var(--bg);
+  box-shadow: 0 3px 4px -2px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  pointer-events: auto;
+}
+.ide-window .cm-sticky-line {
+  display: flex;
+  align-items: center;
+  white-space: pre;
+  cursor: pointer;
+}
+.ide-window .cm-sticky-line:hover {
+  background: var(--ide-line);
+}
+.ide-window .cm-sticky-num {
+  flex-shrink: 0;
+  text-align: right;
+  padding-inline-end: 10px;
+  color: var(--ide-gutter);
+  box-sizing: border-box;
+}
+.ide-window .cm-sticky-code {
+  padding-inline-start: 6px;
+}
+.ide-review-banner {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+/* Diff shown after an outside change: VS Code's inserted and removed colors */
+.ide-window .cm-changedLine {
+  background: rgba(155, 185, 85, 0.2) !important;
+}
+.ide-window .cm-deletedChunk {
+  background: rgba(255, 0, 0, 0.2);
+}
+.ide-window .cm-chunkButtons button {
+  border-radius: 3px;
+  padding: 0 6px;
+  margin-inline-end: 4px;
+  font-size: 11px;
+}
+.ide-window .cm-lsp-hover {
+  max-width: 560px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.ide-window .cm-lsp-hover pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.ide-window .cm-lsp-hover hr {
+  margin: 6px 0;
+  border-color: var(--border);
+}
+.ide-window .cm-tooltip-lint {
+  font-size: 12.5px;
+}
+.ide-md-preview {
+  background: var(--bg);
+}
+.ide-activity-badge {
+  position: absolute;
+  inset-inline-end: 6px;
+  bottom: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #0078d4;
+  color: #fff;
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+}
+.ide-run-play {
+  color: #89d185;
+}
+.dark .ide-run-play {
+  color: #89d185;
+}
+/* Side-by-side diff: both halves share the width; long lines scroll inside each half */
+.ide-window .ide-diff .cm-mergeView {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.ide-window .ide-diff .cm-mergeViewEditors {
+  width: 100%;
+}
+.ide-window .ide-diff .cm-mergeViewEditor {
+  min-width: 0;
+}
+.ide-window .ide-diff .cm-editor {
+  height: auto;
+}
+/* Diffs in the chat and the IDE: removed lines red with "-", added lines green with "+" */
+.diff-add {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+}
+.diff-del {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+.diff-add .diff-sign,
+.diff-sign-add {
+  color: var(--success);
+}
+.diff-del .diff-sign,
+.diff-sign-del {
+  color: var(--danger);
+}
+.diff-num {
+  padding: 0 6px;
+  text-align: right;
+  color: var(--faint);
+  vertical-align: top;
+}
+.diff-hunk td {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.ide-pending {
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+}
+/* Startup screen: a soft entrance, a slow glow behind the logo, steps that rise in one by
+   one, an arc that circles while it works, and a fade into the app when it's ready. */
+@keyframes loading-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes loading-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes loading-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.18);
+  }
+}
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loading-exit {
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+@keyframes app-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.loading-enter {
+  animation: loading-enter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.loading-rise {
+  animation: loading-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.loading-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent) 0%, transparent 70%);
+  filter: blur(10px);
+  animation: loading-glow 2.8s ease-in-out infinite;
+}
+.loading-comet {
+  transform-origin: 50px 50px;
+  opacity: 0.35;
+  animation: loading-spin 1.6s linear infinite;
+}
+.loading-exit {
+  animation: loading-exit 380ms ease-in forwards;
+  pointer-events: none;
+}
+.app-enter {
+  animation: app-enter 380ms ease-out both;
+}
+/* IDE loading outline: bars in the panel colors with a light band sweeping across */
+@keyframes ide-skel {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.ide-skel {
+  display: block;
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--fg) 9%, transparent) 50%,
+      transparent 100%
+    )
+    0 0 / 200% 100% no-repeat,
+    color-mix(in srgb, var(--fg) 7%, transparent);
+  animation: ide-skel 1.6s ease-in-out infinite, loading-rise 360ms ease-out both;
+}
+.ide-splash {
+  animation: app-enter 200ms ease-out both;
+}
+.ide-enter {
+  animation: app-enter 320ms ease-out both;
+}
+/* The IDE's own background (VS Code's #1f1f1f / #ffffff), not the app's, everywhere in it */
+.ide-window {
+  background-color: var(--bg);
+}
+/* Green dot on the Remote icon while connected to a server */
+.ide-activity-dot {
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ide-gutter-added, #2ea043);
+  box-shadow: 0 0 0 2px var(--ide-activity-bg, #181818);
+}
+/* VS Code's remote indicator: a colored block at the left of the status bar */
+.ide-remote-badge {
+  background: #16825d;
+  color: #ffffff;
+}
+.ide-remote-badge:hover {
+  background: #1a9a6e;
+}
+
+/* "New" badge on things added in this release (lib/newFeatures.ts). A light sweeps
+   across it twice when it first appears, then it stays still. */
+.new-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--accent, #0078d4);
+  color: var(--accent-fg, #fff);
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  animation: new-badge-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.new-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: new-badge-sweep 2.4s ease-in-out 0.5s 2;
+}
+.new-badge-corner {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -10px;
+  height: 13px;
+  padding: 0 3px;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 0 2px var(--new-badge-ring, var(--panel));
+  z-index: 1;
+}
+.ide-activity .new-badge-corner {
+  top: 6px;
+  inset-inline-end: 3px;
+  --new-badge-ring: var(--ide-activity-bg, #181818);
+}
+@keyframes new-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes new-badge-sweep {
+  0%,
+  45% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* ── "What's new" tour (components/WhatsNew.tsx) ─────────────────────────── */
+.wn-root {
+  animation: wn-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes wn-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+/* Each change: the drawing slides in from the side you moved toward, then the text
+   rises in steps. Inside the drawing, lines and rows appear one after another. */
+.wn-stage {
+  --wn-from: 28px;
+}
+.wn-stage[data-dir="back"] {
+  --wn-from: -28px;
+}
+.wn-preview-in {
+  animation: wn-slide 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes wn-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--wn-from)) scale(0.985);
+  }
+}
+[dir="rtl"] .wn-preview-in {
+  animation-name: wn-slide-rtl;
+}
+@keyframes wn-slide-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--wn-from) * -1)) scale(0.985);
+  }
+}
+.wn-rise {
+  animation: wn-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes wn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+}
+.wn-nav-in {
+  animation: wn-nav 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes wn-nav {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+[dir="rtl"] .wn-nav-in {
+  animation-name: wn-nav-rtl;
+}
+@keyframes wn-nav-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+.wn-stagger > * {
+  animation: wn-row 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--wn-base, 180ms) + var(--wn-n, 0) * var(--wn-step, 45ms));
+}
+.wn-stagger.wn-slow {
+  --wn-step: 160ms;
+}
+.wn-stagger.wn-late {
+  --wn-base: 900ms;
+}
+.wn-stagger > :nth-child(2) { --wn-n: 1; }
+.wn-stagger > :nth-child(3) { --wn-n: 2; }
+.wn-stagger > :nth-child(4) { --wn-n: 3; }
+.wn-stagger > :nth-child(5) { --wn-n: 4; }
+.wn-stagger > :nth-child(6) { --wn-n: 5; }
+.wn-stagger > :nth-child(7) { --wn-n: 6; }
+.wn-stagger > :nth-child(8) { --wn-n: 7; }
+.wn-stagger > :nth-child(9) { --wn-n: 8; }
+.wn-stagger > :nth-child(10) { --wn-n: 9; }
+.wn-stagger > :nth-child(n + 11) { --wn-n: 10; }
+@keyframes wn-row {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* Added lines glow green for a moment after they appear. */
+.wn-line-add {
+  animation-name: wn-row, wn-glow !important;
+  animation-duration: 0.38s, 1.4s !important;
+}
+@keyframes wn-glow {
+  0%,
+  40% {
+    box-shadow: inset 3px 0 0 var(--wn-add-fg);
+  }
+  100% {
+    box-shadow: inset 0 0 0 transparent;
+  }
+}
+/* The Ctrl+K request types itself out. */
+.wn-type {
+  animation: wn-type 1.1s steps(34, end) 0.5s both;
+}
+@keyframes wn-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.wn-pop {
+  animation: wn-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes wn-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+/* Shortcut keys get pressed once. */
+.wn-rise .wn-key {
+  animation: wn-press 0.3s ease-out both;
+  animation-delay: 0.65s;
+}
+.wn-rise .wn-key + .wn-key {
+  animation-delay: 0.75s;
+}
+.wn-rise .wn-key + .wn-key + .wn-key {
+  animation-delay: 0.85s;
+}
+@keyframes wn-press {
+  50% {
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+@keyframes wn-stage {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* The selected row gets a thin accent bar on its leading edge. */
+.wn-item[aria-current="step"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.wn-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.wn-preview .wn-window {
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45);
+}
+/* Code colors, close to VS Code's Light+ and Dark+ */
+.wn-preview {
+  --wn-kw: #af00db;
+  --wn-str: #a31515;
+  --wn-num: #098658;
+  --wn-fn: #795e26;
+  --wn-tag: #800000;
+  --wn-cm: #008000;
+  --wn-add: rgb(46 160 67 / 0.16);
+  --wn-del: rgb(248 81 73 / 0.16);
+  --wn-add-fg: #1a7f37;
+  --wn-del-fg: #cf222e;
+  --wn-mod: #9a6700;
+}
+.dark .wn-preview {
+  --wn-kw: #c586c0;
+  --wn-str: #ce9178;
+  --wn-num: #b5cea8;
+  --wn-fn: #dcdcaa;
+  --wn-tag: #569cd6;
+  --wn-cm: #6a9955;
+  --wn-add: rgb(46 160 67 / 0.2);
+  --wn-del: rgb(248 81 73 / 0.18);
+  --wn-add-fg: #3fb950;
+  --wn-del-fg: #f85149;
+  --wn-mod: #e2c08d;
+}
+.wn-kw { color: var(--wn-kw); }
+.wn-str { color: var(--wn-str); }
+.wn-num { color: var(--wn-num); }
+.wn-fn { color: var(--wn-fn); }
+.wn-tag { color: var(--wn-tag); }
+.wn-cm { color: var(--wn-cm); font-style: italic; }
+.wn-line-add { background: var(--wn-add); }
+.wn-line-add > span:nth-child(2) { color: var(--wn-add-fg); }
+.wn-line-del { background: var(--wn-del); }
+.wn-line-del > span:nth-child(2) { color: var(--wn-del-fg); }
+.wn-line-sel { background: var(--accent-soft); }
+.wn-add-text { color: var(--wn-add-fg); }
+.wn-del-text { color: var(--wn-del-fg); }
+.wn-git-M { color: var(--wn-mod); }
+.wn-git-U,
+.wn-git-A { color: var(--wn-add-fg); }
+.wn-remote-badge {
+  background: #16825d;
+  color: #fff;
+}
+.wn-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.1em;
+  background: var(--accent);
+  animation: wn-blink 1.1s steps(1) infinite;
+}
+@keyframes wn-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.wn-bar {
+  transform-origin: bottom;
+  animation: wn-bar 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes wn-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ── Startup screen (components/LoadingScreen.tsx) ──────────────────────────
+   The logo sits at --ld-y, the same spot boot.css draws it on the very first frame. */
+.ld-root {
+  --ld-y: 38%;
+}
+@media (max-height: 620px) {
+  .ld-root {
+    --ld-y: 32%;
+  }
+  .ld-tip {
+    display: none;
+  }
+}
+/* A fine dot grid that fades out around the logo, with a faint accent haze. */
+.ld-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 50% var(--ld-y), color-mix(in srgb, var(--accent) 14%, transparent), transparent 34%),
+    radial-gradient(color-mix(in srgb, var(--fg) 16%, transparent) 1px, transparent 1.3px);
+  background-size:
+    100% 100%,
+    22px 22px;
+  background-position:
+    0 0,
+    center;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% var(--ld-y), #000 0%, transparent 75%);
+  animation: ld-in 1.2s ease-out both, ld-drift 60s linear infinite;
+}
+@keyframes ld-drift {
+  to {
+    background-position:
+      0 0,
+      calc(50% + 22px) calc(50% + 44px);
+  }
+}
+.ld-emblem {
+  position: absolute;
+  left: 50%;
+  top: var(--ld-y);
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+}
+.ld-logo {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 22%;
+  object-fit: cover;
+}
+.ld-ring {
+  position: absolute;
+  inset: -14px;
+  transform: rotate(-90deg);
+  animation: ld-in 0.6s ease-out 0.1s both;
+}
+.ld-progress {
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ld-orbit {
+  position: absolute;
+  inset: -32px;
+  animation: ld-in 0.8s ease-out 0.25s both, loading-spin 16s linear infinite;
+}
+/* Signal pulses going out from the logo while it works. */
+.ld-pulse {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  animation: ld-pulse 2.4s cubic-bezier(0.1, 0.6, 0.3, 1) 0.6s infinite;
+}
+@keyframes ld-pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+/* Finished: the logo gives a small pop as the screen fades into the app. */
+.ld-emblem-done .ld-logo {
+  animation: ld-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ld-emblem-done .ld-ring {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent));
+}
+@keyframes ld-pop {
+  50% {
+    transform: scale(1.07);
+  }
+}
+.ld-content {
+  top: calc(var(--ld-y) + 66px);
+}
+.ld-letter {
+  display: inline-block;
+  white-space: pre;
+  animation: ld-letter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes ld-letter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+    filter: blur(4px);
+  }
+}
+.ld-fade {
+  animation: loading-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes ld-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The step list reads like a boot log: a dot per step and its real time. */
+.ld-log {
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+.ld-mark {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-inline: 2px;
+  border-radius: 50%;
+  transition: background-color 0.3s;
+}
+.ld-todo {
+  color: var(--faint);
+}
+.ld-todo .ld-mark {
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+}
+.ld-active {
+  color: var(--fg);
+}
+.ld-active .ld-mark {
+  background: var(--accent);
+  animation: ld-ping 1.4s ease-out infinite;
+}
+.ld-done {
+  color: var(--muted);
+}
+.ld-done .ld-mark {
+  background: var(--success);
+}
+@keyframes ld-ping {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+/* A light that runs along the name of the step in progress. */
+.ld-shimmer {
+  background: linear-gradient(90deg, var(--fg) 0 38%, var(--accent) 50%, var(--fg) 62% 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ld-shimmer 2.2s linear infinite;
+}
+@keyframes ld-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+.ld-tip {
+  animation: ld-in 0.6s ease-out both;
+}
+/* Shown again (fade out, restart): no entrance. */
+.ld-static .ld-letter,
+.ld-static .ld-fade,
+.ld-static .ld-grid,
+.ld-static .ld-ring,
+.ld-static .ld-orbit {
+  animation-name: none;
+}
+.ld-static .ld-orbit {
+  animation: loading-spin 16s linear infinite;
+}
+.ld-static .ld-grid {
+  animation: ld-drift 60s linear infinite;
+}
+/* Lite mode: keep the progress, drop the moving parts. */
+.lite .ld-pulse,
+.lite .ld-orbit circle:last-child {
+  display: none;
+}
+.lite .ld-log {
+  backdrop-filter: none;
+}
+.lite .ld-shimmer {
+  background: none;
+  color: var(--fg);
+}
+
+/* A file the AI mentions, e.g. `src/App.tsx:42`: opens it in the IDE (lib/ideLink.ts). */
+.prose-chat code.file-ref {
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 50%, transparent);
+  text-underline-offset: 3px;
+  transition: background-color 0.15s;
+}
+.prose-chat code.file-ref:hover {
+  background: var(--accent-soft);
+  text-decoration-style: solid;
+}
+
+/* IDE status bar: today's AI spending close to or over the daily limit. */
+.ide-usage-near {
+  background: #c27d00;
+  color: #fff;
+}
+.ide-usage-over {
+  background: #c72e2e;
+  color: #fff;
+}
+.ide-usage-near:hover,
+.ide-usage-over:hover {
+  filter: brightness(1.1);
+}
+
+/* IDE background image (Settings → Editor → Background, components/ide/IdeBackground.tsx).
+   The editor's areas turn clear and one layer in --ide-base covers the image, so the
+   strength setting is exact. Side bars keep a light tint so the layout stays readable;
+   menus, dialogs and the terminal keep their solid colors. */
+.ide-window {
+  --ide-base: #ffffff;
+}
+.dark .ide-window {
+  --ide-base: #1f1f1f;
+}
+.ide-window.ide-has-bg {
+  --bg: transparent;
+  --panel: color-mix(in srgb, #f8f8f8 45%, transparent);
+  --ide-side-bg: color-mix(in srgb, #f8f8f8 45%, transparent);
+  --ide-activity-bg: color-mix(in srgb, #f8f8f8 55%, transparent);
+  --ide-tab-bar: color-mix(in srgb, #f8f8f8 45%, transparent);
+  --ide-status-bg: color-mix(in srgb, #f8f8f8 55%, transparent);
+  background: transparent;
+}
+.dark .ide-window.ide-has-bg {
+  --panel: color-mix(in srgb, #181818 45%, transparent);
+  --ide-side-bg: color-mix(in srgb, #181818 45%, transparent);
+  --ide-activity-bg: color-mix(in srgb, #181818 55%, transparent);
+  --ide-tab-bar: color-mix(in srgb, #181818 45%, transparent);
+  --ide-status-bg: color-mix(in srgb, #181818 55%, transparent);
+}
+html:has(.ide-has-bg) body {
+  background: transparent;
+}
+/* With a background image, parts that sit on top of code stay nearly solid. */
+.ide-window.ide-has-bg .cm-sticky {
+  background: color-mix(in srgb, var(--ide-base) 94%, transparent);
+}
+/* Drawings for the newer notes. */
+.wn-ref {
+  animation: wn-ref 1.6s ease-in-out 0.6s 2;
+}
+@keyframes wn-ref {
+  50% {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+}
+.wn-arrow {
+  animation: wn-arrow 1.2s ease-in-out 0.8s infinite;
+}
+@keyframes wn-arrow {
+  50% {
+    transform: translateX(5px);
+  }
+}
+.wn-scene {
+  background:
+    radial-gradient(circle at 78% 28%, #ffd38a 0 7%, transparent 8%),
+    linear-gradient(170deg, transparent 55%, #2c4a3e 56% 70%, #1f3a31 71%),
+    linear-gradient(185deg, transparent 48%, #4b6f8f 49% 60%, transparent 61%),
+    linear-gradient(180deg, #f2a65a 0%, #c86b85 45%, #4a3f73 100%);
+  animation: wn-scene 6s ease-in-out infinite alternate;
+}
+@keyframes wn-scene {
+  to {
+    transform: scale(1.06) translateY(-2%);
+  }
+}
+.wn-spend {
+  background: #c27d00;
+  color: #fff;
+  animation: wn-spend 2s ease-in-out 0.6s infinite;
+}
+@keyframes wn-spend {
+  50% {
+    filter: brightness(1.18);
+  }
 }

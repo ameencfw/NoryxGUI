@@ -12,6 +12,12 @@ const SLOTS: &[(&str, &[&str], u64)] = &[
         &["png", "jpg", "jpeg", "webp", "gif", "avif", "bmp"],
         25 * 1024 * 1024,
     ),
+    // The IDE's own background, when it shouldn't use the chat's.
+    (
+        "ide-background",
+        &["png", "jpg", "jpeg", "webp", "gif", "avif", "bmp"],
+        25 * 1024 * 1024,
+    ),
     (
         "font-ui",
         &["ttf", "otf", "woff", "woff2"],

@@ -7,10 +7,15 @@ import { native } from "@/lib/native";
 import type { FormField, FormInfo, FormValue, PermissionRequest } from "@/lib/opencode/types";
 import { Button, Input, Switch } from "../ui";
 import { toast } from "../feedback";
+import { DiffBlock, filesFromMetadata } from "../DiffBlock";
+import { firstChangedLine, openInIde } from "@/lib/ideLink";
+import { isNative } from "@/lib/native";
 
 function PermissionCard({ req }: { req: PermissionRequest }) {
   const t = useT();
   const [busy, setBusy] = useState<string | null>(null);
+  // An edit shows exactly what would change.
+  const diffs = filesFromMetadata(req.metadata);
   const reply = async (decision: "once" | "always" | "reject") => {
     setBusy(decision);
     try {
@@ -30,7 +35,19 @@ function PermissionCard({ req }: { req: PermissionRequest }) {
           <div className="mt-0.5 text-[13px] text-muted">
             {req.message || t("permission.body", { action: req.action })}
           </div>
-          {req.resources.length > 0 && (
+          {diffs.length > 0 && (
+            <div className="mt-2 space-y-2">
+              {diffs.map((d, i) => (
+                <DiffBlock
+                  key={`${d.file}:${i}`}
+                  diff={d}
+                  maxLines={30}
+                  onOpenFile={isNative ? () => void openInIde({ path: d.file, line: firstChangedLine(d.patch) }) : undefined}
+                />
+              ))}
+            </div>
+          )}
+          {req.resources.length > 0 && diffs.length === 0 && (
             <ul className="selectable mt-2 max-h-28 space-y-0.5 overflow-auto rounded-lg bg-elevated/70 p-2 font-mono text-[12px]" dir="ltr">
               {req.resources.map((r, i) => (
                 <li key={i} className="break-all">
