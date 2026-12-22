@@ -7,6 +7,9 @@ import { ws, textAttachment, baseName } from "@/lib/workspace";
 import { native } from "@/lib/native";
 import type { IdeAsk } from "@/lib/ideBridge";
 import { t } from "@/i18n";
+import { fillPrompt } from "@/lib/slash";
+import { ideTrack } from "@/lib/ideTrack";
+import type { SavedPrompt } from "@/store/settings";
 import { toast } from "../feedback";
 
 /** Longest selection pasted into the message box; longer code is attached as a file. */
@@ -39,6 +42,38 @@ export function askAboutSelection(path: string, view: Pick<EditorView, "state">)
   } else {
     void send({ text: `${where}\n\n\`\`\`${lang}\n${code}\n\`\`\`\n\n`, attachments: [] });
   }
+}
+
+/**
+ * Runs a saved prompt from the command palette: fills {{file}}, {{selection}}, {{language}},
+ * {{project}} and {{date}} from the editor, then puts it in the chat. With nothing selected,
+ * {{selection}} becomes the whole file (attached when it's long).
+ */
+export function runPrompt(prompt: SavedPrompt, path: string | null, view: Pick<EditorView, "state"> | null) {
+  const root = useEditor.getState().root;
+  const project = root ? baseName(root.replace(/[\\/]+$/, "").replace(/\\/g, "/")) : "";
+  const lang = path && path.includes(".") ? path.slice(path.lastIndexOf(".") + 1) : "";
+  const attachments: IdeAsk["attachments"] = [];
+  let selection: string | undefined;
+  if (/\{\{\s*selection\s*\}\}/i.test(prompt.text) && view) {
+    const sel = view.state.selection.main;
+    const code = sel.empty ? view.state.doc.toString() : view.state.sliceDoc(sel.from, sel.to);
+    if (code.length > MAX_INLINE) {
+      attachments.push(textAttachment(baseName(path ?? "selection.txt"), code));
+      selection = t("prompts.attached", { name: baseName(path ?? "selection.txt") });
+    } else {
+      selection = `\n\`\`\`${lang}\n${code}\n\`\`\`\n`;
+    }
+  }
+  const text = fillPrompt(prompt.text, {
+    file: path ?? undefined,
+    selection,
+    language: lang || undefined,
+    project: project || undefined,
+    date: new Date().toLocaleDateString(),
+  });
+  ideTrack("prompt");
+  void send({ text: text + "\n\n", attachments });
 }
 
 /** Attaches a whole file from the tree to the next message. */

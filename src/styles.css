@@ -51,6 +51,25 @@
   --success-soft: #e7f6ee;
   --code: #f6f6f8;
   --chat-font: 15px;
+  /* Code colors everywhere (chat and editor): VS Code's Light+ */
+  --syn-comment: #008000;
+  --syn-keyword: #0000ff;
+  --syn-control: #af00db;
+  --syn-string: #a31515;
+  --syn-regexp: #811f3f;
+  --syn-escape: #ee0000;
+  --syn-number: #098658;
+  --syn-function: #795e26;
+  --syn-type: #267f99;
+  --syn-variable: #001080;
+  --syn-constant: #0070c1;
+  --syn-tag: #800000;
+  --syn-attr: #e50000;
+  --syn-operator: #000000;
+  --syn-punctuation: #800000;
+  --syn-inserted: #098658;
+  --syn-deleted: #a31515;
+  --syn-invalid: #cd3131;
   color-scheme: light;
 }
 
@@ -75,6 +94,25 @@
   --warning-soft: #2a2418;
   --success-soft: #16281e;
   --code: #16171b;
+  /* ... and Dark+ */
+  --syn-comment: #6a9955;
+  --syn-keyword: #569cd6;
+  --syn-control: #c586c0;
+  --syn-string: #ce9178;
+  --syn-regexp: #d16969;
+  --syn-escape: #d7ba7d;
+  --syn-number: #b5cea8;
+  --syn-function: #dcdcaa;
+  --syn-type: #4ec9b0;
+  --syn-variable: #9cdcfe;
+  --syn-constant: #4fc1ff;
+  --syn-tag: #569cd6;
+  --syn-attr: #9cdcfe;
+  --syn-operator: #d4d4d4;
+  --syn-punctuation: #808080;
+  --syn-inserted: #b5cea8;
+  --syn-deleted: #ce9178;
+  --syn-invalid: #f44747;
   color-scheme: dark;
 }
 
@@ -407,6 +445,10 @@ select:focus-visible {
   --ide-bracket-2: #da70d6;
   --ide-bracket-3: #179fff;
 }
+.ide-history-ref {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--fg);
+}
 .ide-activity {
   background: var(--ide-activity-bg);
   border-inline-end: 1px solid var(--border);
@@ -531,85 +573,104 @@ select:focus-visible {
     -10px 0;
 }
 
-/* Syntax highlighting (highlight.js classes), theme-aware */
+/* Syntax highlighting in chat (highlight.js classes): the same VS Code colors as the editor */
 .hljs-comment,
 .hljs-quote {
-  color: #8a8f98;
-  font-style: italic;
+  color: var(--syn-comment);
 }
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-literal,
-.hljs-doctag {
-  color: #8b3fd1;
+.hljs-doctag,
+.hljs-meta,
+.hljs-meta .hljs-keyword {
+  color: var(--syn-keyword);
+}
+.hljs-keyword.hljs-control {
+  color: var(--syn-control);
 }
 .hljs-string,
-.hljs-regexp,
-.hljs-addition,
-.hljs-attribute {
-  color: #22863a;
+.hljs-meta .hljs-string,
+.hljs-char,
+.hljs-template-tag {
+  color: var(--syn-string);
 }
-.hljs-number,
-.hljs-built_in,
-.hljs-type,
-.hljs-symbol {
-  color: #b45309;
+.hljs-regexp {
+  color: var(--syn-regexp);
+}
+.hljs-char.escape_ {
+  color: var(--syn-escape);
+}
+.hljs-number {
+  color: var(--syn-number);
+}
+.hljs-title.function_,
+.hljs-title.function_.invoke__ {
+  color: var(--syn-function);
 }
 .hljs-title,
-.hljs-section,
-.hljs-title.function_ {
-  color: #2f5bd3;
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-type,
+.hljs-built_in {
+  color: var(--syn-type);
 }
-.hljs-attr,
 .hljs-variable,
 .hljs-template-variable,
-.hljs-property {
-  color: #c2410c;
+.hljs-params,
+.hljs-property,
+.hljs-attr {
+  color: var(--syn-variable);
 }
-.hljs-meta,
+.hljs-variable.constant_,
+.hljs-symbol {
+  color: var(--syn-constant);
+}
+.hljs-variable.language_ {
+  color: var(--syn-keyword);
+}
 .hljs-tag,
-.hljs-name {
-  color: #0e7490;
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--syn-tag);
+}
+.hljs-tag .hljs-attr,
+.hljs-attribute {
+  color: var(--syn-attr);
+}
+.hljs-operator {
+  color: var(--syn-operator);
+}
+.hljs-punctuation,
+.hljs-tag {
+  color: var(--syn-punctuation);
+}
+.hljs-tag .hljs-name {
+  color: var(--syn-tag);
+}
+.hljs-section {
+  color: var(--syn-keyword);
+  font-weight: 600;
+}
+.hljs-bullet {
+  color: var(--syn-keyword);
+}
+.hljs-link {
+  color: var(--syn-string);
+  text-decoration: underline;
+}
+.hljs-addition {
+  color: var(--syn-inserted);
 }
 .hljs-deletion {
-  color: #cb2431;
+  color: var(--syn-deleted);
 }
-.dark .hljs-keyword,
-.dark .hljs-selector-tag,
-.dark .hljs-literal,
-.dark .hljs-doctag {
-  color: #c792ea;
+.hljs-strong {
+  font-weight: 600;
 }
-.dark .hljs-string,
-.dark .hljs-regexp,
-.dark .hljs-addition,
-.dark .hljs-attribute {
-  color: #a5d6a7;
-}
-.dark .hljs-number,
-.dark .hljs-built_in,
-.dark .hljs-type,
-.dark .hljs-symbol {
-  color: #f6c177;
-}
-.dark .hljs-title,
-.dark .hljs-section,
-.dark .hljs-title.function_ {
-  color: #82aaff;
-}
-.dark .hljs-attr,
-.dark .hljs-variable,
-.dark .hljs-template-variable,
-.dark .hljs-property {
-  color: #f78c6c;
-}
-.dark .hljs-meta,
-.dark .hljs-tag,
-.dark .hljs-name {
-  color: #89ddff;
-}
-.dark .hljs-deletion {
-  color: #ff8b8b;
+.hljs-emphasis {
+  font-style: italic;
 }
 
 /* Streaming caret */
@@ -708,6 +769,136 @@ select:focus-visible {
 :root.dark[data-accent="red"] {
   --accent: #f87171;
   --accent-soft: #351616;
+}
+
+/* ── App colors (Customize → App colors): VS Code's built-in themes ──────── */
+/* Light Modern / Dark Modern (Antigravity's default) */
+:root[data-palette="modern"] {
+  --bg: #ffffff;
+  --panel: #f8f8f8;
+  --elevated: #ffffff;
+  --subtle: #f3f3f3;
+  --hover: #ebebeb;
+  --border: #e5e5e5;
+  --border-strong: #cecece;
+  --fg: #3b3b3b;
+  --muted: #616161;
+  --faint: #8b8b8b;
+  --accent: #005fb8;
+  --accent-fg: #ffffff;
+  --accent-soft: #e8f2fc;
+  --code: #f8f8f8;
+}
+:root.dark[data-palette="modern"] {
+  --bg: #1f1f1f;
+  --panel: #181818;
+  --elevated: #222222;
+  --subtle: #2b2b2b;
+  --hover: #2a2d2e;
+  --border: #2b2b2b;
+  --border-strong: #3c3c3c;
+  --fg: #cccccc;
+  --muted: #9d9d9d;
+  --faint: #6e7681;
+  --accent: #0078d4;
+  --accent-fg: #ffffff;
+  --accent-soft: #04395e;
+  --code: #181818;
+}
+/* Light 2026 / Dark 2026 (VS Code's default) */
+:root[data-palette="vscode2026"] {
+  --bg: #ffffff;
+  --panel: #fafafd;
+  --elevated: #ffffff;
+  --subtle: #f2f2f5;
+  --hover: #ebebee;
+  --border: #e2e2e5;
+  --border-strong: #d0d0d4;
+  --fg: #202020;
+  --muted: #606060;
+  --faint: #8b8b8b;
+  --accent: #0069cc;
+  --accent-fg: #ffffff;
+  --accent-soft: #e5f0fa;
+  --code: #fafafd;
+}
+:root.dark[data-palette="vscode2026"] {
+  --bg: #121314;
+  --panel: #191a1b;
+  --elevated: #202122;
+  --subtle: #242526;
+  --hover: #2b2c2d;
+  --border: #2a2b2c;
+  --border-strong: #333536;
+  --fg: #bbbebf;
+  --muted: #8c8c8c;
+  --faint: #6b6e70;
+  --accent: #297aa0;
+  --accent-fg: #ffffff;
+  --accent-soft: #173544;
+  --code: #191a1b;
+}
+/* The code editor already uses Modern; with 2026 it follows too. */
+:root[data-palette="vscode2026"] .ide-window {
+  --bg: #ffffff;
+  --panel: #fafafd;
+  --subtle: #f2f2f5;
+  --hover: #ebebee;
+  --border: #e2e2e5;
+  --elevated: #fafafd;
+  --fg: #202020;
+  --muted: #606060;
+  --faint: #8b8b8b;
+  --accent: #0069cc;
+  --accent-soft: #e5f0fa;
+  --ide-selection: #0069cc40;
+  --ide-line: #f4f4f6;
+  --ide-gutter: #606060;
+  --ide-gutter-active: #202020;
+  --ide-activity-bg: #fafafd;
+  --ide-activity-fg: #202020;
+  --ide-activity-inactive: #606060;
+  --ide-side-bg: #fafafd;
+  --ide-list-active: #00000025;
+  --ide-list-hover: #00000014;
+  --ide-tab-bar: #fafafd;
+  --ide-tab-inactive-fg: #606060;
+  --ide-tab-active-fg: #202020;
+  --ide-status-bg: #fafafd;
+  --ide-status-fg: #606060;
+  --ide-indent-guide: #e4e4e7;
+  --ide-whitespace: #60606040;
+}
+:root.dark[data-palette="vscode2026"] .ide-window {
+  --bg: #121314;
+  --panel: #191a1b;
+  --subtle: #242526;
+  --hover: #2b2c2d;
+  --border: #2a2b2c;
+  --elevated: #202122;
+  --fg: #bbbebf;
+  --muted: #8c8c8c;
+  --faint: #858889;
+  --accent: #297aa0;
+  --accent-soft: #173544;
+  --ide-selection: #276782dd;
+  --ide-line: #242526;
+  --ide-gutter: #858889;
+  --ide-gutter-active: #bbbebf;
+  --ide-find: #276782;
+  --ide-activity-bg: #191a1b;
+  --ide-activity-fg: #bfbfbf;
+  --ide-activity-inactive: #8c8c8c;
+  --ide-side-bg: #191a1b;
+  --ide-list-active: #ffffff22;
+  --ide-list-hover: #ffffff14;
+  --ide-tab-bar: #191a1b;
+  --ide-tab-inactive-fg: #8c8c8c;
+  --ide-tab-active-fg: #bfbfbf;
+  --ide-status-bg: #191a1b;
+  --ide-status-fg: #8c8c8c;
+  --ide-indent-guide: #8384854d;
+  --ide-whitespace: #8c8c8c4d;
 }
 
 /* ── Motion ─────────────────────────────────────────────────────────────── */
@@ -825,6 +1016,23 @@ button:not(:disabled):active {
 }
 .dark .chart-bar {
   background: color-mix(in oklab, var(--accent) 80%, var(--bg));
+}
+
+/* Series colors for charts with several models: fixed order (the top models by usage take
+   1 to 4, everything else is "Other" in gray). Validated for colour-blind separation. */
+:root {
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-other: #a3a39b;
+}
+.dark {
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-other: #6b6b65;
 }
 
 /* Custom background (Settings → Customize). The image and overlay sit behind the app;
@@ -1027,6 +1235,91 @@ button:not(:disabled):active {
   border-bottom: 4px solid transparent;
   border-left: 4px solid var(--ide-gutter-deleted);
   transform: translateY(-4px);
+}
+.ide-window .cm-git-peek {
+  margin: 4px 0 6px;
+  border-block: 1px solid var(--ide-gutter-modified);
+  background: var(--panel);
+  font-family: var(--font-sans);
+}
+.ide-window .cm-git-peek-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ide-window .cm-git-peek-label {
+  color: var(--fg);
+  font-weight: 600;
+}
+.ide-window .cm-git-peek-btn {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ide-window .cm-git-peek-btn:hover {
+  background: var(--subtle);
+  color: var(--fg);
+}
+.ide-window .cm-git-peek-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.ide-window .cm-git-peek-primary:hover {
+  background: var(--accent);
+  color: var(--accent-fg);
+  filter: brightness(1.08);
+}
+.ide-window .cm-git-peek-old {
+  margin: 0;
+  padding: 4px 10px 6px;
+  max-height: 260px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  white-space: pre;
+  background: color-mix(in srgb, var(--ide-gutter-deleted) 14%, transparent);
+  color: var(--fg);
+}
+.ide-window .cm-conflict-ours {
+  background: color-mix(in srgb, var(--ide-gutter-added) 16%, transparent);
+}
+.ide-window .cm-conflict-theirs {
+  background: color-mix(in srgb, #3794ff 16%, transparent);
+}
+.ide-window .cm-conflict-base {
+  background: color-mix(in srgb, var(--faint) 12%, transparent);
+}
+.ide-window .cm-conflict-marker {
+  background: color-mix(in srgb, var(--faint) 22%, transparent);
+  color: var(--muted);
+}
+.ide-window .cm-conflict-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0 1px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+}
+.ide-window .cm-conflict-actions button {
+  padding: 0 6px;
+  border-radius: 3px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ide-window .cm-conflict-actions button:hover {
+  background: var(--subtle);
+  color: var(--accent);
+  text-decoration: underline;
+}
+.ide-window .cm-conflict-count {
+  margin-inline-start: 6px;
+  color: var(--faint);
 }
 .ide-search-box {
   background: var(--ide-input-bg);
@@ -1929,4 +2222,58 @@ html:has(.ide-has-bg) body {
   50% {
     filter: brightness(1.18);
   }
+}
+
+/* Code, the terminal and the minimap always read left to right, also when the app is in
+   Arabic. The editor gets dir="ltr" (CodeEditor.tsx); this covers anything around it. */
+.ide-window .cm-editor,
+.ide-window .xterm,
+.ide-window .cm-minimap-gutter {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Replace in files: the old text struck out, the new text next to it. */
+.ide-replace-old {
+  background: color-mix(in srgb, var(--color-danger) 22%, transparent);
+  text-decoration: line-through;
+  border-radius: 2px;
+}
+.ide-replace-new {
+  background: color-mix(in srgb, var(--color-success) 24%, transparent);
+  text-decoration: none;
+  border-radius: 2px;
+}
+
+/* Find in the conversation (Ctrl+F). */
+::highlight(chat-find) {
+  background-color: color-mix(in srgb, #f5c400 40%, transparent);
+}
+::highlight(chat-find-current) {
+  background-color: #ff9632;
+  color: #000;
+}
+
+/* "Fix with AI" at the end of a line with an error (lightbulb.ts). */
+.ide-window .cm-ai-bulb {
+  margin-inline-start: 12px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  cursor: pointer;
+  vertical-align: 1px;
+}
+.ide-window .cm-ai-bulb:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* AI suggestion while typing (aiComplete.ts): gray text after the cursor, Tab accepts. */
+.ide-window .cm-ai-ghost {
+  color: var(--faint);
+  opacity: 0.75;
+  white-space: pre;
+  pointer-events: none;
 }

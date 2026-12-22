@@ -8,6 +8,7 @@ import {
   Clock,
   Copy,
   FileText,
+  Flag,
   Pencil,
   RotateCcw,
   Terminal,
@@ -88,11 +89,15 @@ const UserBubble = memo(function UserBubble({
   msg,
   canEdit,
   onEdit,
+  checkpoint,
+  onRestore,
   onImage,
 }: {
   msg: UserMessage;
   canEdit: boolean;
   onEdit: (m: UserMessage) => void;
+  checkpoint?: string[];
+  onRestore: (m: UserMessage, files: string[]) => void;
   onImage: (src: string) => void;
 }) {
   const t = useT();
@@ -135,6 +140,22 @@ const UserBubble = memo(function UserBubble({
           </IconButton>
         )}
       </div>
+      {checkpoint && !pending && (
+        <button
+          type="button"
+          disabled={!canEdit}
+          onClick={() => onRestore(msg, checkpoint)}
+          title={t("checkpoint.hint", { count: checkpoint.length })}
+          className="-mt-1 flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-[11px] text-faint transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-50"
+        >
+          <Flag className="size-3" />
+          {t("checkpoint.label")}
+          <span aria-hidden>·</span>
+          {t("checkpoint.files", { count: checkpoint.length })}
+          <span aria-hidden>·</span>
+          <span className="font-medium">{t("checkpoint.restore")}</span>
+        </button>
+      )}
     </div>
   );
 });
@@ -264,11 +285,25 @@ export interface RowProps {
   /** Text of the whole assistant turn ending at this row (for the copy button). */
   turnText?: string;
   onEdit: (m: UserMessage) => void;
+  /** Files changed after this user message, when it is a checkpoint. */
+  checkpoint?: string[];
+  onRestore: (m: UserMessage, files: string[]) => void;
   onRetry: () => void;
   onImage: (src: string) => void;
 }
 
-export const MessageRow = memo(function MessageRow({ msg, prev, isLast, busy, turnText, onEdit, onRetry, onImage }: RowProps) {
+export const MessageRow = memo(function MessageRow({
+  msg,
+  prev,
+  isLast,
+  busy,
+  turnText,
+  onEdit,
+  checkpoint,
+  onRestore,
+  onRetry,
+  onImage,
+}: RowProps) {
   const t = useT();
   const compact = useSettings((s) => s.compactMessages);
   // Only freshly created messages animate, so scrolling through history stays calm.
@@ -279,7 +314,7 @@ export const MessageRow = memo(function MessageRow({ msg, prev, isLast, busy, tu
     case "user":
       return (
         <div className={pad}>
-          <UserBubble msg={msg} canEdit={!busy} onEdit={onEdit} onImage={onImage} />
+          <UserBubble msg={msg} canEdit={!busy} onEdit={onEdit} checkpoint={checkpoint} onRestore={onRestore} onImage={onImage} />
         </div>
       );
     case "assistant": {

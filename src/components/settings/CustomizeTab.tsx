@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useT } from "@/i18n";
-import { ACCENTS, useSettings, type Accent, type Settings, type Theme } from "@/store/settings";
+import { ACCENTS, PALETTES, useSettings, type Accent, type Palette as AppPalette, type Settings, type Theme } from "@/store/settings";
 import { native, type AssetSlot } from "@/lib/native";
 import { assetFile, cssFamily } from "../AppBackground";
 import {
@@ -30,6 +30,23 @@ export const ACCENT_SWATCH: Record<Accent, string> = {
   rose: "#f43f5e",
   red: "#ef4444",
 };
+
+/** Each palette's editor background and accent, as a small two-tone dot. */
+const PALETTE_SWATCH: Record<AppPalette, [string, string]> = {
+  noryx: ["#111215", "#a685ff"],
+  modern: ["#1f1f1f", "#0078d4"],
+  vscode2026: ["#121314", "#297aa0"],
+};
+
+function PaletteDot({ palette }: { palette: AppPalette }) {
+  const [bg, accent] = PALETTE_SWATCH[palette];
+  return (
+    <span
+      className="inline-block size-3.5 rounded-full border border-border-strong"
+      style={{ background: `linear-gradient(135deg, ${bg} 50%, ${accent} 50%)` }}
+    />
+  );
+}
 
 const UI_FONTS = ["Segoe UI", "Arial", "Verdana", "Tahoma", "Trebuchet MS", "Georgia", "Calibri", "Bahnschrift"];
 const CODE_FONTS = ["Cascadia Code", "Cascadia Mono", "Consolas", "Courier New", "Lucida Console"];
@@ -252,26 +269,36 @@ export default function CustomizeTab() {
             ]}
           />
         </Field>
-        <Field label={<IconLabel icon={<Palette />} text={t("settings.accent")} />} hint={t("settings.accentHint")}>
-          <div className="flex flex-wrap justify-end gap-2" role="radiogroup" aria-label={t("settings.accent")}>
-            {ACCENTS.map((a) => (
-              <button
-                key={a}
-                type="button"
-                role="radio"
-                aria-checked={s.accent === a}
-                aria-label={t(`settings.accentName.${a}`)}
-                title={t(`settings.accentName.${a}`)}
-                onClick={() => s.set({ accent: a })}
-                className={cx(
-                  "size-7 rounded-full border-2 transition-transform hover:scale-110",
-                  s.accent === a ? "border-fg" : "border-transparent",
-                )}
-                style={{ background: ACCENT_SWATCH[a] }}
-              />
-            ))}
-          </div>
+        <Field label={<IconLabel icon={<Palette />} text={t("customize.palette")} />} hint={t("customize.paletteHint")}>
+          <Select<AppPalette>
+            label={t("customize.palette")}
+            value={s.palette}
+            onChange={(v) => s.set({ palette: v })}
+            options={PALETTES.map((p) => ({ value: p, label: t(`customize.paletteName.${p}`), icon: <PaletteDot palette={p} /> }))}
+          />
         </Field>
+        {s.palette === "noryx" && (
+          <Field label={<IconLabel icon={<Palette />} text={t("settings.accent")} />} hint={t("settings.accentHint")}>
+            <div className="flex flex-wrap justify-end gap-2" role="radiogroup" aria-label={t("settings.accent")}>
+              {ACCENTS.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  role="radio"
+                  aria-checked={s.accent === a}
+                  aria-label={t(`settings.accentName.${a}`)}
+                  title={t(`settings.accentName.${a}`)}
+                  onClick={() => s.set({ accent: a })}
+                  className={cx(
+                    "size-7 rounded-full border-2 transition-transform hover:scale-110",
+                    s.accent === a ? "border-fg" : "border-transparent",
+                  )}
+                  style={{ background: ACCENT_SWATCH[a] }}
+                />
+              ))}
+            </div>
+          </Field>
+        )}
       </Section>
 
       <Section icon={<ImagePlus />} title={t("customize.background")}>

@@ -14,7 +14,8 @@
     "save": "Salvar",
     "saved": "Salvo",
     "search": "Pesquisar",
-    "noMatches": "Nenhum resultado"
+    "noMatches": "Nenhum resultado",
+    "zoom": "Zoom: {percent}%"
   },
   "time": {
     "justNow": "agora mesmo"
@@ -230,7 +231,9 @@
   "search": {
     "title": "Pesquisar",
     "placeholder": "Pesquisar conversas e ações…",
-    "noResults": "Nenhum resultado"
+    "noResults": "Nenhum resultado",
+    "inMessages": "Nas mensagens",
+    "searchingMessages": "Buscando nas mensagens…"
   },
   "install": {
     "title": "O OpenCode é necessário",
@@ -383,7 +386,8 @@
       "customize": "Personalizar",
       "privacy": "Privacidade e segurança",
       "local": "Modelos locais",
-      "editor": "Editor"
+      "editor": "Editor",
+      "account": "Conta"
     },
     "appearance": "Aparência",
     "language": "Idioma",
@@ -579,7 +583,8 @@
     "skills": "Skills",
     "runsCommand": "Executa /{name}",
     "removeSkill": "Remover {name}",
-    "open": "Comandos e skills"
+    "open": "Comandos e skills",
+    "prompts": "Prompts salvos"
   },
   "discord": {
     "status": {
@@ -775,7 +780,15 @@
     "monthly": "Este mês",
     "budget": "Orçamento: {spent} de {limit}",
     "resets": "Reinicia {time}",
-    "note": "Contado a partir das conversas que o OpenCode guarda neste computador. O painel do seu provedor é a referência para a cobrança."
+    "note": "Contado a partir das conversas que o OpenCode guarda neste computador. O painel do seu provedor é a referência para a cobrança.",
+    "trend": "Por modelo, ao longo do tempo",
+    "trendDaily": "Por dia",
+    "trendWeekly": "Por semana",
+    "trendMetric": "Mostrar",
+    "trendLabel": "Uso por modelo, {count} barras",
+    "trendEmpty": "Nenhum uso neste período.",
+    "otherModels": "Outros modelos",
+    "weekOf": "Semana de {date}"
   },
   "updater": {
     "title": "Atualizações",
@@ -858,7 +871,14 @@
     "scanHint": "Mostra nas listas acima as fontes instaladas neste computador.",
     "scanned_one": "{count} fonte instalada encontrada.",
     "scanned_other": "{count} fontes instaladas encontradas.",
-    "scanUnavailable": "Não foi possível ler as fontes instaladas. Digite o nome da fonte."
+    "scanUnavailable": "Não foi possível ler as fontes instaladas. Digite o nome da fonte.",
+    "palette": "Cores do app",
+    "paletteHint": "As cores do app inteiro. As do VS Code são iguais às do VS Code e do Antigravity, no claro e no escuro, e trazem sua própria cor de destaque.",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "Exportar conversa",
@@ -884,7 +904,8 @@
     "messages_one": "{count} mensagem",
     "messages_other": "{count} mensagens",
     "redact": "Ocultar chaves e senhas",
-    "redactHint": "Chaves de API, tokens e senhas são trocados por ••••••."
+    "redactHint": "Chaves de API, tokens e senhas são trocados por ••••••.",
+    "openBrowser": "Abrir no navegador"
   },
   "budget": {
     "title": "Alertas de gastos",
@@ -902,6 +923,21 @@
     "day": {
       "near": "Você gastou {spent} hoje, perto do seu limite diário de {limit}.",
       "over": "Você gastou {spent} hoje, mais que o seu limite diário de {limit}."
+    },
+    "monthLimit": "Limite mensal",
+    "monthLimitHint": "Avisar quando os gastos deste mês passarem deste valor.",
+    "block": "Perguntar antes de enviar acima de um limite",
+    "blockHint": "Quando o limite diário ou mensal acabar, perguntar antes de cada nova mensagem.",
+    "thisMonth": "Este mês",
+    "month": {
+      "near": "Os gastos deste mês estão em {spent}, perto do seu limite mensal de {limit}.",
+      "over": "Os gastos deste mês estão em {spent}, acima do seu limite mensal de {limit}."
+    },
+    "stop": {
+      "dayTitle": "Limite diário atingido",
+      "monthTitle": "Limite mensal atingido",
+      "body": "Você gastou {spent} do seu limite de {limit}. Enviar esta mensagem mesmo assim?",
+      "send": "Enviar mesmo assim"
     }
   },
   "native": {
@@ -931,7 +967,9 @@
     "ctxBody": "O Ollama usará uma janela de contexto de {size} para todos os modelos e será reiniciado agora. Janelas maiores usam mais memória.\n\nIsso salva OLLAMA_CONTEXT_LENGTH na sua conta do Windows.",
     "apply": "Aplicar",
     "saveSettings": "Salvar configurações",
-    "openSettings": "Abrir um backup das configurações"
+    "openSettings": "Abrir um backup das configurações",
+    "saveBackup": "Salvar backup do NoryxGUI",
+    "openBackup": "Abrir backup do NoryxGUI"
   },
   "links": {
     "title": "Abrir um link para {host}?",
@@ -1097,6 +1135,76 @@
       "lite": {
         "title": "Mais leve em computadores lentos",
         "body": "O modo leve desliga efeitos e redesenha as respostas com menos frequência. Ele liga sozinho em hardware mais fraco."
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "Sua conta NoryxGUI",
+        "body": "Entre com o Discord para fazer backup e sincronizar. Membros Essential do servidor do Discord têm um backup criptografado na nuvem, e todos podem fazer backup no próprio Google Drive ou em um arquivo. Com uma senha de backup, ninguém mais consegue lê-lo."
+      },
+      "checkpoint": {
+        "title": "Volte a qualquer mensagem",
+        "body": "Cada mensagem enviada é um ponto de restauração. Clique em Restaurar abaixo dela para desfazer as mudanças da IA nos arquivos desde então e ter sua mensagem de volta para editar ou reenviar."
+      },
+      "mentions": {
+        "title": "Aponte arquivos com @",
+        "body": "Digite @ no chat para anexar um arquivo, uma pasta inteira ou seu git diff não salvo. A IA lê exatamente o que você escolheu."
+      },
+      "prompts": {
+        "title": "Prompts salvos",
+        "body": "Salve as mensagens que você envia sempre, com lacunas para o arquivo aberto, a seleção ou o projeto. Use com / no chat ou pela paleta de comandos da IDE."
+      },
+      "split": {
+        "title": "Dois arquivos lado a lado",
+        "body": "Divida o editor com Ctrl+\\ ou Alt+clique em um arquivo. Cada lado rola sozinho, e as edições da IA aparecem nos dois."
+      },
+      "replace": {
+        "title": "Substituir em arquivos, com prévia",
+        "body": "Pesquise, digite o novo texto e veja cada mudança riscada e adicionada antes de salvar qualquer coisa. Desmarque as ocorrências que quer manter."
+      },
+      "tasks": {
+        "title": "Uma branch para cada tarefa",
+        "body": "Comece uma tarefa no Controle de código e o NoryxGUI dá a ela uma branch e uma pasta próprias. Teste uma ideia e depois faça merge ou descarte sem mexer no seu trabalho principal."
+      },
+      "limits": {
+        "title": "Um limite mensal que pode parar",
+        "body": "Defina um limite de gasto mensal ao lado do diário. Ative o bloqueio e o NoryxGUI pergunta antes de enviar quando você passar dele."
+      },
+      "share": {
+        "title": "Compartilhe uma conversa",
+        "body": "Exporte um chat como página web e abra no navegador na hora. Esconda caminhos de arquivos e chaves antes, se quiser."
+      },
+      "drive": {
+        "title": "Backups no seu próprio Google Drive",
+        "body": "Conecte sua conta Google e faça backup no seu próprio Drive. O NoryxGUI só vê os arquivos que cria. Ative os backups automáticos para ter uma cópia nova todo dia ou toda semana, mantendo as mais recentes."
+      },
+      "sync": {
+        "title": "Configurações que vão com você",
+        "body": "Membros Essential podem sincronizar configurações e prompts salvos em todo computador em que entram. Mude algo em um e os outros recebem."
+      },
+      "push": {
+        "title": "Push e pull",
+        "body": "O Controle de código mostra quantos commits você está à frente e atrás. Faça push, pull, ou commit e push de uma vez com Ctrl+Shift+Enter. Um branch novo é publicado com um clique."
+      },
+      "history": {
+        "title": "Histórico, branches e blame",
+        "body": "Veja cada commit e os arquivos que ele mudou, com um diff por arquivo. Troque ou crie branches pela barra de status e veja quem mudou por último a linha do cursor."
+      },
+      "conflicts": {
+        "title": "Conflitos de merge e stash",
+        "body": "Conflitos ganham os botões Manter atual, Manter recebida e Manter ambas no próprio editor, e depois Concluir merge ou Cancelar. Guarde suas alterações no stash para trocar de branch e traga-as de volta depois."
+      },
+      "peek": {
+        "title": "Veja como uma linha era",
+        "body": "Clique em uma marca de alteração ao lado dos números de linha para ver as linhas antigas e reverter só aquela alteração. Alt+F5 vai para a próxima."
+      },
+      "trend": {
+        "title": "Custo por modelo, dia a dia",
+        "body": "A aba Uso mostra o custo ou os tokens de cada dia, por modelo, para você ver para onde vai o dinheiro."
+      },
+      "colors": {
+        "title": "Cores do VS Code",
+        "body": "Escolha VS Code 2026 ou VS Code Modern (Antigravity) em Personalizar para dar ao app inteiro as cores do VS Code, com as cores de sintaxe dele no código."
       }
     },
     "v050": {
@@ -1325,7 +1433,9 @@
       "strength": "Cobertura",
       "strengthHint": "Quanto a cor do editor cobre a imagem. Mais alto deixa o código mais fácil de ler.",
       "blur": "Desfoque"
-    }
+    },
+    "aiComplete": "Sugestões da IA enquanto digita",
+    "aiCompleteHint": "Sugestões em cinza aparecem após uma pausa curta; Tab aceita, Esc descarta, Alt+\\ pede uma na hora. Cada sugestão é um pedido ao seu modelo e pode gastar tokens."
   },
   "terminal": {
     "title": "Terminal",
@@ -1385,7 +1495,29 @@
     "changes": "Alterações",
     "noDiff": "Este arquivo não pode ser comparado.",
     "diffStaged": "(preparado)",
-    "diffWorking": "(árvore de trabalho)"
+    "diffWorking": "(árvore de trabalho)",
+    "commitPush": "Commit e push",
+    "noRemote": "Ainda não há remoto. Para dar push, adicione um no terminal: git remote add origin <url>",
+    "publish": "Publicar em {remote}",
+    "pull": "Pull",
+    "push": "Push",
+    "pullHint": "Commits para puxar de {remote}: {count}",
+    "pushHint": "Commits para enviar a {remote}: {count}",
+    "fetch": "Procurar commits novos",
+    "pushed": "Enviado para {remote}.",
+    "pulled": "Últimos commits puxados.",
+    "err": {
+      "auth": "O Git não conseguiu entrar no remoto. Entre uma vez com o git no terminal (ou na janela do Git Credential Manager) e tente de novo.",
+      "behind": "O remoto tem commits que você ainda não tem. Faça pull primeiro, depois push.",
+      "conflict": "O pull encontrou conflitos de merge. Corrija os arquivos marcados com C, prepare-os e faça commit.",
+      "dirty": "Algumas mudanças aqui seriam sobrescritas. Faça commit ou descarte-as primeiro.",
+      "offline": "Não foi possível alcançar o remoto. Verifique sua conexão com a internet.",
+      "no-remote": "Este repositório não tem remoto para dar push.",
+      "detached": "Você não está em um branch, então não há nada para enviar.",
+      "timeout": "O Git demorou demais e foi interrompido.",
+      "no-upstream": "Este branch ainda não está no remoto. Publique-o primeiro.",
+      "no-git": "O Git não está instalado."
+    }
   },
   "run": {
     "title": "Executar",
@@ -1497,5 +1629,375 @@
     "today": "{spent} hoje",
     "ofLimit": "{spent} de {limit} hoje",
     "hint": "Gasto com IA hoje. Clique para abrir Uso."
+  },
+  "checkpoint": {
+    "label": "Ponto de restauração",
+    "files": "Arquivos alterados: {count}",
+    "restore": "Restaurar",
+    "hint": "Volte para antes desta mensagem e desfaça as alterações de arquivos feitas pela IA desde então. Arquivos: {count}",
+    "title": "Restaurar este ponto?",
+    "body": "A conversa volta para antes desta mensagem, e as alterações da IA nestes arquivos desde então são desfeitas. Arquivos: {count}",
+    "more": "Mais arquivos: {count}",
+    "done": "Restaurado. Sua mensagem voltou para a caixa para editar ou enviar de novo."
+  },
+  "mention": {
+    "files": "Arquivos",
+    "folders": "Pastas",
+    "git": "Git",
+    "gitHint": "Alterações sem commit (git diff)",
+    "button": "Mencionar um arquivo (@)",
+    "notText": "Não dá para anexar {name}: não é um arquivo de texto nem uma imagem.",
+    "noChanges": "Não há alterações sem commit.",
+    "failed": "Não foi possível anexar {name}",
+    "folderListing": "Arquivos em {name}/ (total: {count}):"
+  },
+  "prompts": {
+    "title": "Prompts salvos",
+    "hint": "Mensagens reutilizáveis. Digite / no chat ou abra a paleta de comandos do IDE (Ctrl+Shift+P) para usar uma. No chat, Tab pula para a próxima lacuna.",
+    "name": "Nome",
+    "namePlaceholder": "Revise minhas alterações",
+    "text": "Mensagem",
+    "textPlaceholder": "Escreva a mensagem. Clique em uma lacuna abaixo para adicioná-la.",
+    "vars": "Lacunas preenchidas para você:",
+    "var": {
+      "input": "O texto digitado depois do nome do prompt no chat",
+      "file": "O arquivo aberto no IDE",
+      "selection": "O código selecionado no IDE (ou o arquivo inteiro)",
+      "language": "A linguagem do arquivo",
+      "project": "O nome do projeto",
+      "date": "A data de hoje"
+    },
+    "edit": "Editar prompt",
+    "delete": "Excluir prompt",
+    "deleteTitle": "Excluir “{name}”?",
+    "add": "Adicionar um prompt",
+    "attached": "(anexado como {name})"
+  },
+  "replace": {
+    "toggle": "Substituir",
+    "placeholder": "Substituir",
+    "all": "Substituir tudo",
+    "allCount": "Substituir ({count})",
+    "confirmTitle": "Substituir nos arquivos?",
+    "confirmBody": "Substituir “{text}” por “{replace}”. Ocorrências: {count}, arquivos: {files}. Arquivos abertos no editor mostram a alteração para manter ou desfazer; os outros são salvos na hora.",
+    "done": "Substituídas: {count}, arquivos: {files}.",
+    "review": "Arquivos abertos para revisar: {count}. Mantenha ou desfaça cada alteração lá.",
+    "skipped": "Ignoradas (o arquivo mudou ou está em revisão): {count}.",
+    "includeFile": "Substituir em {name}",
+    "includeMatch": "Substituir na linha {line}"
+  },
+  "split": {
+    "needTwo": "Abra outro arquivo primeiro e depois divida o editor.",
+    "moveLeft": "Mostrar à esquerda",
+    "close": "Fechar divisão",
+    "open": "Dividir editor",
+    "openToSide": "Abrir ao lado"
+  },
+  "tasks": {
+    "title": "Tarefas",
+    "new": "Nova tarefa",
+    "created": "Tarefa “{name}” iniciada no branch {branch}.",
+    "exists": "Já existe uma tarefa com esse nome.",
+    "badName": "Use letras em inglês ou números no nome.",
+    "failed": "A tarefa falhou: {error}",
+    "mergeTitle": "Mesclar “{name}”?",
+    "mergeBody": "Primeiro as alterações sem commit recebem commit (arquivos: {changes}). Depois {branch} é mesclado no seu branch principal e a pasta da tarefa é removida.",
+    "merge": "Mesclar",
+    "discardTitle": "Descartar “{name}”?",
+    "discardBody": "A pasta da tarefa e o branch {branch} são apagados com todas as alterações. Isso não pode ser desfeito.",
+    "discard": "Descartar",
+    "commitMessage": "Tarefa: {name}",
+    "merged": "“{name}” mesclada.",
+    "discarded": "“{name}” descartada.",
+    "conflict": "Não foi possível mesclar “{name}” por causa de conflitos. Nada mudou. Resolva na tarefa e tente de novo.",
+    "mergedNotRemoved": "“{name}” mesclada, mas a pasta ainda está em uso. Feche os terminais abertos nela e clique em Descartar para limpar.",
+    "inTask": "Você está na tarefa “{name}”",
+    "namePlaceholder": "Nome da tarefa, como fix-login",
+    "name": "Nome da tarefa",
+    "start": "Começar",
+    "empty": "Trabalhe em uma mudança no próprio branch e pasta, depois mescle ou jogue fora.",
+    "status": "Alterações: {changes} · commits: {commits}",
+    "open": "Abrir tarefa",
+    "backToMain": "Voltar ao projeto principal"
+  },
+  "account": {
+    "title": "Conta",
+    "hint": "Entre com o Discord para manter um backup na nuvem da sua configuração e, se quiser, compartilhar estatísticas de uso. O NoryxGUI nunca vê sua senha do Discord.",
+    "signIn": "Entrar com o Discord",
+    "waiting": "Termine de entrar no navegador e depois volte aqui.",
+    "timeout": "A entrada demorou demais. Tente de novo.",
+    "failed": "A ação da conta falhou: {error}",
+    "signOut": "Sair",
+    "signOutAll": "Sair em todos os dispositivos",
+    "delete": "Excluir conta",
+    "deleteTitle": "Excluir sua conta do NoryxGUI?",
+    "deleteBody": "Seu backup na nuvem, suas estatísticas de uso e seus logins são apagados do servidor. Isso não pode ser desfeito. Os arquivos e configurações deste computador continuam.",
+    "deleted": "Conta excluída.",
+    "emailNote": "Seu e-mail verificado do Discord é salvo (criptografado) com a sua conta e é obrigatório para entrar.",
+    "noEmail": "Sua conta do Discord não tem um e-mail verificado. Adicione e verifique um no Discord (Configurações de usuário → Minha conta) e entre de novo.",
+    "signedIn": "Conectado como {name}.",
+    "failedTitle": "A entrada não terminou",
+    "tryAgain": "Entrar de novo",
+    "signedOutTitle": "Você saiu da conta",
+    "signedOutBody": "A sessão da sua conta NoryxGUI terminou. Entre de novo para continuar usando o backup na nuvem e as estatísticas.",
+    "signInAgain": "Entrar de novo"
+  },
+  "backup": {
+    "title": "Backup",
+    "hint": "Leve sua configuração para outro computador: configurações, prompts salvos, skills e conversas.",
+    "include": {
+      "settings": "Configurações, prompts salvos e perfis",
+      "skills": "Skills instaladas",
+      "conversations": "Conversas"
+    },
+    "password": "Senha do backup (opcional)",
+    "password2": "Repita a senha",
+    "passwordHint": "Com uma senha, o backup é criptografado neste computador antes de ser salvo em qualquer lugar, então ninguém mais consegue ler. Se você esquecer, o backup não poderá ser aberto.",
+    "passwordMismatch": "As senhas não coincidem.",
+    "create": "Salvar backup",
+    "packingSkills": "Empacotando skills…",
+    "packingChats": "Empacotando conversas…",
+    "needServer": "Para fazer backup das conversas, o OpenCode precisa estar rodando.",
+    "encrypting": "Criptografando…",
+    "packing": "Compactando…",
+    "tooLarge": "O backup tem {size}, mais que o limite de {max}. Deixe as conversas de fora e tente de novo.",
+    "uploading": "Enviando…",
+    "saved": "Backup salvo.",
+    "exists": "Você já tem um backup. Apague-o primeiro para fazer um novo.",
+    "failed": "O backup falhou: {error}",
+    "restoreTitle": "Restaurar este backup?",
+    "restoreBody": "Suas configurações aqui são substituídas pelas do backup. As skills que você ainda não tem são adicionadas. As conversas são salvas como arquivos Markdown em Documents\\NoryxGUI.",
+    "restore": "Restaurar",
+    "downloading": "Baixando…",
+    "unpacking": "Descompactando…",
+    "part": {
+      "settings": "configurações",
+      "skills": "arquivos de skills: {count}",
+      "chats": "conversas: {count}"
+    },
+    "restored": "Restaurado: {what}.",
+    "wrongPassword": "Senha do backup incorreta.",
+    "corrupt": "O backup está danificado e não pode ser restaurado.",
+    "deleteTitle": "Apagar seu backup na nuvem?",
+    "deleteBody": "O backup é apagado do servidor. Depois você pode salvar um novo.",
+    "delete": "Apagar backup",
+    "deleted": "Backup apagado.",
+    "savedOn": "Salvo em {date}",
+    "details": "{size} · arquivos de skills: {skills} · conversas: {chats}",
+    "withPassword": "protegido por senha",
+    "passwordToRestore": "Senha do backup",
+    "oneOnly": "Você pode ter um só backup. Para fazer um novo, apague este primeiro.",
+    "unfinished": "Um envio anterior não terminou. Salvar um novo backup o substitui.",
+    "where": {
+      "cloud": "Nuvem do NoryxGUI",
+      "drive": "Google Drive",
+      "file": "Arquivo neste PC"
+    },
+    "premiumActive": "Membro Essential",
+    "premiumTitle": "O backup na nuvem é para membros Essential",
+    "premiumBody": "Ganhe o cargo Essential no servidor do Discord do NoryxGUI para guardar um backup nos servidores do NoryxGUI. Google Drive e arquivos de backup são grátis para todos.",
+    "getPremium": "Obter Essential",
+    "checkAgain": "Verificar de novo",
+    "needSignIn": "Entre com o Discord acima para usar o backup na nuvem.",
+    "premiumRequired": "O backup na nuvem é para membros com o cargo Essential.",
+    "premiumUnavailable": "Não foi possível verificar seu cargo Essential agora. Tente em um minuto.",
+    "deleteWarnTitle": "Seu backup na nuvem será excluído",
+    "deleteWarning": "Seu cargo Essential acabou, então seu backup na nuvem será excluído em {date}. Obtenha Essential de novo para mantê-lo, ou restaure-o ou salve uma cópia no Google Drive ou em um arquivo antes disso.",
+    "openAccount": "Abrir configurações da conta",
+    "driveHint": "Salvo no seu próprio Google Drive como “NoryxGUI backup”. O NoryxGUI só vê os arquivos que cria. Salvar de novo o substitui.",
+    "driveConnect": "Conectar Google Drive",
+    "driveWaiting": "Termine a conexão no navegador e volte aqui.",
+    "driveConnected": "Google Drive conectado: {email}",
+    "driveConnectedAs": "Conectado como {email}",
+    "driveDisconnect": "Desconectar",
+    "driveNone": "Ainda não há backup no Google Drive.",
+    "driveSave": "Salvar no Google Drive",
+    "driveSaved": "Salvo no Google Drive.",
+    "driveReplaceTitle": "Substituir o backup no Google Drive?",
+    "driveReplaceBody": "O backup salvo em {date} será substituído por um novo.",
+    "replace": "Substituir",
+    "driveDeleteTitle": "Excluir o backup do Google Drive?",
+    "driveDeleteBody": "O arquivo de backup será excluído do seu Google Drive.",
+    "driveNotSetUp": "O backup no Google Drive ainda não está disponível.",
+    "driveSignedOut": "O acesso ao Google Drive expirou. Conecte de novo.",
+    "driveDenied": "O acesso ao Google Drive não foi permitido.",
+    "driveFull": "Seu Google Drive está cheio.",
+    "fileHint": "Salve um arquivo de backup onde quiser, como outro disco, um pendrive ou uma pasta sincronizada. Adicione uma senha se outras pessoas puderem abri-lo.",
+    "fileSave": "Salvar em um arquivo",
+    "fileSaved": "Arquivo de backup salvo.",
+    "fileRestore": "Restaurar de um arquivo",
+    "writing": "Gravando…",
+    "reading": "Lendo…",
+    "passwordIfAny": "Senha do backup (se tiver)",
+    "needPassword": "Este backup tem senha. Digite acima e tente de novo.",
+    "auto": "Backups automáticos",
+    "autoHint": "Um backup novo no seu Drive enquanto o NoryxGUI está aberto. Um que foi perdido roda na próxima abertura.",
+    "autoOff": "Desligado",
+    "autoDaily": "Todo dia",
+    "autoWeekly": "Toda semana",
+    "autoKeep": "Manter",
+    "autoKeepN": "Os {count} mais recentes",
+    "autoChats": "Incluir conversas",
+    "autoRunning": "Fazendo backup…",
+    "autoLast": "Último backup automático: {date}",
+    "autoNever": "Nenhum backup automático ainda.",
+    "autoNext": "Próximo: {date}",
+    "autoNoPassword": "Backups automáticos não têm senha, porque não há ninguém para digitá-la. Eles ficam só no seu próprio Drive. Para um backup com senha, use Salvar no Google Drive acima.",
+    "autoNow": "Fazer backup agora",
+    "autoSaved": "Backup automático salvo no Drive.",
+    "autoList": "Backups automáticos no Drive ({count})",
+    "autoChatsN": "{count} conversas"
+  },
+  "stats": {
+    "title": "Estatísticas de uso",
+    "hint": "Só números são enviados: tokens e custo por modelo, e quantas vezes os recursos são usados. Nunca suas mensagens, código ou nomes de arquivos.",
+    "share": "Compartilhar estatísticas de uso",
+    "scope": {
+      "me": "Eu",
+      "all": "Todos os usuários"
+    },
+    "tokens": "Tokens",
+    "cost": "Custo",
+    "replies": "Respostas",
+    "accounts": "Contas",
+    "daily": "Tokens por dia",
+    "model": "Modelo",
+    "empty": "Nenhum uso contado ainda.",
+    "features": "Recursos usados",
+    "public": "Mostrar minhas estatísticas no bot do Discord",
+    "publicHint": "Qualquer pessoa poderá ver suas estatísticas de uso com /user no bot do NoryxGUI. Você sempre vê as suas."
+  },
+  "history": {
+    "title": "Histórico",
+    "empty": "Ainda não há commits.",
+    "more": "Mostrar mais commits",
+    "copy": "Copiar ID do commit",
+    "copied": "{hash} copiado.",
+    "noFiles": "Nenhuma alteração de arquivo para mostrar."
+  },
+  "branch": {
+    "title": "Trocar de branch",
+    "placeholder": "Procure ou crie um branch",
+    "create": "Criar o branch “{name}”",
+    "created": "{name} criado e selecionado.",
+    "switched": "Mudou para {name}.",
+    "remote": "remoto",
+    "none": "Nenhum branch encontrado.",
+    "detached": "Sem branch",
+    "badName": "Esse não é um nome de branch válido.",
+    "dirty": "Suas mudanças seriam sobrescritas. Faça commit ou descarte-as primeiro."
+  },
+  "blame": {
+    "uncommitted": "Ainda sem commit",
+    "by": "{author}, {when}",
+    "open": "Clique para ver esta mudança"
+  },
+  "sync": {
+    "title": "Sincronizar configurações",
+    "hint": "Mantenha suas configurações e prompts salvos iguais em todo computador onde você entrar. Perfis, projetos e arquivos deste computador ficam aqui.",
+    "premiumOnly": "A sincronização é para membros com o cargo Essential no servidor do Discord do NoryxGUI.",
+    "enable": "Sincronizar configurações neste computador",
+    "syncing": "Sincronizando…",
+    "failed": "A sincronização falhou: {error}",
+    "synced": "Sincronizado {when}",
+    "now": "Sincronizar agora"
+  },
+  "peek": {
+    "count": "Alteração {n} de {total}",
+    "added": "Linhas adicionadas",
+    "deleted": "Linhas excluídas",
+    "modified": "Linhas alteradas",
+    "prev": "Alteração anterior (Shift+Alt+F5)",
+    "next": "Próxima alteração (Alt+F5)",
+    "revert": "Reverter",
+    "revertHint": "Voltar estas linhas ao que eram no último commit",
+    "close": "Fechar",
+    "more": "…e mais {count} linhas"
+  },
+  "merge": {
+    "conflicts": "Conflitos de merge",
+    "ours": "Atual",
+    "theirs": "Recebida",
+    "oursHint": "Manter a sua versão do arquivo inteiro",
+    "theirsHint": "Manter a versão recebida do arquivo inteiro",
+    "oursTitle": "Manter a sua versão de {name}?",
+    "theirsTitle": "Manter a versão recebida de {name}?",
+    "sideBody": "As alterações da outra versão neste arquivo são descartadas e o arquivo fica marcado como resolvido.",
+    "resolved": "Marcar como resolvido",
+    "abort": "Cancelar",
+    "abortTitle": {
+      "merge": "Cancelar o merge?",
+      "rebase": "Cancelar o rebase?",
+      "cherry-pick": "Cancelar o cherry-pick?",
+      "revert": "Cancelar o revert?"
+    },
+    "abortBody": "Tudo volta a ser como era antes de começar. O que você mudou ao resolver é perdido.",
+    "aborted": "Cancelado. Tudo está como antes.",
+    "done": "Pronto.",
+    "ready": "Não há mais conflitos. Conclua quando quiser.",
+    "banner": {
+      "merge": "Fazendo merge. Arquivos com conflitos: {count}. Resolva-os no editor e marque cada um como resolvido.",
+      "rebase": "Fazendo rebase. Arquivos com conflitos: {count}. Resolva-os no editor e marque cada um como resolvido.",
+      "cherry-pick": "Fazendo cherry-pick. Arquivos com conflitos: {count}. Resolva-os no editor e marque cada um como resolvido.",
+      "revert": "Revertendo. Arquivos com conflitos: {count}. Resolva-os no editor e marque cada um como resolvido."
+    },
+    "continue": {
+      "merge": "Concluir merge",
+      "rebase": "Continuar rebase",
+      "cherry-pick": "Concluir cherry-pick",
+      "revert": "Concluir revert"
+    },
+    "keepOurs": "Manter atual",
+    "keepTheirs": "Manter recebida",
+    "keepBoth": "Manter ambas",
+    "keepFrom": "Manter a versão de {name}",
+    "keepBothHint": "Manter as duas versões, a atual primeiro",
+    "conflictOf": "Conflito {n} de {total}",
+    "fileDone": "Não há mais conflitos neste arquivo. Salve-o e marque-o como resolvido no Controle de código."
+  },
+  "stash": {
+    "title": "Stashes",
+    "push": "Guardar alterações no stash",
+    "done": "Alterações guardadas. Elas estão em Stashes.",
+    "nothing": "Nada para guardar.",
+    "apply": "Aplicar",
+    "pop": "Aplicar e remover",
+    "drop": "Excluir",
+    "dropTitle": "Excluir este stash?",
+    "dropBody": "\"{name}\" será excluído de vez.",
+    "applied": "Stash aplicado.",
+    "popped": "Stash aplicado e removido.",
+    "conflict": "O stash conflita com seus arquivos. Resolva os conflitos; o stash é mantido.",
+    "dirty": "Suas alterações seriam sobrescritas. Faça commit ou guarde-as no stash antes.",
+    "untitled": "Alterações guardadas",
+    "switchTitle": "Guardar suas alterações e mudar para {name}?",
+    "switchBody": "A troca de branch sobrescreveria suas alterações. Elas ficam guardadas em Controle de código, Stashes, e você pode aplicá-las de novo quando quiser.",
+    "switchConfirm": "Guardar e mudar",
+    "autoMessage": "Antes de mudar para {name}",
+    "switched": "Mudou para {name}. Suas alterações estão em Stashes."
+  },
+  "chatFind": {
+    "placeholder": "Buscar na conversa",
+    "count": "{n} de {total}",
+    "none": "Nenhum resultado",
+    "prev": "Resultado anterior (Enter)",
+    "next": "Próximo resultado (Shift+Enter)"
+  },
+  "pinned": {
+    "title": "Contexto fixado para {name}",
+    "hint": "Estes arquivos e esta nota vão com a primeira mensagem de toda conversa nova neste projeto, para a IA sempre começar com eles.",
+    "on": "Usar contexto fixado",
+    "files": "Arquivos",
+    "filesHint": "Um caminho por linha, relativo à pasta do projeto. Até 30 arquivos de texto.",
+    "note": "Nota",
+    "notePlaceholder": "O que a IA deve sempre saber aqui, como rodar os testes ou o estilo a seguir.",
+    "skipped": "Não anexados (ausentes ou não são texto): {names}",
+    "button": "Contexto fixado",
+    "buttonOn": "Contexto fixado (ligado)"
+  },
+  "review": {
+    "button": "Revisar alterações com IA",
+    "title": "Revisão da IA",
+    "failed": "A revisão falhou: {error}"
   }
 }

@@ -285,6 +285,7 @@ export default function EditorTab() {
           />
         </Field>
         <Toggle k="editorReviewChanges" icon={<Sparkles />} label={t("editor.reviewChanges")} hint={t("editor.reviewChangesHint")} />
+        <Toggle k="editorAiComplete" icon={<Sparkles />} label={t("editor.aiComplete")} hint={t("editor.aiCompleteHint")} />
         <Toggle k="editorLanguageServers" icon={<Brain />} label={t("editor.languageServers")} hint={t("editor.languageServersHint")} />
         {s.editorLanguageServers && servers.length > 0 && (
           <div className="py-3">

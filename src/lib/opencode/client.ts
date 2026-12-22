@@ -256,11 +256,12 @@ export class OpenCodeClient {
     );
   }
 
-  /** Usage across local sessions since `from` (ms since epoch); all time when omitted. */
-  sessionStats(from?: number) {
+  /** Usage across local sessions since `from` (ms since epoch; all time when omitted), up to `to` (now when omitted). */
+  sessionStats(from?: number, to?: number) {
     return this.request<{ data: SessionStats }>("GET", "/api/experimental/session/stats", {
       query: {
         from: from ? String(from) : undefined,
+        to: to ? String(to) : undefined,
         tools: "summary",
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       },

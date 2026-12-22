@@ -22,7 +22,20 @@ export type NoteIcon =
   | "layers"
   | "link"
   | "image"
-  | "coin";
+  | "coin"
+  | "cloud"
+  | "restore"
+  | "at"
+  | "prompt"
+  | "columns"
+  | "replace"
+  | "tasks"
+  | "share"
+  | "push"
+  | "history"
+  | "drive"
+  | "sync"
+  | "chart";
 
 /** A drawn preview of the feature in the "What's new" tour (components/whatsnew/Previews.tsx). */
 export type NotePreview =
@@ -37,7 +50,24 @@ export type NotePreview =
   | "lighter"
   | "links"
   | "ideBg"
-  | "spending";
+  | "spending"
+  | "account"
+  | "checkpoint"
+  | "mentions"
+  | "prompts"
+  | "split"
+  | "replace"
+  | "tasks"
+  | "limits"
+  | "share"
+  | "push"
+  | "history"
+  | "conflicts"
+  | "peek"
+  | "drive"
+  | "sync"
+  | "trend"
+  | "colors";
 
 export interface ReleaseItem {
   /** Key under whatsNew.v<version>.<id> (title and body). */
@@ -59,6 +89,28 @@ export interface Release {
 }
 
 export const RELEASE_NOTES: Record<string, Release> = {
+  "0.6.0": {
+    lts: true,
+    items: [
+      { id: "account", icon: "cloud", tab: "account", preview: "account" },
+      { id: "drive", icon: "drive", tab: "account", preview: "drive" },
+      { id: "sync", icon: "sync", tab: "account", preview: "sync" },
+      { id: "push", icon: "push", ide: true, keys: [["Ctrl", "Shift", "G"]], preview: "push" },
+      { id: "history", icon: "history", ide: true, preview: "history" },
+      { id: "conflicts", icon: "git", ide: true, preview: "conflicts" },
+      { id: "peek", icon: "diff", ide: true, keys: [["Alt", "F5"]], preview: "peek" },
+      { id: "checkpoint", icon: "restore", preview: "checkpoint" },
+      { id: "mentions", icon: "at", keys: [["@"]], preview: "mentions" },
+      { id: "prompts", icon: "prompt", tab: "chat", keys: [["/"]], preview: "prompts" },
+      { id: "split", icon: "columns", ide: true, keys: [["Ctrl", "\\"]], preview: "split" },
+      { id: "replace", icon: "replace", ide: true, keys: [["Ctrl", "Shift", "F"]], preview: "replace" },
+      { id: "tasks", icon: "tasks", ide: true, keys: [["Ctrl", "Shift", "G"]], preview: "tasks" },
+      { id: "limits", icon: "coin", tab: "usage", preview: "limits" },
+      { id: "trend", icon: "chart", tab: "usage", preview: "trend" },
+      { id: "colors", icon: "brush", tab: "customize", preview: "colors" },
+      { id: "share", icon: "share", preview: "share" },
+    ],
+  },
   "0.5.0": {
     lts: true,
     items: [

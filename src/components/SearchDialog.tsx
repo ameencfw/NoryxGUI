@@ -8,12 +8,14 @@ import { folderName } from "@/store/settings";
 import { modKey, useUi } from "@/store/ui";
 import { formatRelative } from "@/lib/format";
 import type { SessionInfo } from "@/lib/opencode/types";
-import { cx } from "./ui";
+import { Spinner, cx } from "./ui";
+import { searchMessages, type MessageHit } from "@/lib/chatSearch";
 import { addProjectFlow } from "./Sidebar";
 
 type Item =
   | { kind: "action"; id: string; label: string; icon: typeof Search; hint?: string; run: () => void }
-  | { kind: "session"; id: string; session: SessionInfo };
+  | { kind: "session"; id: string; session: SessionInfo }
+  | { kind: "hit"; id: string; session: SessionInfo; snippet: string };
 
 export default function SearchDialog() {
   const t = useT();
@@ -24,6 +26,30 @@ export default function SearchDialog() {
   const [query, setQuery] = useState("");
   const [remote, setRemote] = useState<SessionInfo[]>([]);
   const [index, setIndex] = useState(0);
+  const [hits, setHits] = useState<MessageHit[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  // Inside the messages of recent conversations (read once, then cached).
+  useEffect(() => {
+    const q = query.trim();
+    setHits([]);
+    if (q.length < 2 || !client) return;
+    const signal = { cancelled: false };
+    const id = setTimeout(() => {
+      setSearching(true);
+      const all = new Map<string, SessionInfo>();
+      for (const s of [...useChat.getState().sessions, ...useChat.getState().archived]) all.set(s.id, s);
+      searchMessages(client, [...all.values()], q, signal)
+        .then((h) => !signal.cancelled && setHits(h))
+        .catch(() => {})
+        .finally(() => !signal.cancelled && setSearching(false));
+    }, 350);
+    return () => {
+      signal.cancelled = true;
+      clearTimeout(id);
+      setSearching(false);
+    };
+  }, [query, client]);
 
   // Server-side search (titles across all sessions), debounced.
   useEffect(() => {
@@ -70,8 +96,9 @@ export default function SearchDialog() {
       .sort((a, b) => b.time.updated - a.time.updated)
       .slice(0, 40)
       .map((s): Item => ({ kind: "session", id: s.id, session: s }));
-    return [...matchedActions, ...local];
-  }, [query, sessions, archived, remote, t]);
+    const inMessages = hits.map((h): Item => ({ kind: "hit", id: h.session.id, session: h.session, snippet: h.snippet }));
+    return [...matchedActions, ...local, ...inMessages];
+  }, [query, sessions, archived, remote, hits, t]);
 
   useEffect(() => setIndex(0), [query]);
 
@@ -79,7 +106,11 @@ export default function SearchDialog() {
     if (!item) return;
     close();
     if (item.kind === "action") item.run();
-    else void useChat.getState().open(item.id);
+    else {
+      // A match inside the messages opens the conversation with Find on that text.
+      if (item.kind === "hit") useUi.setState({ chatFind: query.trim() });
+      void useChat.getState().open(item.id);
+    }
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -126,12 +157,14 @@ export default function SearchDialog() {
           <kbd className="text-[11px] text-faint">Esc</kbd>
         </div>
         <div id="search-results" role="listbox" className="max-h-[50vh] overflow-y-auto p-1.5">
-          {items.length === 0 && <div className="px-3 py-6 text-center text-[13px] text-faint">{t("search.noResults")}</div>}
+          {items.length === 0 && !searching && <div className="px-3 py-6 text-center text-[13px] text-faint">{t("search.noResults")}</div>}
           {items.map((item, i) => {
-            const Icon = item.kind === "action" ? item.icon : MessageSquare;
+            const Icon = item.kind === "action" ? item.icon : item.kind === "hit" ? Search : MessageSquare;
+            const firstHit = item.kind === "hit" && items[i - 1]?.kind !== "hit";
             return (
+              <div key={item.kind + item.id}>
+              {firstHit && <div className="px-3 pt-2 pb-1 text-[11px] font-medium text-faint">{t("search.inMessages")}</div>}
               <button
-                key={item.kind + item.id}
                 id={`search-item-${i}`}
                 type="button"
                 role="option"
@@ -146,6 +179,11 @@ export default function SearchDialog() {
                     <span className="flex-1">{item.label}</span>
                     {item.hint && <span className="text-[11px] text-faint">{item.hint}</span>}
                   </>
+                ) : item.kind === "hit" ? (
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{item.session.title || t("chat.untitled")}</span>
+                    <span className="block truncate text-[11.5px] text-muted">{item.snippet}</span>
+                  </span>
                 ) : (
                   <>
                     <span className="min-w-0 flex-1">
@@ -156,8 +194,15 @@ export default function SearchDialog() {
                   </>
                 )}
               </button>
+              </div>
             );
           })}
+          {searching && (
+            <div className="flex items-center gap-2 px-3 py-2 text-[12px] text-faint">
+              <Spinner className="size-3" />
+              {t("search.searchingMessages")}
+            </div>
+          )}
         </div>
       </div>
     </div>,

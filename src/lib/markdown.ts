@@ -51,11 +51,20 @@ const escapeHtml = (s: string) =>
 /** Above this size a code block is shown without colors, which keeps long outputs fast. */
 const HIGHLIGHT_LIMIT = 40_000;
 
+/** Control-flow and module words, which VS Code colors apart from other keywords. */
+const CONTROL =
+  /<span class="hljs-keyword">(if|else|elif|for|foreach|while|do|switch|case|default|break|continue|return|try|catch|except|finally|throw|throws|raise|import|export|from|as|await|yield|goto|match|loop|in|of|with|pass|using|package)<\/span>/g;
+
+/** Tags those keywords so the chat can color them like the editor (--syn-control). */
+export function markControl(html: string): string {
+  return html.replace(CONTROL, '<span class="hljs-keyword hljs-control">$1</span>');
+}
+
 export function highlight(code: string, lang?: string): string {
   const name = lang?.toLowerCase().trim();
   if (name && code.length <= HIGHLIGHT_LIMIT && hljs.getLanguage(name)) {
     try {
-      return hljs.highlight(code, { language: name, ignoreIllegals: true }).value;
+      return markControl(hljs.highlight(code, { language: name, ignoreIllegals: true }).value);
     } catch {
       /* fall through */
     }

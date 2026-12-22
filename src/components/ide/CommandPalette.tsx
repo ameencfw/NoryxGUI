@@ -99,6 +99,7 @@ function useCommands(): Command[] {
       set: t("palette.groupSettings"),
       lang: t("palette.groupLanguage"),
       run: t("palette.groupRun"),
+      prompts: t("prompts.title"),
     };
     const toggle = (key: keyof Settings, label: string): Command => ({
       id: `toggle.${key}`,
@@ -195,6 +196,9 @@ function useCommands(): Command[] {
           { id: "lang.install", group: g.lang, title: t("palette.installServer"), run: () => void installServer(lang[0]) },
         );
       }
+    }
+    for (const p of s.prompts) {
+      list.push({ id: `prompt.${p.id}`, group: g.prompts, title: p.name, run: () => void editorModule().then((m) => m.runPromptOnActive(p)) });
     }
     if (useEditor.getState().remote) {
       list.push({ id: "remote.disconnect", group: g.view, title: t("palette.remoteDisconnect"), run: () => void disconnectRemote() });

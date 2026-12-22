@@ -36,3 +36,63 @@ export function filterItems<T extends { name: string; description?: string }>(it
     .sort((a, b) => a.score - b.score);
   return scored.map((s) => s.item);
 }
+
+/** The "@word" being typed at the caret: where it starts and what follows the "@". */
+export interface MentionToken {
+  start: number;
+  query: string;
+}
+
+/**
+ * While the caret is right after an "@token" (at the start of the text or after a space),
+ * returns it. Email addresses like "me@site.com" don't count.
+ */
+export function mentionQuery(text: string, caret: number): MentionToken | null {
+  const before = text.slice(0, caret);
+  const m = /(^|\s)@([^\s@]*)$/.exec(before);
+  if (!m) return null;
+  return { start: caret - m[2].length - 1, query: m[2] };
+}
+
+/** Replaces the "@token" at `token` with "@value " and returns the new text and caret. */
+export function insertMention(text: string, token: MentionToken, value: string): { text: string; caret: number } {
+  const end = token.start + 1 + token.query.length;
+  const insert = `@${value} `;
+  const rest = text.slice(end).replace(/^ /, "");
+  return { text: text.slice(0, token.start) + insert + rest, caret: token.start + insert.length };
+}
+
+/** Folders that contain the given files, each listed once, shortest first. */
+export function foldersOf(files: string[]): string[] {
+  const set = new Set<string>();
+  for (const f of files) {
+    let i = f.lastIndexOf("/");
+    while (i > 0) {
+      const dir = f.slice(0, i);
+      if (set.has(dir)) break;
+      set.add(dir);
+      i = dir.lastIndexOf("/");
+    }
+  }
+  return [...set].sort((a, b) => a.length - b.length || a.localeCompare(b));
+}
+
+// ── Saved prompts ──────────────────────────────────────────────────────────
+
+/** Placeholders a saved prompt can hold, like {{file}}. */
+const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g;
+
+/** Fills the placeholders the app knows; the others stay for the user to type over. */
+export function fillPrompt(text: string, known: Record<string, string | undefined>): string {
+  return text.replace(PLACEHOLDER, (all, name: string) => {
+    const v = known[name.toLowerCase()];
+    return v === undefined ? all : v;
+  });
+}
+
+/** The next "{{...}}" at or after `from` (wrapping around), for Tab to select. */
+export function nextPlaceholder(text: string, from: number): { start: number; end: number } | null {
+  const all = [...text.matchAll(PLACEHOLDER)].map((m) => ({ start: m.index!, end: m.index! + m[0].length }));
+  if (!all.length) return null;
+  return all.find((p) => p.start >= from) ?? all[0];
+}

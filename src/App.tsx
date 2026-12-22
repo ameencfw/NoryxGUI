@@ -1,4 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { refreshAccount, useAccount, whenSignedOut } from "@/lib/cloud";
+import { formatDateTime } from "@/lib/format";
+import { startSettingsSync } from "@/lib/settingsSync";
+import { startAutoBackup } from "@/lib/autoBackup";
+import { startUsageStats } from "@/lib/usageStats";
 import { useSettings } from "@/store/settings";
 import { useConnection } from "@/store/connection";
 import { useChat } from "@/store/chat";
@@ -6,7 +11,7 @@ import { useUi } from "@/store/ui";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatView } from "@/components/chat/ChatView";
 import { SetupScreen } from "@/components/setup/SetupScreen";
-import { ConfirmHost, Toaster, toast } from "@/components/feedback";
+import { ConfirmHost, Toaster, confirmDialog, toast } from "@/components/feedback";
 import { ExportHost } from "@/components/chat/ExportDialog";
 import { WhatsNewHost } from "@/components/WhatsNew";
 import { AppBackground, useCustomFonts } from "@/components/AppBackground";
@@ -20,7 +25,7 @@ import { useLightAgentSync } from "@/lib/lightAgent";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { useIdeBridge } from "@/lib/ideBridge";
 import { cx } from "@/components/ui";
-import { t, useT } from "@/i18n";
+import { t, t as translateNow, useT } from "@/i18n";
 import { native } from "@/lib/native";
 import { startDiscordPresence } from "@/store/discord";
 import { checkForUpdates, useUpdater } from "@/store/updater";
@@ -89,6 +94,13 @@ export function useAppearance() {
   const reduceMotion = useSettings((s) => s.reduceMotion);
   const wrapCode = useSettings((s) => s.wrapCode);
   const theme = useSettings((s) => s.theme);
+  const accent = useSettings((s) => s.accent);
+  const palette = useSettings((s) => s.palette);
+  // Both windows: colors follow the settings (the IDE gets them from the main window).
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent;
+    document.documentElement.dataset.palette = palette;
+  }, [accent, palette]);
   useEffect(() => {
     const el = document.documentElement;
     el.classList.remove("font-sm", "font-md", "font-lg");
@@ -163,6 +175,29 @@ export default function App() {
   useEffect(() => startDiscordPresence(), []);
   useEffect(() => startClaudeWatch(), []);
   useEffect(() => startBudgetWatch(), []);
+  // Google Drive belongs to this computer, not the NoryxGUI account, so no sign-in is needed.
+  useEffect(() => startAutoBackup(), []);
+  useEffect(() => {
+    // A session that ends by itself (signed out elsewhere, expired) asks to sign in again.
+    whenSignedOut(() => {
+      void confirmDialog({ title: translateNow("account.signedOutTitle"), body: translateNow("account.signedOutBody"), confirmLabel: translateNow("account.signInAgain") }).then(
+        ({ ok }) => ok && useUi.getState().openSettings("account"),
+      );
+    });
+    void refreshAccount().then(() => {
+      startUsageStats();
+      startSettingsSync();
+      // The Essential role ended: the cloud backup is deleted soon. Say so once per launch.
+      const at = useAccount.getState().backupDeleteAt;
+      if (at) {
+        void confirmDialog({
+          title: translateNow("backup.deleteWarnTitle"),
+          body: translateNow("backup.deleteWarning", { date: formatDateTime(Date.parse(at)) }),
+          confirmLabel: translateNow("backup.openAccount"),
+        }).then(({ ok }) => ok && useUi.getState().openSettings("account"));
+      }
+    });
+  }, []);
   useLiteClass();
   const updateRequired = useUpdateRequired();
 

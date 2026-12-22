@@ -1,10 +1,31 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown } from "@/components/icons";
 import { useT } from "@/i18n";
 import type { AssistantMessage, Message, UserMessage } from "@/lib/opencode/types";
 import { Dialog, Spinner } from "../ui";
 import { MessageRow, isVisible } from "./MessageItem";
+import { editedFiles } from "./ToolCall";
+import { ChatFind } from "./ChatFind";
+import { useUi } from "@/store/ui";
+
+/**
+ * For each user message: the files the AI changed from that message to the end of the
+ * conversation. Restoring that checkpoint undoes exactly these changes.
+ */
+export function checkpointFiles(rows: Message[]): (string[] | undefined)[] {
+  const out: (string[] | undefined)[] = new Array(rows.length);
+  const seen = new Set<string>();
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const m = rows[i];
+    if (m.type === "assistant") {
+      for (const b of m.content) if (b.type === "tool") for (const f of editedFiles(b)) seen.add(f);
+    } else if (m.type === "user" && seen.size) {
+      out[i] = [...seen];
+    }
+  }
+  return out;
+}
 
 function turnTextFor(rows: Message[], i: number): string | undefined {
   const next = rows[i + 1];
@@ -27,6 +48,7 @@ export function MessageList({
   loadingOlder,
   onLoadOlder,
   onEdit,
+  onRestore,
   onRetry,
   footer,
   sessionKey,
@@ -37,6 +59,7 @@ export function MessageList({
   loadingOlder: boolean;
   onLoadOlder: () => void;
   onEdit: (m: UserMessage) => void;
+  onRestore: (m: UserMessage, files: string[]) => void;
   onRetry: () => void;
   footer?: React.ReactNode;
   sessionKey: string;
@@ -47,6 +70,7 @@ export function MessageList({
   const [showJump, setShowJump] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const rows = useMemo(() => messages.filter(isVisible), [messages]);
+  const checkpoints = useMemo(() => checkpointFiles(rows), [rows]);
 
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -100,8 +124,47 @@ export function MessageList({
 
   const items = virtualizer.getVirtualItems();
 
+  // Find in the conversation: Ctrl+F, or a search across conversations that opened this one.
+  const [find, setFind] = useState<string | null>(null);
+  const seed = useUi((s) => s.chatFind);
+  useEffect(() => {
+    if (seed === null) return;
+    setFind(seed);
+    useUi.setState({ chatFind: null });
+  }, [seed, sessionKey]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        const picked = window.getSelection()?.toString().trim() ?? "";
+        setFind(picked && picked.length < 80 && !/\n/.test(picked) ? picked : (f) => f ?? "");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const scrollToRow = useCallback(
+    (i: number) => {
+      atBottom.current = false;
+      virtualizer.scrollToIndex(i, { align: "center" });
+    },
+    [virtualizer],
+  );
+  const visibleKey = items.map((x) => x.key).join(",");
+
   return (
     <div className="relative min-h-0 flex-1">
+      {find !== null && (
+        <ChatFind
+          key={sessionKey}
+          rows={rows}
+          scrollRoot={scrollRef}
+          scrollTo={scrollToRow}
+          visibleKey={visibleKey}
+          initial={find}
+          onClose={() => setFind(null)}
+        />
+      )}
       <div
         ref={scrollRef}
         onScroll={onScroll}
@@ -134,6 +197,8 @@ export function MessageList({
                     busy={busy}
                     turnText={turnTextFor(rows, i)}
                     onEdit={onEdit}
+                    checkpoint={checkpoints[i]}
+                    onRestore={onRestore}
                     onRetry={onRetry}
                     onImage={setLightbox}
                   />

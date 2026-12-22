@@ -5,6 +5,16 @@ import { DEFAULT_SETTINGS, sanitize, type Settings } from "@/store/settings";
  * They are never written to a backup or a profile, and never replaced by one.
  */
 const LOCAL_ONLY = new Set<keyof Settings>([
+  // Sharing usage stats is agreed to on each device, never carried over by a backup.
+  "cloudStats",
+  // Sync itself is switched on per computer.
+  "cloudSync",
+  // Google Drive is connected per computer, so its automatic backups are set up per computer.
+  "driveAuto",
+  // Keyed by folder paths on this computer.
+  "pinned",
+  "driveAutoKeep",
+  "driveAutoChats",
   "onboarded",
   "lastSeenVersion",
   "notesHidden",

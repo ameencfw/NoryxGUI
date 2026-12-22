@@ -21,6 +21,7 @@ import { Button, EmptyState, Spinner, cx } from "../ui";
 import { ModelIcon } from "../ModelIcon";
 import { ClaudeLimits } from "./ClaudeLimits";
 import { BudgetSettings } from "./BudgetSettings";
+import { ModelTrend } from "./ModelTrend";
 
 type Range = "7" | "30" | "all";
 const DAY = 86_400_000;
@@ -162,6 +163,7 @@ export default function UsageTab() {
   const [limits, setLimits] = useState<UsageLimits | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reload, setReload] = useState(0);
 
   const load = useCallback(async () => {
     if (!client) return;
@@ -226,7 +228,7 @@ export default function UsageTab() {
           ))}
         </div>
         <span className="flex-1" />
-        <Button size="sm" variant="ghost" onClick={() => void load()} loading={loading}>
+        <Button size="sm" variant="ghost" onClick={() => (void load(), setReload((n) => n + 1))} loading={loading}>
           <RefreshCw className="size-3.5" />
           {t("usage.refresh")}
         </Button>
@@ -277,6 +279,11 @@ export default function UsageTab() {
           <section>
             <h3 className="mb-3 text-[13px] font-semibold">{t("usage.activity")}</h3>
             <ActivityChart series={series} />
+          </section>
+
+          <section>
+            <h3 className="mb-3 text-[13px] font-semibold">{t("usage.trend")}</h3>
+            <ModelTrend range={range} reload={reload} />
           </section>
 
           {modelRows.length > 0 && (

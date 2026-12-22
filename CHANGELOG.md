@@ -6,6 +6,45 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22 (long-term support)
+
+### Added
+
+- Checkpoints in the chat. A message after which the AI changed files shows a "Checkpoint" chip with the number of files. Restore takes the conversation back to before that message and undoes the AI's file changes since then.
+- @ mentions in the message box. Type @ (or press the @ button) to attach a project file, a folder's file list, or the uncommitted git changes.
+- Saved prompts (Settings → Chat). Use them from the "/" menu in the chat or the command palette in the IDE. Blanks like {{file}}, {{selection}}, {{project}} and {{date}} are filled in, and Tab jumps to the ones left.
+- Replace in files (the arrow next to the search box in the IDE). Every match shows the old and new text, matches can be unticked, and files open in the editor show the change to keep or undo.
+- Split editor in the IDE: Ctrl+\, the split button, Alt+click on a tab, or "Open to the side" in the file tree.
+- Tasks (Source Control in the IDE): start a task on its own git branch in its own folder, then merge it into the main branch or throw it away.
+- Monthly spending limit, and an option to ask before sending once the daily or monthly limit is used up.
+- "Open in browser" in the export dialog, and a share button in the chat header.
+- Account (Settings → Account): sign in with Discord. Keep one cloud backup of your settings, saved prompts, profiles, skills and conversations, and restore it on another computer. A backup password encrypts it on your computer before upload; on the server every backup is encrypted too. To make a new backup, delete the old one first.
+- Backups to Google Drive (your own Drive; NoryxGUI only sees the file it creates) or to a file on your PC, for everyone. NoryxGUI cloud backup is for members with the Essential role in the NoryxGUI Discord server. If the role ends, the cloud backup is kept for 7 days, with a notice in the app and a Discord message, then deleted.
+- Push and Pull in Source Control: ahead/behind counts, "Publish" for a new branch, and Commit & Push (Ctrl+Shift+Enter). Git errors like a failed sign-in or a remote that's ahead are explained.
+- Git history in Source Control: your commits, the files each one changed, and a diff per file. The status bar shows the current branch (click to switch or create one, remote branches included) and who last changed the line under the cursor.
+- Click a change mark next to the line numbers to see what the lines were before and revert just that change. Alt+F5 and Shift+Alt+F5 go to the next and previous change.
+- Merge conflicts: each conflict in the editor gets Keep current, Keep incoming and Keep both buttons. Source Control lists conflicted files on their own, can keep one side of a whole file, and shows Finish merge (or Continue rebase) and Abort while a merge, rebase, cherry-pick or revert is in progress.
+- Stash in Source Control: put your changes aside (new files included), then apply, pop or delete them from the Stashes section, with a diff per file. Switching to a branch that would overwrite your changes offers to stash them first.
+- Automatic Google Drive backups, every day or every week, keeping the newest 3 to 20. Each one can be restored from the list.
+- Usage tab: a chart of cost or tokens per day (per week for all time), split by model.
+- AI review before committing: the shield button next to Commit asks the AI to look over the changes for bugs, leftover debug code and secrets.
+- AI suggestions while typing in the code editor (Settings → Code editor, off by default): gray text after a short pause, Tab accepts, Alt+\ asks right away.
+- "Fix with AI" at the end of a line with an error or warning (or Ctrl+.), and in the hover on a squiggle.
+- Find in the conversation (Ctrl+F), and Ctrl+K search now looks inside the messages of recent conversations too.
+- Pinned context (the bookmark button in the message box): files and a note sent with the first message of every new conversation in that project.
+- The message you're typing is kept per conversation, across switching chats, closing the app or a crash.
+- Settings sync for Essential members: settings and saved prompts stay the same on every computer you sign in on. Changes on two computers are merged, and the later one wins for the same setting.
+- Signing in needs a verified email on the Discord account. It's saved with the account, encrypted, and shown in Settings → Account.
+- Zoom like VS Code: Ctrl+= or Ctrl++ zooms in, Ctrl+- zooms out, Ctrl+0 resets. The app and the code editor each remember their own zoom.
+- Usage stats (opt-in, signed-in users only): tokens and cost per model and feature use, shown in Settings → Account. Only counts are sent, never messages, code or file names.
+
+### Fixed
+
+- "Write the message with AI" in Source Control works again: it uses your chosen model, says when the AI answers with nothing, and includes new files that aren't staged yet.
+- History now shows merge commits when the project is the whole repository.
+
+- In Arabic, code in the IDE now reads left to right.
+
 ## [0.5.1] - 2026-12-13 (long-term support)
 
 A fix release for 0.5.0. Everyone on 0.5.0 gets it automatically.

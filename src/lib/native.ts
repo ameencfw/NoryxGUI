@@ -283,6 +283,9 @@ export const native = {
   /** Asks where to save (native dialog) and writes a .md or .html export. False if cancelled. */
   saveExport: (kind: "md" | "html", fileName: string, contents: string): Promise<boolean> =>
     isNative ? invoke("save_export", { kind, fileName, contents }) : unavailable(),
+  /** Opens an HTML export in the default browser (written to a temporary file). */
+  previewExport: (contents: string): Promise<void> =>
+    isNative ? invoke("preview_export", { contents }) : unavailable(),
   /** Asks where to save a settings backup (.json) and writes it. False if cancelled. */
   exportSettings: (fileName: string, contents: string): Promise<boolean> =>
     isNative ? invoke("settings_export", { fileName, contents }) : unavailable(),

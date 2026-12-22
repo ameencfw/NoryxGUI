@@ -23,6 +23,22 @@ import { isNative } from "@/lib/native";
 const EDIT_TOOL = /(edit|write|patch|apply)/i;
 
 /** What an edit tool changed: from its result, or from its input while it runs. */
+/** Names of the files an edit tool changed (cheap: no diff is built). */
+export function editedFiles(tool: ToolBlock): string[] {
+  if (!EDIT_TOOL.test(tool.name) || tool.state.status === "streaming" || tool.state.status === "error") return [];
+  const files = (tool.state.metadata as { files?: unknown } | undefined)?.files;
+  if (Array.isArray(files)) {
+    const names = files
+      .map((f) => (f && typeof f === "object" ? (f as Record<string, unknown>) : {}))
+      .map((f) => String(f.file ?? f.path ?? f.filePath ?? ""))
+      .filter(Boolean);
+    if (names.length) return names;
+  }
+  const i = tool.state.input as Record<string, unknown>;
+  const one = String(i?.filePath ?? i?.path ?? i?.file ?? "");
+  return one ? [one] : [];
+}
+
 function editDiffs(tool: ToolBlock): FileDiff[] {
   if (!EDIT_TOOL.test(tool.name) || tool.state.status === "streaming" || tool.state.status === "error") return [];
   const fromMeta = filesFromMetadata(tool.state.metadata);

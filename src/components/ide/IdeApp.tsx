@@ -343,7 +343,7 @@ export default function IdeApp() {
         </ActivityButton>
         <ActivityButton
           label={`${t("find.title")} (Ctrl+Shift+F)`}
-          badge="ide.search"
+          badge="ide.replace"
           active={sideView === "search"}
           onClick={() => {
             useEditor.setState({ sideView: sideView === "search" ? null : "search" });
@@ -354,7 +354,7 @@ export default function IdeApp() {
         </ActivityButton>
         <ActivityButton
           label={`${t("scm.title")} (Ctrl+Shift+G)`}
-          badge="ide.scm"
+          badge="ide.tasks"
           active={sideView === "scm"}
           onClick={() => useEditor.setState({ sideView: sideView === "scm" ? null : "scm" })}
         >

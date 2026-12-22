@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
-import { Copy, Download, FileText, Globe, ScrollText } from "@/components/icons";
+import { Copy, Download, ExternalLink, FileText, Globe, ScrollText } from "@/components/icons";
 import { useT, useLanguage, langMeta, type TFunction } from "@/i18n";
 import { useChat } from "@/store/chat";
 import { useConnection } from "@/store/connection";
@@ -30,7 +30,7 @@ export function openExport(sessionId: string) {
 }
 
 /** Every message in a conversation, oldest first (the chat view only keeps recent pages). */
-async function fetchAllMessages(client: OpenCodeClient, id: string): Promise<Message[]> {
+export async function fetchAllMessages(client: OpenCodeClient, id: string): Promise<Message[]> {
   const all: Message[] = [];
   const seen = new Set<string>();
   let cursor: string | undefined;
@@ -48,7 +48,7 @@ async function fetchAllMessages(client: OpenCodeClient, id: string): Promise<Mes
   return all.reverse();
 }
 
-function exportLabels(t: TFunction): ExportInput["labels"] {
+export function exportLabels(t: TFunction): ExportInput["labels"] {
   return {
     you: t("export.you"),
     assistant: t("export.assistant"),
@@ -168,6 +168,12 @@ function ExportDialog({ sessionId, onClose }: { sessionId: string; onClose: () =
       toast(t("export.copied"), "success");
     });
 
+  // Opens the conversation as a web page in the browser, ready to look at, print or send on.
+  const preview = () =>
+    run(async (i) => {
+      await native.previewExport(conversationHtml(i, lang, langMeta(lang).dir));
+    });
+
   const formats: { id: Format; icon: React.ReactNode; label: string; hint: string }[] = [
     { id: "md", icon: <FileText />, label: "Markdown", hint: t("export.mdHint") },
     { id: "html", icon: <Globe />, label: t("export.webPage"), hint: t("export.htmlHint") },
@@ -186,6 +192,10 @@ function ExportDialog({ sessionId, onClose }: { sessionId: string; onClose: () =
           <Button variant="ghost" onClick={() => void copy()} disabled={!messages || busy} className="me-auto">
             <Copy className="size-4" />
             {t("export.copy")}
+          </Button>
+          <Button variant="ghost" onClick={() => void preview()} disabled={!messages || busy}>
+            <ExternalLink className="size-4" />
+            {t("export.openBrowser")}
           </Button>
           <Button onClick={onClose}>{t("common.cancel")}</Button>
           <Button variant="primary" onClick={() => void save()} loading={busy} disabled={!messages}>

@@ -13,11 +13,39 @@ import type { AssistantMessage, PermissionRequest } from "./opencode/types";
 import { isNative } from "./native";
 import { clearPending, takePending } from "./ideLink";
 import { refreshToday, useBudget } from "@/store/budget";
+import { trackFeature } from "./usageStats";
 
 const COMMIT_PROMPT =
   "Write a git commit message for the changes below. Reply with the message only, no quotes and no code fences: " +
   "a short summary line under 72 characters in the imperative mood, then, if the change needs it, a blank line and a few short bullet points. " +
   "Don't use any tools.\n\n";
+
+const REVIEW_PROMPT =
+  "Review the code changes below before they are committed. Look for bugs, mistakes that would break something, " +
+  "security problems, leftover debug code (console.log, print, dbg!, TODO hacks), secrets or keys, and changes that look accidental. " +
+  "Don't use any tools. Reply in Markdown: start with one line saying whether it looks ready to commit, then a short list of " +
+  "findings, most important first, each with the file and line and what to change. If you find nothing worth changing, say so in one line. " +
+  "Skip style nitpicks.\n\n";
+
+/** Reviews the changes about to be committed (staged, or all changes when nothing is staged). */
+async function reviewChanges(root: string): Promise<string> {
+  const diff = await invoke<string>("git_diff", { root });
+  if (!diff.trim()) throw new Error("no changes");
+  const text = (await askOnce(root, REVIEW_PROMPT + diff)).trim();
+  if (!text) throw new Error("the AI sent an empty answer. Try again or pick another model.");
+  return text;
+}
+
+const COMPLETE_PROMPT =
+  "You are a code completion engine. The file is {path}. Write the code that comes right at <CURSOR>. " +
+  "Reply with only the text to insert there: no explanation, no code fences, and don't repeat the code before the cursor. " +
+  "Finish the current line or statement; at most 8 lines. If nothing fits, reply with an empty message. Don't use any tools.\n\n";
+
+/** One inline suggestion for the code editor. */
+async function completeCode(root: string, path: string, before: string, after: string): Promise<string> {
+  const prompt = COMPLETE_PROMPT.replace("{path}", path) + before + "<CURSOR>" + after;
+  return askOnce(root, prompt, 400);
+}
 
 /**
  * Writes a commit message with the connected AI, in a short session that's deleted
@@ -27,8 +55,9 @@ const COMMIT_PROMPT =
 async function writeCommitMessage(root: string): Promise<string> {
   const diff = await invoke<string>("git_diff", { root });
   if (!diff.trim()) throw new Error("no changes");
-  const text = await askOnce(root, COMMIT_PROMPT + diff);
-  return stripFences(text);
+  const text = stripFences(await askOnce(root, COMMIT_PROMPT + diff));
+  if (!text) throw new Error("the AI sent an empty answer. Try again or pick another model.");
+  return text;
 }
 
 /** The text inside a ``` code block, when the whole answer is one; otherwise the answer. */
@@ -42,19 +71,25 @@ export function stripFences(text: string): string {
  * temporary (deleted afterwards, so it isn't in the chat list) and uses the read-only
  * "plan" agent when there is one, so the AI can't change files while answering.
  */
-async function askOnce(root: string, text: string): Promise<string> {
+async function askOnce(root: string, text: string, pollMs = 1200): Promise<string> {
   const client = useConnection.getState().client;
   if (!client) throw new Error("not connected");
   // A project on a server isn't a folder here; the short session runs in the home folder.
   const directory = root.startsWith("ssh://") ? await homeDir() : root;
   const agents = await client.listAgents(directory).catch(() => []);
   const plan = agents.find((a) => a.name === "plan" || a.id === "plan");
-  const session = await client.createSession({ directory, agent: plan?.name });
+  // The same model a new chat would use; without one some setups have nothing to answer with.
+  const model = useSettings.getState().defaultModel ?? useConnection.getState().defaultModel ?? undefined;
+  const session = await client.createSession({
+    directory,
+    agent: plan?.name,
+    model: model ? { providerID: model.providerID, id: model.id } : undefined,
+  });
   try {
     await client.prompt(session.id, { text });
     const started = Date.now();
     while (Date.now() - started < 110_000) {
-      await new Promise((r) => setTimeout(r, 1200));
+      await new Promise((r) => setTimeout(r, pollMs));
       const { data } = await client.listMessages(session.id, { limit: 5 });
       const reply = data.find((m): m is AssistantMessage => m.type === "assistant");
       if (reply?.error) throw new Error(reply.error.message ?? "error");
@@ -77,7 +112,7 @@ async function askOnce(root: string, text: string): Promise<string> {
 export function editorSettings(s: object): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(s)) {
-    if (k.startsWith("editor") || k.startsWith("terminal") || ["theme", "accent", "fontCode", "fontCodeFile", "language", "bgImage", "bgFit"].includes(k)) out[k] = v;
+    if (k.startsWith("editor") || k.startsWith("terminal") || ["theme", "accent", "palette", "fontCode", "fontCodeFile", "language", "bgImage", "bgFit", "prompts"].includes(k)) out[k] = v;
   }
   return out;
 }
@@ -150,15 +185,15 @@ export function useIdeBridge() {
     };
   }, []);
 
-  // The IDE asks for a commit message; the answer goes back to it by request id.
+  // The IDE asks for a commit message or a review; the answer goes back to it by request id.
   useEffect(() => {
     if (!isNative) return;
     let off: (() => void) | undefined;
     let live = true;
-    void listen<{ id: string; root: string }>("ide-commit-message", (e) => {
-      const { id, root } = e.payload ?? {};
+    void listen<{ id: string; root: string; kind?: string }>("ide-commit-message", (e) => {
+      const { id, root, kind } = e.payload ?? {};
       if (typeof id !== "string" || typeof root !== "string") return;
-      writeCommitMessage(root)
+      (kind === "review" ? reviewChanges(root) : writeCommitMessage(root))
         .then((text) => emitTo("ide", "ide-commit-result", { id, text }))
         .catch((err) => emitTo("ide", "ide-commit-result", { id, error: String(err?.message ?? err) }))
         .catch(() => {});
@@ -238,6 +273,71 @@ export function useIdeBridge() {
         if (allowed && k in cur && typeof v === typeof cur[k] && typeof v !== "object") patch[k] = v;
       }
       if (Object.keys(patch).length) useSettings.getState().set(patch as Partial<typeof cur>);
+    }).then((u) => {
+      if (live) off = u;
+      else u();
+    });
+    return () => {
+      live = false;
+      off?.();
+    };
+  }, []);
+
+  // Inline suggestions in the code editor (Settings → Code editor → AI suggestions while typing).
+  useEffect(() => {
+    if (!isNative) return;
+    let off: (() => void) | undefined;
+    let live = true;
+    void listen<{ id: string; root: string; path: string; before: string; after: string }>("ide-complete", (e) => {
+      const { id, root, path, before, after } = e.payload ?? {};
+      if (typeof id !== "string" || typeof root !== "string" || typeof before !== "string" || typeof after !== "string") return;
+      completeCode(root, String(path ?? ""), before.slice(-4000), after.slice(0, 1500))
+        .then((text) => emitTo("ide", "ide-complete-result", { id, text }))
+        .catch((err) => emitTo("ide", "ide-complete-result", { id, error: String(err?.message ?? err) }))
+        .catch(() => {});
+    }).then((u) => {
+      if (live) off = u;
+      else u();
+    });
+    return () => {
+      live = false;
+      off?.();
+    };
+  }, []);
+
+  // Feature counts from the IDE (kept only when the user shares usage stats).
+  useEffect(() => {
+    if (!isNative) return;
+    let off: (() => void) | undefined;
+    let live = true;
+    void listen<unknown>("ide-track", (e) => {
+      if (typeof e.payload === "string") trackFeature(`ide.${e.payload}`);
+    }).then((u) => {
+      if (live) off = u;
+      else u();
+    });
+    return () => {
+      live = false;
+      off?.();
+    };
+  }, []);
+
+  // Tasks (Source Control in the IDE): switch to a task's folder or back to the main one.
+  // A finished task's folder is gone, so it leaves the project list. Only folders inside a
+  // "<repo>.tasks" folder can be removed this way.
+  useEffect(() => {
+    if (!isNative) return;
+    let off: (() => void) | undefined;
+    let live = true;
+    void listen<{ open?: unknown; forget?: unknown }>("ide-task-switch", (e) => {
+      const { open, forget } = e.payload ?? {};
+      const s = useSettings.getState();
+      if (typeof forget === "string" && /\.tasks[\\/][^\\/]+$/.test(forget)) s.removeProject(forget);
+      if (typeof open === "string" && open.length < 1000) {
+        s.addProject(open);
+        useChat.getState().newConversation();
+        if (useConnection.getState().phase === "ready") void useConnection.getState().refreshCatalog();
+      }
     }).then((u) => {
       if (live) off = u;
       else u();

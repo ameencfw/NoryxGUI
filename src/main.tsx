@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import IdeSplash from "./components/ide/IdeSplash";
 import "./styles.css";
+import { startZoom } from "./lib/zoom";
+import { toast } from "./components/feedback";
+import { t } from "./i18n";
 
 // The code editor runs in a second window ("ide") built from the same page.
 const isIde =
@@ -10,6 +13,9 @@ const isIde =
   (window as unknown as { __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label?: string } } } }).__TAURI_INTERNALS__?.metadata
     ?.currentWindow?.label === "ide";
 const IdeApp = lazy(() => import("./components/ide/IdeApp"));
+
+// Ctrl+= / Ctrl+- / Ctrl+0 zoom this window, like VS Code.
+startZoom(isIde ? "ide" : "main", (percent) => toast(t("common.zoom", { percent }), "info"));
 
 
 /** Shows what went wrong instead of a blank window if rendering fails. */

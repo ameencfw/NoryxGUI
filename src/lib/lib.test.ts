@@ -3,7 +3,7 @@ import { SseParser } from "./opencode/events";
 import { classify } from "./attachments";
 import { compareVersions } from "./version";
 import { loadLanguage, translate } from "@/i18n";
-import { renderMarkdown } from "./markdown";
+import { highlight, renderMarkdown } from "./markdown";
 import { sanitize, DEFAULT_SETTINGS } from "@/store/settings";
 
 describe("SseParser", () => {
@@ -148,5 +148,13 @@ describe("model icons", () => {
     expect(modelGlyph({ id: "solo-model", providerID: "someone" })).not.toBe(SiOpencode);
     // "pro" and "nemo" must not be mistaken for OpenAI's o-series
     expect(modelGlyph({ id: "foo-pro", providerID: "x-ai-lab" })).not.toBe(RiOpenaiFill);
+  });
+});
+
+describe("code colors like VS Code", () => {
+  it("marks control-flow keywords apart from the others", () => {
+    const html = highlight(['import { a } from "b";', "if (x) return 1;", "const y = 2;"].join("\n"), "ts");
+    for (const w of ["import", "from", "if", "return"]) expect(html).toContain(`<span class="hljs-keyword hljs-control">${w}</span>`);
+    expect(html).toContain('<span class="hljs-keyword">const</span>');
   });
 });

@@ -2,8 +2,21 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
 import {
+  Archive,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
+  Clock,
+  Pulse,
+  RefreshCw,
+  AtSign,
+  CloudIcon,
+  Columns,
+  ListChecks,
+  MessageSquare,
+  RotateCcw,
+  Search,
+  Share,
   Brush,
   Cost,
   ImagePlus,
@@ -75,6 +88,19 @@ const ICONS: Record<NoteIcon, Icon> = {
   link: ExternalLink,
   image: ImagePlus,
   coin: Cost,
+  cloud: CloudIcon,
+  restore: RotateCcw,
+  at: AtSign,
+  prompt: MessageSquare,
+  columns: Columns,
+  replace: Search,
+  tasks: ListChecks,
+  share: Share,
+  push: ArrowUp,
+  history: Clock,
+  drive: Archive,
+  sync: RefreshCw,
+  chart: Pulse,
 };
 
 const VERSIONS = Object.keys(RELEASE_NOTES);

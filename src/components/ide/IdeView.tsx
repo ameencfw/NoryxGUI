@@ -2,12 +2,13 @@
 // switches to Code, so the chat-only app doesn't carry the editor.
 
 import { UsageStatus } from "./UsageStatus";
+import { BlameStatus, BranchStatus } from "./GitStatus";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTerminal } from "@/store/terminal";
 import { LanguageDescription } from "@codemirror/language";
 import { EditorView } from "@codemirror/view";
 import { languages } from "@codemirror/language-data";
-import { useT } from "@/i18n";
+import { t, useT } from "@/i18n";
 import { useEditor, type Tab } from "@/store/editor";
 import { useSettings } from "@/store/settings";
 import { ws, baseName, parentOf, fuzzyScore } from "@/lib/workspace";
@@ -20,6 +21,7 @@ import {
   AlertTriangle,
   Check,
   ChevronRight,
+  Columns,
   Eye,
   ExternalLink,
   FilePen,
@@ -40,7 +42,63 @@ import { FileIcon } from "./FileIcon";
 import { startCreate } from "./Explorer";
 import { askAboutSelection } from "./ask";
 
+import { ideTrack } from "@/lib/ideTrack";
+import { NewBadge } from "../NewBadge";
+
 const CodeEditor = lazy(() => import("./CodeEditor"));
+const SideEditor = lazy(() => import("./CodeEditor").then((m) => ({ default: m.SideEditor })));
+
+/** Ctrl+\ or the toolbar: split the editor (or close the split). */
+function toggleSplit() {
+  const ed = useEditor.getState();
+  if (ed.split) {
+    ed.closeSplit();
+    return;
+  }
+  const other = ed.tabs.find((x) => x.path !== ed.active && x.kind === "text");
+  if (other) {
+    ideTrack("split");
+    void ed.openToSide(other.path);
+  }
+  else toast(t("split.needTwo"), "info");
+}
+
+/** The right half of a split editor: the file's name, a close button and the editor. */
+function SidePane({ path }: { path: string }) {
+  const tr = useT();
+  const tab = useEditor((s) => s.tabs.find((x) => x.path === path));
+  if (!tab || tab.kind !== "text") return null;
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col border-s border-border">
+      <div className="ide-breadcrumbs flex h-[22px] shrink-0 items-center gap-1.5 px-3 text-[12px]">
+        <FileIcon name={baseName(path)} />
+        <button
+          type="button"
+          className="min-w-0 truncate hover:underline"
+          title={tr("split.moveLeft")}
+          onClick={() => useEditor.getState().activate(path)}
+          dir="auto"
+        >
+          {path}
+        </button>
+        {tab.dirty && <span className="size-2 shrink-0 rounded-full bg-current opacity-70" aria-label={tr("ide.unsaved")} />}
+        <span className="flex-1" />
+        <button
+          type="button"
+          aria-label={tr("split.close")}
+          title={tr("split.close")}
+          onClick={() => useEditor.getState().closeSplit()}
+          className="grid size-5 place-items-center rounded hover:bg-hover"
+        >
+          <X className="size-3.5" />
+        </button>
+      </div>
+      <div className="relative min-h-0 flex-1">
+        <SideEditor path={path} readOnly={tab.readOnly} />
+      </div>
+    </div>
+  );
+}
 
 /** "app.ts", or "src/app.ts" when another open tab has the same name. */
 function tabLabel(tab: Tab, tabs: Tab[]) {
@@ -84,7 +142,10 @@ function Tabs() {
             aria-selected={on}
             data-active={on}
             title={tab.path}
-            onClick={() => useEditor.getState().activate(tab.path)}
+            onClick={(e) => {
+              if (e.altKey) void useEditor.getState().openToSide(tab.path);
+              else useEditor.getState().activate(tab.path);
+            }}
             onAuxClick={(e) => e.button === 1 && void closeTab(tab.path, t)}
             className={cx("ide-tab group relative flex shrink-0 cursor-pointer items-center gap-1.5 ps-2.5 pe-1 text-[13px] select-none", on && "ide-tab-active")}
           >
@@ -366,6 +427,7 @@ function StatusBar({ tab }: { tab: Tab | undefined }) {
   return (
     <div className="ide-status flex h-[22px] shrink-0 items-center px-2 text-[12px] tabular-nums">
       <RemoteBadge />
+      <BranchStatus />
       {tab?.saving && (
         <span className={item}>
           <Spinner className="size-3" />
@@ -376,6 +438,7 @@ function StatusBar({ tab }: { tab: Tab | undefined }) {
       <UsageStatus />
       {tab?.kind === "text" && (
         <>
+          <BlameStatus tab={tab} />
           <span className={item}>
             {t("ide.position", { line: cursor.line, col: cursor.col })}
             {cursor.selected > 0 && ` (${t("ide.selected", { count: cursor.selected })})`}
@@ -573,6 +636,7 @@ export default function IdeView() {
   const boxRef = useRef<HTMLDivElement>(null);
   const termMax = useTerminal((s) => s.open && s.maximized);
   const diff = useEditor((s) => s.diff);
+  const split = useEditor((s) => s.split);
   // Files whose Markdown preview is open beside them.
   const [previews, setPreviews] = useState<Set<string>>(new Set());
   const preview = !!tab && tab.kind === "text" && isMarkdown(tab.path) && previews.has(tab.path);
@@ -629,6 +693,9 @@ export default function IdeView() {
       } else if (k === "v" && e.shiftKey && ed.active && isMarkdown(ed.active)) {
         e.preventDefault();
         togglePreview(ed.active);
+      } else if (e.key === "\\" && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        toggleSplit();
       } else if (k === "s" && e.altKey) {
         e.preventDefault();
         void ed.saveAll().catch((err) => toast(String(err), "error"));
@@ -659,6 +726,18 @@ export default function IdeView() {
                 <Eye className="size-3.5" />
               </IconButton>
             )}
+            <span className="relative">
+              <IconButton
+                size="sm"
+                label={`${split ? t("split.close") : t("split.open")} (Ctrl+\\)`}
+                aria-pressed={!!split}
+                disabled={!split && tabs.filter((x) => x.kind === "text").length < 2}
+                onClick={toggleSplit}
+              >
+                <Columns className="size-3.5" />
+              </IconButton>
+              <NewBadge id="ide.split" corner />
+            </span>
             <IconButton
               size="sm"
               label={`${t("ide.askAi")} (Ctrl+L)`}
@@ -685,7 +764,7 @@ export default function IdeView() {
                 </div>
               }
             >
-              <DiffView key={`${diff.path}:${diff.staged}`} path={diff.path} staged={diff.staged} />
+              <DiffView key={`${diff.path}:${diff.staged}:${diff.commit?.hash ?? ""}`} path={diff.path} staged={diff.staged} commit={diff.commit} />
             </Suspense>
           ) : !tab ? (
             <Welcome />
@@ -702,6 +781,7 @@ export default function IdeView() {
                   <CodeEditor path={tab.path} readOnly={tab.readOnly} />
                   <InlineAsk path={tab.path} />
                 </div>
+                {split && !preview && split !== tab.path && <SidePane path={split} />}
                 {preview && (
                   <div className="ide-md-preview min-h-0 w-1/2 overflow-y-auto border-s border-border">
                     <MarkdownPreview path={tab.path} />

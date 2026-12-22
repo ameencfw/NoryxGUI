@@ -14,7 +14,8 @@
     "save": "保存",
     "saved": "保存しました",
     "search": "検索",
-    "noMatches": "一致なし"
+    "noMatches": "一致なし",
+    "zoom": "ズーム: {percent}%"
   },
   "time": {
     "justNow": "たった今"
@@ -227,7 +228,9 @@
   "search": {
     "title": "検索",
     "placeholder": "会話や操作を検索…",
-    "noResults": "結果がありません"
+    "noResults": "結果がありません",
+    "inMessages": "メッセージ内",
+    "searchingMessages": "メッセージを検索中…"
   },
   "install": {
     "title": "OpenCode が必要です",
@@ -376,7 +379,8 @@
       "customize": "カスタマイズ",
       "privacy": "プライバシーとセキュリティ",
       "local": "ローカルモデル",
-      "editor": "エディター"
+      "editor": "エディター",
+      "account": "アカウント"
     },
     "appearance": "外観",
     "language": "言語",
@@ -572,7 +576,8 @@
     "skills": "スキル",
     "runsCommand": "/{name} を実行",
     "removeSkill": "{name} を削除",
-    "open": "コマンドとスキル"
+    "open": "コマンドとスキル",
+    "prompts": "保存したプロンプト"
   },
   "discord": {
     "status": {
@@ -764,7 +769,15 @@
     "monthly": "今月",
     "budget": "予算: {limit} 中 {spent}",
     "resets": "{time} にリセット",
-    "note": "このコンピューターの OpenCode に保存された会話から集計しています。請求の正確な情報はプロバイダーのダッシュボードを確認してください。"
+    "note": "このコンピューターの OpenCode に保存された会話から集計しています。請求の正確な情報はプロバイダーのダッシュボードを確認してください。",
+    "trend": "モデル別の推移",
+    "trendDaily": "日ごと",
+    "trendWeekly": "週ごと",
+    "trendMetric": "表示",
+    "trendLabel": "モデル別の使用量 (バー {count} 本)",
+    "trendEmpty": "この期間の使用はありません。",
+    "otherModels": "その他のモデル",
+    "weekOf": "{date} の週"
   },
   "updater": {
     "title": "アップデート",
@@ -847,7 +860,14 @@
     "scanHint": "このコンピューターのフォントを上のリストに表示します。",
     "scanned_one": "インストール済みフォントが {count} 個見つかりました。",
     "scanned_other": "インストール済みフォントが {count} 個見つかりました。",
-    "scanUnavailable": "フォント一覧を読み込めませんでした。フォント名を入力してください。"
+    "scanUnavailable": "フォント一覧を読み込めませんでした。フォント名を入力してください。",
+    "palette": "アプリの配色",
+    "paletteHint": "アプリ全体の配色です。VS Code の配色はライト・ダークとも VS Code と Antigravity にそのまま合わせ、アクセントカラーも含まれます。",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "会話をエクスポート",
@@ -872,7 +892,8 @@
     "failed": "エクスポートに失敗しました: {error}",
     "messages_other": "{count} 件のメッセージ",
     "redact": "キーとパスワードを隠す",
-    "redactHint": "API キー、トークン、パスワードを •••••• に置き換えます。"
+    "redactHint": "API キー、トークン、パスワードを •••••• に置き換えます。",
+    "openBrowser": "ブラウザーで開く"
   },
   "budget": {
     "title": "支出アラート",
@@ -890,6 +911,21 @@
     "day": {
       "near": "今日の支出が {spent} になり、1 日の上限 {limit} に近づいています。",
       "over": "今日の支出が {spent} になり、1 日の上限 {limit} を超えました。"
+    },
+    "monthLimit": "月の上限",
+    "monthLimitHint": "今月の支出がこの金額を超えたら警告します。",
+    "block": "上限を超えたら送信前に確認",
+    "blockHint": "1 日または 1 か月の上限に達したら、新しいメッセージのたびに確認します。",
+    "thisMonth": "今月",
+    "month": {
+      "near": "今月の支出は {spent} で、月の上限 {limit} に近づいています。",
+      "over": "今月の支出は {spent} で、月の上限 {limit} を超えています。"
+    },
+    "stop": {
+      "dayTitle": "1 日の上限に達しました",
+      "monthTitle": "月の上限に達しました",
+      "body": "上限 {limit} のうち {spent} を使いました。それでもこのメッセージを送信しますか？",
+      "send": "それでも送信"
     }
   },
   "native": {
@@ -919,7 +955,9 @@
     "ctxBody": "すべてのモデルで {size} のコンテキストウィンドウを使い、Ollama を今すぐ再起動します。ウィンドウが大きいほどメモリを使います。\n\nWindows アカウントに OLLAMA_CONTEXT_LENGTH を保存します。",
     "apply": "適用",
     "saveSettings": "設定を保存",
-    "openSettings": "設定のバックアップを開く"
+    "openSettings": "設定のバックアップを開く",
+    "saveBackup": "NoryxGUI のバックアップを保存",
+    "openBackup": "NoryxGUI のバックアップを開く"
   },
   "links": {
     "title": "{host} へのリンクを開きますか?",
@@ -1084,6 +1122,76 @@
       "lite": {
         "title": "遅いコンピューターでも軽く",
         "body": "ライトモードは効果をオフにし、応答の再描画を減らします。性能の低いハードウェアでは自動でオンになります。"
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "NoryxGUI アカウント",
+        "body": "Discord でサインインしてバックアップと同期を使えます。Discord サーバーの Essential メンバーは暗号化されたクラウドバックアップを使え、誰でも自分の Google ドライブやファイルにバックアップできます。バックアップのパスワードを付ければ、ほかの誰にも読めません。"
+      },
+      "checkpoint": {
+        "title": "どのメッセージにも戻れる",
+        "body": "送ったメッセージはすべてチェックポイントです。下の「復元」を押すと、それ以降の AI のファイル変更を取り消し、メッセージを編集・再送できる状態に戻します。"
+      },
+      "mentions": {
+        "title": "@ でファイルを指定",
+        "body": "チャットで @ と入力して、ファイル、フォルダー全体、未コミットの git diff を添付できます。AI は選んだものだけを読みます。"
+      },
+      "prompts": {
+        "title": "保存したプロンプト",
+        "body": "よく送るメッセージを、開いているファイル・選択範囲・プロジェクトの空欄付きで保存できます。チャットの / や IDE のコマンドパレットから使えます。"
+      },
+      "split": {
+        "title": "2つのファイルを並べて",
+        "body": "Ctrl+\\ またはファイルを Alt+クリックしてエディターを分割。左右で別々にスクロールでき、AI の編集は両方に表示されます。"
+      },
+      "replace": {
+        "title": "プレビュー付きでファイル内を置換",
+        "body": "検索して新しいテキストを入力すると、保存する前にすべての変更が取り消し線と追加で表示されます。残したい一致はチェックを外せます。"
+      },
+      "tasks": {
+        "title": "タスクごとにブランチを",
+        "body": "ソース管理からタスクを始めると、NoryxGUI が専用のブランチとフォルダーを用意します。アイデアを試して、メインの作業に触れずにマージまたは破棄できます。"
+      },
+      "limits": {
+        "title": "止められる月間上限",
+        "body": "1日の上限に加えて月間の支出上限を設定できます。ブロックをオンにすると、超えたときに送信前に確認します。"
+      },
+      "share": {
+        "title": "会話を共有",
+        "body": "チャットを Web ページとして書き出し、すぐにブラウザーで開けます。必要ならファイルパスやキーを先に隠せます。"
+      },
+      "drive": {
+        "title": "自分の Google ドライブにバックアップ",
+        "body": "Google アカウントをつなぎ、自分のドライブにバックアップします。NoryxGUI が見られるのは自分で作ったファイルだけです。自動バックアップをオンにすると、毎日か毎週新しいコピーを作り、最新の数件を残します。"
+      },
+      "sync": {
+        "title": "どこでも同じ設定",
+        "body": "Essential メンバーは、サインインしたすべてのコンピューターで設定と保存したプロンプトを同期できます。1 台で変えると、ほかのコンピューターにも反映されます。"
+      },
+      "push": {
+        "title": "プッシュとプル",
+        "body": "ソース管理に、何コミット先行・遅れているかが表示されます。プッシュ、プル、または Ctrl+Shift+Enter でコミットとプッシュを一度に。新しいブランチはワンクリックで公開できます。"
+      },
+      "history": {
+        "title": "履歴、ブランチ、blame",
+        "body": "すべてのコミットと変更されたファイルを、ファイルごとの差分付きで見られます。ステータスバーからブランチを切り替え・作成でき、カーソル行を最後に変更した人もわかります。"
+      },
+      "conflicts": {
+        "title": "マージの競合とスタッシュ",
+        "body": "競合にはエディター内に「現在の変更を残す」「受信した変更を残す」「両方残す」ボタンが付き、その後「マージを完了」か「中止」を選べます。ブランチを切り替えるときは変更をスタッシュし、あとで戻せます。"
+      },
+      "peek": {
+        "title": "行の元の内容を見る",
+        "body": "行番号の横の変更マークをクリックすると、元の行を見て、その変更だけを元に戻せます。Alt+F5 で次の変更へ移動します。"
+      },
+      "trend": {
+        "title": "モデル別のコストを日ごとに",
+        "body": "使用状況タブに、日ごとのコストまたはトークンがモデル別に表示され、何にお金がかかっているかがわかります。"
+      },
+      "colors": {
+        "title": "VS Code の配色",
+        "body": "カスタマイズで VS Code 2026 か VS Code Modern (Antigravity) を選ぶと、アプリ全体が VS Code の配色になり、コードも VS Code の構文の色になります。"
       }
     },
     "v050": {
@@ -1312,7 +1420,9 @@
       "strength": "覆う強さ",
       "strengthHint": "エディターの色が画像をどれだけ覆うか。高いほどコードが読みやすくなります。",
       "blur": "ぼかし"
-    }
+    },
+    "aiComplete": "入力中の AI 候補",
+    "aiCompleteHint": "少し手を止めると灰色の候補が出ます。Tab で確定、Esc で消去、Alt+\\ ですぐに要求します。候補のたびにモデルへのリクエストになるため、トークンがかかる場合があります。"
   },
   "terminal": {
     "title": "ターミナル",
@@ -1372,7 +1482,29 @@
     "changes": "変更",
     "noDiff": "このファイルは比較できません。",
     "diffStaged": "(ステージ済み)",
-    "diffWorking": "(作業ツリー)"
+    "diffWorking": "(作業ツリー)",
+    "commitPush": "コミットしてプッシュ",
+    "noRemote": "リモートがまだありません。プッシュするにはターミナルで追加してください: git remote add origin <url>",
+    "publish": "{remote} に公開",
+    "pull": "プル",
+    "push": "プッシュ",
+    "pullHint": "{remote} からプルするコミット: {count}",
+    "pushHint": "{remote} へプッシュするコミット: {count}",
+    "fetch": "新しいコミットを確認",
+    "pushed": "{remote} にプッシュしました。",
+    "pulled": "最新のコミットをプルしました。",
+    "err": {
+      "auth": "Git がリモートにサインインできませんでした。ターミナルの git (または Git Credential Manager のウィンドウ) で一度サインインしてから、もう一度お試しください。",
+      "behind": "リモートにまだ手元にないコミットがあります。先にプルしてからプッシュしてください。",
+      "conflict": "プルでマージの競合が起きました。C の付いたファイルを直してステージし、コミットしてください。",
+      "dirty": "ここでの変更の一部が上書きされます。先にコミットするか破棄してください。",
+      "offline": "リモートに接続できませんでした。インターネット接続を確認してください。",
+      "no-remote": "このリポジトリにはプッシュ先のリモートがありません。",
+      "detached": "ブランチ上にいないため、プッシュするものがありません。",
+      "timeout": "Git の処理に時間がかかりすぎたため停止しました。",
+      "no-upstream": "このブランチはまだリモートにありません。先に公開してください。",
+      "no-git": "Git がインストールされていません。"
+    }
   },
   "run": {
     "title": "実行",
@@ -1484,5 +1616,375 @@
     "today": "今日 {spent}",
     "ofLimit": "今日 {spent} / {limit}",
     "hint": "今日の AI 利用額。クリックで使用状況を開きます。"
+  },
+  "checkpoint": {
+    "label": "チェックポイント",
+    "files": "変更されたファイル: {count}",
+    "restore": "復元",
+    "hint": "このメッセージの前に戻り、それ以降に AI が行ったファイル変更を元に戻します。ファイル: {count}",
+    "title": "このチェックポイントを復元しますか？",
+    "body": "会話はこのメッセージの前に戻り、それ以降の AI によるこれらのファイルへの変更は元に戻されます。ファイル: {count}",
+    "more": "ほかのファイル: {count}",
+    "done": "復元しました。メッセージは入力欄に戻っているので、編集して送り直せます。"
+  },
+  "mention": {
+    "files": "ファイル",
+    "folders": "フォルダー",
+    "git": "Git",
+    "gitHint": "未コミットの変更 (git diff)",
+    "button": "ファイルを指定 (@)",
+    "notText": "{name} は添付できません: テキストファイルでも画像でもありません。",
+    "noChanges": "未コミットの変更はありません。",
+    "failed": "{name} を添付できませんでした",
+    "folderListing": "{name}/ のファイル (合計: {count}):"
+  },
+  "prompts": {
+    "title": "保存したプロンプト",
+    "hint": "何度も使えるメッセージです。チャットで / を入力するか、IDE のコマンドパレット (Ctrl+Shift+P) から使えます。チャットでは Tab で次の空欄に移動します。",
+    "name": "名前",
+    "namePlaceholder": "変更をレビューして",
+    "text": "メッセージ",
+    "textPlaceholder": "メッセージを書きます。下の空欄をクリックすると追加されます。",
+    "vars": "自動で埋まる空欄:",
+    "var": {
+      "input": "チャットでプロンプト名の後に入力したテキスト",
+      "file": "IDE で開いているファイル",
+      "selection": "IDE で選択中のコード (またはファイル全体)",
+      "language": "ファイルの言語",
+      "project": "プロジェクト名",
+      "date": "今日の日付"
+    },
+    "edit": "プロンプトを編集",
+    "delete": "プロンプトを削除",
+    "deleteTitle": "「{name}」を削除しますか？",
+    "add": "プロンプトを追加",
+    "attached": "({name} として添付)"
+  },
+  "replace": {
+    "toggle": "置換",
+    "placeholder": "置換",
+    "all": "すべて置換",
+    "allCount": "置換 ({count})",
+    "confirmTitle": "ファイル内で置換しますか？",
+    "confirmBody": "「{text}」を「{replace}」に置換します。一致: {count}、ファイル: {files}。エディターで開いているファイルは変更を残すか戻すか選べます。それ以外のファイルはすぐに保存されます。",
+    "done": "置換: {count}、ファイル: {files}。",
+    "review": "確認するファイル: {count}。それぞれの変更を残すか戻してください。",
+    "skipped": "スキップ (ファイルが変更されたか確認中): {count}。",
+    "includeFile": "{name} で置換",
+    "includeMatch": "{line} 行目で置換"
+  },
+  "split": {
+    "needTwo": "先に別のファイルを開いてから、エディターを分割してください。",
+    "moveLeft": "左側に表示",
+    "close": "分割を閉じる",
+    "open": "エディターを分割",
+    "openToSide": "横に開く"
+  },
+  "tasks": {
+    "title": "タスク",
+    "new": "新しいタスク",
+    "created": "タスク「{name}」をブランチ {branch} で開始しました。",
+    "exists": "この名前のタスクはすでにあります。",
+    "badName": "名前には英字か数字を使ってください。",
+    "failed": "タスクに失敗しました: {error}",
+    "mergeTitle": "「{name}」をマージしますか？",
+    "mergeBody": "まず未コミットの変更をコミットします (ファイル: {changes})。その後 {branch} をメインのブランチにマージし、タスクのフォルダーを削除します。",
+    "merge": "マージ",
+    "discardTitle": "「{name}」を破棄しますか？",
+    "discardBody": "タスクのフォルダーとブランチ {branch} を、すべての変更ごと削除します。元に戻せません。",
+    "discard": "破棄",
+    "commitMessage": "タスク: {name}",
+    "merged": "「{name}」をマージしました。",
+    "discarded": "「{name}」を破棄しました。",
+    "conflict": "競合があるため「{name}」をマージできませんでした。何も変更されていません。タスク内で解決してからやり直してください。",
+    "mergedNotRemoved": "「{name}」はマージされましたが、フォルダーがまだ使われています。中で開いているターミナルを閉じてから、破棄を押して片付けてください。",
+    "inTask": "タスク「{name}」で作業中",
+    "namePlaceholder": "タスク名 (例: fix-login)",
+    "name": "タスク名",
+    "start": "開始",
+    "empty": "変更を専用のブランチとフォルダーで進め、あとでマージするか破棄できます。",
+    "status": "変更: {changes} · コミット: {commits}",
+    "open": "タスクを開く",
+    "backToMain": "メインのプロジェクトに戻る"
+  },
+  "account": {
+    "title": "アカウント",
+    "hint": "Discord でサインインすると、設定のクラウドバックアップを 1 つ保存でき、希望すれば使用状況の統計も共有できます。NoryxGUI が Discord のパスワードを見ることはありません。",
+    "signIn": "Discord でサインイン",
+    "waiting": "ブラウザーでサインインを完了してから、ここに戻ってください。",
+    "timeout": "サインインに時間がかかりすぎました。もう一度お試しください。",
+    "failed": "アカウント操作に失敗しました: {error}",
+    "signOut": "サインアウト",
+    "signOutAll": "すべてのデバイスからサインアウト",
+    "delete": "アカウントを削除",
+    "deleteTitle": "NoryxGUI アカウントを削除しますか？",
+    "deleteBody": "クラウドバックアップ、使用状況の統計、サインイン情報がサーバーから削除されます。元に戻せません。このコンピューター上のファイルと設定は残ります。",
+    "deleted": "アカウントを削除しました。",
+    "emailNote": "確認済みの Discord メールアドレスはアカウントに (暗号化して) 保存され、サインインに必要です。",
+    "noEmail": "Discord アカウントに確認済みのメールアドレスがありません。Discord の (ユーザー設定 → マイアカウント) でメールを追加して確認してから、もう一度サインインしてください。",
+    "signedIn": "{name} としてサインインしました。",
+    "failedTitle": "サインインが完了しませんでした",
+    "tryAgain": "もう一度サインイン",
+    "signedOutTitle": "サインアウトされました",
+    "signedOutBody": "NoryxGUI アカウントのセッションが終了しました。クラウドバックアップと統計を使い続けるには、もう一度サインインしてください。",
+    "signInAgain": "もう一度サインイン"
+  },
+  "backup": {
+    "title": "バックアップ",
+    "hint": "設定、保存したプロンプト、スキル、会話を別のパソコンに移せます。",
+    "include": {
+      "settings": "設定、保存したプロンプト、プロファイル",
+      "skills": "インストール済みのスキル",
+      "conversations": "会話"
+    },
+    "password": "バックアップのパスワード (任意)",
+    "password2": "パスワードをもう一度入力",
+    "passwordHint": "パスワードを付けると、バックアップはどこかに保存される前にこのパソコンで暗号化され、他の人は読めません。忘れるとバックアップは開けません。",
+    "passwordMismatch": "パスワードが一致しません。",
+    "create": "バックアップを保存",
+    "packingSkills": "スキルをまとめています…",
+    "packingChats": "会話をまとめています…",
+    "needServer": "会話のバックアップには OpenCode の起動が必要です。",
+    "encrypting": "暗号化しています…",
+    "packing": "圧縮しています…",
+    "tooLarge": "バックアップは {size} で、上限の {max} を超えています。会話を外してもう一度お試しください。",
+    "uploading": "アップロードしています…",
+    "saved": "バックアップを保存しました。",
+    "exists": "すでにバックアップがあります。新しく作るには先に削除してください。",
+    "failed": "バックアップに失敗しました: {error}",
+    "restoreTitle": "このバックアップを復元しますか？",
+    "restoreBody": "ここの設定はバックアップの設定に置き換わります。まだないスキルは追加されます。会話は Documents\\NoryxGUI に Markdown ファイルとして保存されます。",
+    "restore": "復元",
+    "downloading": "ダウンロードしています…",
+    "unpacking": "展開しています…",
+    "part": {
+      "settings": "設定",
+      "skills": "スキルのファイル: {count}",
+      "chats": "会話: {count}"
+    },
+    "restored": "復元しました: {what}。",
+    "wrongPassword": "バックアップのパスワードが違います。",
+    "corrupt": "バックアップが壊れているため復元できません。",
+    "deleteTitle": "クラウドバックアップを削除しますか？",
+    "deleteBody": "バックアップはサーバーから削除されます。その後、新しく保存できます。",
+    "delete": "バックアップを削除",
+    "deleted": "バックアップを削除しました。",
+    "savedOn": "{date} に保存",
+    "details": "{size} · スキルのファイル: {skills} · 会話: {chats}",
+    "withPassword": "パスワード保護あり",
+    "passwordToRestore": "バックアップのパスワード",
+    "oneOnly": "保存できるバックアップは 1 つです。新しく作るには先にこれを削除してください。",
+    "unfinished": "前回のアップロードが完了していません。新しく保存すると置き換わります。",
+    "where": {
+      "cloud": "NoryxGUI クラウド",
+      "drive": "Google ドライブ",
+      "file": "この PC のファイル"
+    },
+    "premiumActive": "Essential メンバー",
+    "premiumTitle": "クラウドバックアップは Essential メンバー向けです",
+    "premiumBody": "NoryxGUI の Discord サーバーで Essential ロールを取得すると、NoryxGUI のサーバーにバックアップを保存できます。Google ドライブとバックアップファイルは誰でも無料です。",
+    "getPremium": "Essential を取得",
+    "checkAgain": "もう一度確認",
+    "needSignIn": "クラウドバックアップを使うには、上で Discord にサインインしてください。",
+    "premiumRequired": "クラウドバックアップは Essential ロールを持つメンバー向けです。",
+    "premiumUnavailable": "今は Essential ロールを確認できませんでした。1分後にもう一度お試しください。",
+    "deleteWarnTitle": "クラウドバックアップが削除されます",
+    "deleteWarning": "Essential ロールが終了したため、クラウドバックアップは {date} に削除されます。残すには Essential を再取得するか、それまでに復元するか、Google ドライブかファイルにコピーを保存してください。",
+    "openAccount": "アカウント設定を開く",
+    "driveHint": "あなたの Google ドライブに「NoryxGUI backup」として保存されます。NoryxGUI が見られるのは自分で作ったファイルだけです。もう一度保存すると置き換わります。",
+    "driveConnect": "Google ドライブに接続",
+    "driveWaiting": "ブラウザーで接続を完了してから、ここに戻ってください。",
+    "driveConnected": "Google ドライブに接続しました: {email}",
+    "driveConnectedAs": "{email} で接続中",
+    "driveDisconnect": "接続を解除",
+    "driveNone": "Google ドライブにはまだバックアップがありません。",
+    "driveSave": "Google ドライブに保存",
+    "driveSaved": "Google ドライブに保存しました。",
+    "driveReplaceTitle": "Google ドライブのバックアップを置き換えますか？",
+    "driveReplaceBody": "{date} に保存したバックアップを新しいものに置き換えます。",
+    "replace": "置き換える",
+    "driveDeleteTitle": "Google ドライブからバックアップを削除しますか？",
+    "driveDeleteBody": "バックアップファイルが Google ドライブから削除されます。",
+    "driveNotSetUp": "Google ドライブへのバックアップはまだ利用できません。",
+    "driveSignedOut": "Google ドライブへのアクセスが切れました。もう一度接続してください。",
+    "driveDenied": "Google ドライブへのアクセスが許可されませんでした。",
+    "driveFull": "Google ドライブの容量がいっぱいです。",
+    "fileHint": "バックアップファイルを好きな場所に保存できます。別のドライブ、USB メモリ、同期フォルダーなど。他の人が開ける場所ならパスワードを付けてください。",
+    "fileSave": "ファイルに保存",
+    "fileSaved": "バックアップファイルを保存しました。",
+    "fileRestore": "ファイルから復元",
+    "writing": "書き込み中…",
+    "reading": "読み込み中…",
+    "passwordIfAny": "バックアップのパスワード (ある場合)",
+    "needPassword": "このバックアップにはパスワードがあります。上に入力してもう一度お試しください。",
+    "auto": "自動バックアップ",
+    "autoHint": "NoryxGUI を開いている間、ドライブに新しいバックアップを作ります。逃した分は次回の起動時に作ります。",
+    "autoOff": "オフ",
+    "autoDaily": "毎日",
+    "autoWeekly": "毎週",
+    "autoKeep": "保持数",
+    "autoKeepN": "最新 {count} 件",
+    "autoChats": "会話を含める",
+    "autoRunning": "バックアップ中…",
+    "autoLast": "前回の自動バックアップ: {date}",
+    "autoNever": "自動バックアップはまだありません。",
+    "autoNext": "次回: {date}",
+    "autoNoPassword": "自動バックアップにはパスワードがありません。入力する人がいないためです。バックアップはあなた自身のドライブにだけあります。パスワード付きのバックアップは上の「Google ドライブに保存」を使ってください。",
+    "autoNow": "今すぐバックアップ",
+    "autoSaved": "自動バックアップをドライブに保存しました。",
+    "autoList": "ドライブの自動バックアップ ({count})",
+    "autoChatsN": "会話 {count} 件"
+  },
+  "stats": {
+    "title": "使用状況の統計",
+    "hint": "送信されるのは数値だけです: モデルごとのトークンと費用、機能を使った回数。メッセージ、コード、ファイル名は送信されません。",
+    "share": "使用状況の統計を共有",
+    "scope": {
+      "me": "自分",
+      "all": "全ユーザー"
+    },
+    "tokens": "トークン",
+    "cost": "費用",
+    "replies": "返信",
+    "accounts": "アカウント",
+    "daily": "1 日あたりのトークン",
+    "model": "モデル",
+    "empty": "まだ使用状況はありません。",
+    "features": "使った機能",
+    "public": "Discord ボットで統計を公開",
+    "publicHint": "NoryxGUI ボットの /user で、誰でもあなたの利用統計を見られます。自分の統計はいつでも見られます。"
+  },
+  "history": {
+    "title": "履歴",
+    "empty": "まだコミットはありません。",
+    "more": "さらにコミットを表示",
+    "copy": "コミット ID をコピー",
+    "copied": "{hash} をコピーしました。",
+    "noFiles": "表示するファイルの変更はありません。"
+  },
+  "branch": {
+    "title": "ブランチを切り替え",
+    "placeholder": "ブランチを検索または作成",
+    "create": "ブランチ「{name}」を作成",
+    "created": "{name} を作成して切り替えました。",
+    "switched": "{name} に切り替えました。",
+    "remote": "リモート",
+    "none": "ブランチが見つかりません。",
+    "detached": "ブランチなし",
+    "badName": "有効なブランチ名ではありません。",
+    "dirty": "変更が上書きされます。先にコミットするか破棄してください。"
+  },
+  "blame": {
+    "uncommitted": "未コミット",
+    "by": "{author}、{when}",
+    "open": "クリックしてこの変更を表示"
+  },
+  "sync": {
+    "title": "設定の同期",
+    "hint": "サインインしたどのパソコンでも、設定と保存したプロンプトを同じに保ちます。プロファイル、プロジェクト、このパソコンのファイルはローカルのままです。",
+    "premiumOnly": "設定の同期は、NoryxGUI の Discord サーバーで Essential ロールを持つメンバー向けです。",
+    "enable": "このパソコンで設定を同期",
+    "syncing": "同期中…",
+    "failed": "同期に失敗しました: {error}",
+    "synced": "{when}に同期",
+    "now": "今すぐ同期"
+  },
+  "peek": {
+    "count": "変更 {n} / {total}",
+    "added": "追加された行",
+    "deleted": "削除された行",
+    "modified": "変更された行",
+    "prev": "前の変更 (Shift+Alt+F5)",
+    "next": "次の変更 (Alt+F5)",
+    "revert": "元に戻す",
+    "revertHint": "これらの行を最後のコミットの状態に戻します",
+    "close": "閉じる",
+    "more": "…ほか {count} 行"
+  },
+  "merge": {
+    "conflicts": "マージの競合",
+    "ours": "現在",
+    "theirs": "受信",
+    "oursHint": "ファイル全体を自分の版にする",
+    "theirsHint": "ファイル全体を受信した版にする",
+    "oursTitle": "{name} を自分の版にしますか?",
+    "theirsTitle": "{name} を受信した版にしますか?",
+    "sideBody": "このファイルに対するもう一方の版の変更は破棄され、ファイルは解決済みになります。",
+    "resolved": "解決済みにする",
+    "abort": "中止",
+    "abortTitle": {
+      "merge": "マージを中止しますか?",
+      "rebase": "リベースを中止しますか?",
+      "cherry-pick": "チェリーピックを中止しますか?",
+      "revert": "リバートを中止しますか?"
+    },
+    "abortBody": "すべて開始前の状態に戻ります。解決中に変更した内容は失われます。",
+    "aborted": "中止しました。すべて元どおりです。",
+    "done": "完了しました。",
+    "ready": "競合はもうありません。準備ができたら完了してください。",
+    "banner": {
+      "merge": "マージ中です。 競合のあるファイル: {count}。エディターで解決し、それぞれを解決済みにしてください。",
+      "rebase": "リベース中です。 競合のあるファイル: {count}。エディターで解決し、それぞれを解決済みにしてください。",
+      "cherry-pick": "チェリーピック中です。 競合のあるファイル: {count}。エディターで解決し、それぞれを解決済みにしてください。",
+      "revert": "リバート中です。 競合のあるファイル: {count}。エディターで解決し、それぞれを解決済みにしてください。"
+    },
+    "continue": {
+      "merge": "マージを完了",
+      "rebase": "リベースを続行",
+      "cherry-pick": "チェリーピックを完了",
+      "revert": "リバートを完了"
+    },
+    "keepOurs": "現在の変更を残す",
+    "keepTheirs": "受信した変更を残す",
+    "keepBoth": "両方残す",
+    "keepFrom": "{name} の版を残す",
+    "keepBothHint": "両方の版を残します (現在の版が先)",
+    "conflictOf": "競合 {n} / {total}",
+    "fileDone": "このファイルの競合はもうありません。保存してから、ソース管理で解決済みにしてください。"
+  },
+  "stash": {
+    "title": "スタッシュ",
+    "push": "変更をスタッシュ",
+    "done": "変更をスタッシュしました。スタッシュにあります。",
+    "nothing": "スタッシュする変更がありません。",
+    "apply": "適用",
+    "pop": "適用して削除",
+    "drop": "削除",
+    "dropTitle": "このスタッシュを削除しますか?",
+    "dropBody": "「{name}」は完全に削除されます。",
+    "applied": "スタッシュを適用しました。",
+    "popped": "スタッシュを適用して削除しました。",
+    "conflict": "スタッシュがファイルと競合しています。競合を解決してください。スタッシュは残ります。",
+    "dirty": "変更が上書きされます。先にコミットするかスタッシュしてください。",
+    "untitled": "スタッシュした変更",
+    "switchTitle": "変更をスタッシュして {name} に切り替えますか?",
+    "switchBody": "切り替えると変更が上書きされます。変更はソース管理のスタッシュに保管され、いつでも適用し直せます。",
+    "switchConfirm": "スタッシュして切り替え",
+    "autoMessage": "{name} に切り替える前",
+    "switched": "{name} に切り替えました。変更はスタッシュにあります。"
+  },
+  "chatFind": {
+    "placeholder": "会話内を検索",
+    "count": "{n} / {total}",
+    "none": "見つかりません",
+    "prev": "前の一致 (Enter)",
+    "next": "次の一致 (Shift+Enter)"
+  },
+  "pinned": {
+    "title": "{name} の固定コンテキスト",
+    "hint": "このプロジェクトで新しい会話を始めるたびに、最初のメッセージにこれらのファイルとメモが付きます。AI は常にこれを踏まえて始めます。",
+    "on": "固定コンテキストを使う",
+    "files": "ファイル",
+    "filesHint": "1 行に 1 つ、プロジェクトフォルダーからのパス。テキストファイル 30 個まで。",
+    "note": "メモ",
+    "notePlaceholder": "テストの実行方法や守るべきスタイルなど、ここで AI が常に知っておくべきこと。",
+    "skipped": "添付されませんでした (存在しないかテキストではありません): {names}",
+    "button": "固定コンテキスト",
+    "buttonOn": "固定コンテキスト (オン)"
+  },
+  "review": {
+    "button": "AI で変更をレビュー",
+    "title": "AI レビュー",
+    "failed": "レビューに失敗しました: {error}"
   }
 }

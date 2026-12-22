@@ -14,7 +14,8 @@
     "save": "Kaydet",
     "saved": "Kaydedildi",
     "search": "Ara",
-    "noMatches": "Eşleşme yok"
+    "noMatches": "Eşleşme yok",
+    "zoom": "Yakınlaştırma: %{percent}"
   },
   "time": {
     "justNow": "az önce"
@@ -227,7 +228,9 @@
   "search": {
     "title": "Ara",
     "placeholder": "Sohbetlerde ve işlemlerde ara…",
-    "noResults": "Sonuç yok"
+    "noResults": "Sonuç yok",
+    "inMessages": "Mesajlarda",
+    "searchingMessages": "Mesajlarda aranıyor…"
   },
   "install": {
     "title": "OpenCode gerekli",
@@ -376,7 +379,8 @@
       "customize": "Özelleştir",
       "privacy": "Gizlilik ve güvenlik",
       "local": "Yerel modeller",
-      "editor": "Düzenleyici"
+      "editor": "Düzenleyici",
+      "account": "Hesap"
     },
     "appearance": "Görünüm",
     "language": "Dil",
@@ -572,7 +576,8 @@
     "skills": "Beceriler",
     "runsCommand": "/{name} çalıştırır",
     "removeSkill": "{name} kaldır",
-    "open": "Komutlar ve beceriler"
+    "open": "Komutlar ve beceriler",
+    "prompts": "Kayıtlı istemler"
   },
   "discord": {
     "status": {
@@ -763,7 +768,15 @@
     "monthly": "Bu ay",
     "budget": "Bütçe: {spent} / {limit}",
     "resets": "{time} sıfırlanır",
-    "note": "Bu bilgisayarda OpenCode'un sakladığı sohbetlerden hesaplanır. Faturalandırma için sağlayıcının kendi paneli esas alınır."
+    "note": "Bu bilgisayarda OpenCode'un sakladığı sohbetlerden hesaplanır. Faturalandırma için sağlayıcının kendi paneli esas alınır.",
+    "trend": "Modele göre, zaman içinde",
+    "trendDaily": "Günlük",
+    "trendWeekly": "Haftalık",
+    "trendMetric": "Göster",
+    "trendLabel": "Modele göre kullanım, {count} çubuk",
+    "trendEmpty": "Bu dönemde kullanım yok.",
+    "otherModels": "Diğer modeller",
+    "weekOf": "{date} haftası"
   },
   "updater": {
     "title": "Güncellemeler",
@@ -845,7 +858,14 @@
     "scan": "Yazı tiplerimi bul",
     "scanHint": "Bu bilgisayarda kurulu yazı tiplerini yukarıdaki listelerde göster.",
     "scanned_other": "{count} kurulu yazı tipi bulundu.",
-    "scanUnavailable": "Kurulu yazı tipleri okunamadı. Bunun yerine yazı tipi adını yaz."
+    "scanUnavailable": "Kurulu yazı tipleri okunamadı. Bunun yerine yazı tipi adını yaz.",
+    "palette": "Uygulama renkleri",
+    "paletteHint": "Tüm uygulamanın renkleri. VS Code seçenekleri açık ve koyu temada VS Code ve Antigravity ile birebir aynıdır ve kendi vurgu rengini getirir.",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "Sohbeti dışa aktar",
@@ -870,7 +890,8 @@
     "failed": "Dışa aktarma başarısız: {error}",
     "messages_other": "{count} mesaj",
     "redact": "Anahtarları ve parolaları gizle",
-    "redactHint": "API anahtarları, tokenlar ve parolalar •••••• ile değiştirilir."
+    "redactHint": "API anahtarları, tokenlar ve parolalar •••••• ile değiştirilir.",
+    "openBrowser": "Tarayıcıda aç"
   },
   "budget": {
     "title": "Harcama uyarıları",
@@ -888,6 +909,21 @@
     "day": {
       "near": "Bugün {spent} harcadın; günlük {limit} sınırına yaklaştın.",
       "over": "Bugün {spent} harcadın; günlük {limit} sınırını aştın."
+    },
+    "monthLimit": "Aylık sınır",
+    "monthLimitHint": "Bu ayın harcaması bu tutarı geçince uyar.",
+    "block": "Sınır aşılınca göndermeden önce sor",
+    "blockHint": "Günlük ya da aylık sınır dolunca her yeni mesajdan önce sor.",
+    "thisMonth": "Bu ay",
+    "month": {
+      "near": "Bu ayki harcama {spent}, {limit} aylık sınırına yakın.",
+      "over": "Bu ayki harcama {spent}, {limit} aylık sınırını aştı."
+    },
+    "stop": {
+      "dayTitle": "Günlük sınıra ulaşıldı",
+      "monthTitle": "Aylık sınıra ulaşıldı",
+      "body": "{limit} sınırından {spent} harcadın. Bu mesaj yine de gönderilsin mi?",
+      "send": "Yine de gönder"
     }
   },
   "native": {
@@ -917,7 +953,9 @@
     "ctxBody": "Ollama tüm modeller için {size} bağlam penceresi kullanacak ve şimdi yeniden başlayacak. Büyük pencereler daha fazla bellek kullanır.\n\nBu, Windows hesabın için OLLAMA_CONTEXT_LENGTH değerini kaydeder.",
     "apply": "Uygula",
     "saveSettings": "Ayarları kaydet",
-    "openSettings": "Ayar yedeğini aç"
+    "openSettings": "Ayar yedeğini aç",
+    "saveBackup": "NoryxGUI yedeğini kaydet",
+    "openBackup": "NoryxGUI yedeğini aç"
   },
   "links": {
     "title": "{host} bağlantısı açılsın mı?",
@@ -1082,6 +1120,76 @@
       "lite": {
         "title": "Yavaş bilgisayarlarda daha hafif",
         "body": "Hafif mod efektleri kapatır ve yanıtları daha seyrek çizer. Düşük donanımda kendiliğinden açılır."
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "NoryxGUI hesabın",
+        "body": "Yedeklemek ve eşitlemek için Discord ile giriş yap. Discord sunucusundaki Essential üyeleri şifreli bir bulut yedeği alır, herkes de kendi Google Drive'ına ya da bir dosyaya yedekleyebilir. Yedek parolası eklersen başka kimse okuyamaz."
+      },
+      "checkpoint": {
+        "title": "Herhangi bir mesaja geri dön",
+        "body": "Gönderdiğin her mesaj bir kontrol noktasıdır. Altındaki Geri yükle'ye tıkla; yapay zekânın o andan beri yaptığı dosya değişiklikleri geri alınır ve mesajın düzenlemek ya da yeniden göndermek için geri gelir."
+      },
+      "mentions": {
+        "title": "@ ile dosyaları göster",
+        "body": "Sohbette @ yazarak bir dosya, bütün bir klasör ya da commit edilmemiş git diff ekle. Yapay zekâ tam olarak seçtiğini okur."
+      },
+      "prompts": {
+        "title": "Kayıtlı istemler",
+        "body": "Sık gönderdiğin mesajları açık dosya, seçim ya da proje için boşluklarla kaydet. Sohbette / ile ya da IDE'nin komut paletinden kullan."
+      },
+      "split": {
+        "title": "Yan yana iki dosya",
+        "body": "Düzenleyiciyi Ctrl+\\ ile ya da bir dosyaya Alt+tıklayarak böl. Her taraf kendi kaydırmasını korur, yapay zekâ düzenlemeleri iki tarafta da görünür."
+      },
+      "replace": {
+        "title": "Dosyalarda önizlemeli değiştir",
+        "body": "Ara, yeni metni yaz ve hiçbir şey kaydedilmeden önce her değişikliği üstü çizili ve eklenmiş olarak gör. Kalmasını istediğin eşleşmelerin işaretini kaldır."
+      },
+      "tasks": {
+        "title": "Her görev için bir dal",
+        "body": "Kaynak denetiminden bir görev başlat; NoryxGUI ona ayrı bir dal ve klasör verir. Bir fikri dene, sonra ana işine dokunmadan birleştir ya da at."
+      },
+      "limits": {
+        "title": "Durdurabilen aylık limit",
+        "body": "Günlük limitin yanına aylık harcama limiti koy. Engellemeyi açarsan limit aşıldığında NoryxGUI göndermeden önce sorar."
+      },
+      "share": {
+        "title": "Bir sohbeti paylaş",
+        "body": "Sohbeti web sayfası olarak dışa aktar ve hemen tarayıcıda aç. İstersen önce dosya yollarını ve anahtarları gizle."
+      },
+      "drive": {
+        "title": "Kendi Google Drive'ında yedekler",
+        "body": "Google hesabını bağla ve kendi Drive'ına yedekle. NoryxGUI yalnızca kendi oluşturduğu dosyaları görür. Otomatik yedekleri aç, her gün ya da hafta yeni bir kopya olsun, en yeniler kalsın."
+      },
+      "sync": {
+        "title": "Seninle gelen ayarlar",
+        "body": "Essential üyeleri ayarlarını ve kayıtlı istemlerini giriş yaptıkları her bilgisayarda eşitleyebilir. Birinde bir şeyi değiştir, diğerleri de alsın."
+      },
+      "push": {
+        "title": "Push ve pull",
+        "body": "Kaynak denetimi kaç commit önde ve geride olduğunu gösterir. Push, pull ya da Ctrl+Shift+Enter ile tek seferde commit ve push. Yeni bir dal tek tıkla yayımlanır."
+      },
+      "history": {
+        "title": "Geçmiş, dallar ve blame",
+        "body": "Her commit'i ve değiştirdiği dosyaları, her dosya için bir diff ile gör. Durum çubuğundan dal değiştir ya da oluştur, imlecin altındaki satırı en son kimin değiştirdiğini gör."
+      },
+      "conflicts": {
+        "title": "Birleştirme çakışmaları ve stash",
+        "body": "Çakışmalar doğrudan düzenleyicide Mevcudu tut, Geleni tut ve İkisini de tut düğmeleri alır, ardından Birleştirmeyi bitir ya da İptal et. Dal değiştirmek için değişikliklerini stash'le, sonra geri getir."
+      },
+      "peek": {
+        "title": "Bir satırın eski hâlini gör",
+        "body": "Satır numaralarının yanındaki değişiklik işaretine tıkla, eski satırları gör ve yalnızca o değişikliği geri al. Alt+F5 bir sonrakine geçer."
+      },
+      "trend": {
+        "title": "Model başına maliyet, gün gün",
+        "body": "Kullanım sekmesi her günün maliyetini ya da token'larını modele göre gösterir, böylece paranın nereye gittiğini görürsün."
+      },
+      "colors": {
+        "title": "VS Code renkleri",
+        "body": "Özelleştir'de VS Code 2026 ya da VS Code Modern (Antigravity) seç, tüm uygulama VS Code'un renklerini alsın, kodda da onun sözdizimi renkleri olsun."
       }
     },
     "v050": {
@@ -1310,7 +1418,9 @@
       "strength": "Örtme",
       "strengthHint": "Düzenleyici renginin resmi ne kadar örteceği. Yüksek değer kodu daha okunur tutar.",
       "blur": "Bulanıklık"
-    }
+    },
+    "aiComplete": "Yazarken yapay zekâ önerileri",
+    "aiCompleteHint": "Kısa bir duraklamadan sonra gri öneriler çıkar; Tab kabul eder, Esc kapatır, Alt+\\ hemen ister. Her öneri modeline bir istektir ve token harcayabilir."
   },
   "terminal": {
     "title": "Terminal",
@@ -1370,7 +1480,29 @@
     "changes": "Değişiklikler",
     "noDiff": "Bu dosya karşılaştırılamaz.",
     "diffStaged": "(hazırlandı)",
-    "diffWorking": "(çalışma ağacı)"
+    "diffWorking": "(çalışma ağacı)",
+    "commitPush": "Commit ve push",
+    "noRemote": "Henüz uzak depo yok. Push için terminalde ekle: git remote add origin <url>",
+    "publish": "{remote} üzerinde yayınla",
+    "pull": "Pull",
+    "push": "Push",
+    "pullHint": "{remote} üzerinden çekilecek commit: {count}",
+    "pushHint": "{remote} üzerine gönderilecek commit: {count}",
+    "fetch": "Yeni commit'leri kontrol et",
+    "pushed": "{remote} üzerine gönderildi.",
+    "pulled": "En yeni commit'ler çekildi.",
+    "err": {
+      "auth": "Git uzak depoya giriş yapamadı. Terminalde git ile (veya Git Credential Manager penceresinde) bir kez giriş yap, sonra tekrar dene.",
+      "behind": "Uzak depoda sende olmayan commit'ler var. Önce pull, sonra push yap.",
+      "conflict": "Pull sırasında birleştirme çakışmaları oldu. C işaretli dosyaları düzelt, stage'e al ve commit et.",
+      "dirty": "Buradaki bazı değişikliklerin üzerine yazılacak. Önce commit et ya da at.",
+      "offline": "Uzak depoya ulaşılamadı. İnternet bağlantını kontrol et.",
+      "no-remote": "Bu deponun push yapılacak bir uzak deposu yok.",
+      "detached": "Bir dalda değilsin, gönderilecek bir şey yok.",
+      "timeout": "Git çok uzun sürdü ve durduruldu.",
+      "no-upstream": "Bu dal henüz uzak depoda değil. Önce yayınla.",
+      "no-git": "Git kurulu değil."
+    }
   },
   "run": {
     "title": "Çalıştır",
@@ -1482,5 +1614,375 @@
     "today": "Bugün {spent}",
     "ofLimit": "Bugün {spent} / {limit}",
     "hint": "Bugünkü yapay zekâ harcaması. Kullanım'ı açmak için tıklayın."
+  },
+  "checkpoint": {
+    "label": "Geri yükleme noktası",
+    "files": "Değişen dosyalar: {count}",
+    "restore": "Geri yükle",
+    "hint": "Bu mesajdan önceki ana dön ve o zamandan beri yapay zekânın dosyalarda yaptığı değişiklikleri geri al. Dosyalar: {count}",
+    "title": "Bu nokta geri yüklensin mi?",
+    "body": "Sohbet bu mesajdan önceye döner ve yapay zekânın o zamandan beri bu dosyalarda yaptığı değişiklikler geri alınır. Dosyalar: {count}",
+    "more": "Diğer dosyalar: {count}",
+    "done": "Geri yüklendi. Mesajın düzenlemek ya da yeniden göndermek için kutuya geri döndü."
+  },
+  "mention": {
+    "files": "Dosyalar",
+    "folders": "Klasörler",
+    "git": "Git",
+    "gitHint": "Commit edilmemiş değişiklikler (git diff)",
+    "button": "Dosya an (@)",
+    "notText": "{name} eklenemez: metin dosyası ya da görsel değil.",
+    "noChanges": "Commit edilmemiş değişiklik yok.",
+    "failed": "{name} eklenemedi",
+    "folderListing": "{name}/ içindeki dosyalar (toplam: {count}):"
+  },
+  "prompts": {
+    "title": "Kayıtlı istemler",
+    "hint": "Tekrar kullanılabilen mesajlar. Sohbette / yaz ya da IDE'de komut paletini (Ctrl+Shift+P) aç. Sohbette Tab bir sonraki boşluğa atlar.",
+    "name": "Ad",
+    "namePlaceholder": "Değişikliklerimi incele",
+    "text": "Mesaj",
+    "textPlaceholder": "Mesajı yaz. Eklemek için aşağıdaki bir boşluğa tıkla.",
+    "vars": "Senin için doldurulan boşluklar:",
+    "var": {
+      "input": "Sohbette istemin adından sonra yazılan metin",
+      "file": "IDE'de açık dosya",
+      "selection": "IDE'de seçili kod (ya da dosyanın tamamı)",
+      "language": "Dosyanın dili",
+      "project": "Projenin adı",
+      "date": "Bugünün tarihi"
+    },
+    "edit": "İstemi düzenle",
+    "delete": "İstemi sil",
+    "deleteTitle": "“{name}” silinsin mi?",
+    "add": "İstem ekle",
+    "attached": "({name} olarak eklendi)"
+  },
+  "replace": {
+    "toggle": "Değiştir",
+    "placeholder": "Değiştir",
+    "all": "Tümünü değiştir",
+    "allCount": "Değiştir ({count})",
+    "confirmTitle": "Dosyalarda değiştirilsin mi?",
+    "confirmBody": "“{text}” yerine “{replace}” yazılacak. Eşleşme: {count}, dosya: {files}. Düzenleyicide açık dosyalar değişikliği tutman ya da geri alman için gösterir; diğer dosyalar hemen kaydedilir.",
+    "done": "Değiştirilen: {count}, dosya: {files}.",
+    "review": "İncelenecek açık dosyalar: {count}. Her değişikliği orada tut ya da geri al.",
+    "skipped": "Atlanan (dosya değişti ya da inceleniyor): {count}.",
+    "includeFile": "{name} içinde değiştir",
+    "includeMatch": "{line}. satırda değiştir"
+  },
+  "split": {
+    "needTwo": "Önce başka bir dosya aç, sonra düzenleyiciyi böl.",
+    "moveLeft": "Solda göster",
+    "close": "Bölmeyi kapat",
+    "open": "Düzenleyiciyi böl",
+    "openToSide": "Yanda aç"
+  },
+  "tasks": {
+    "title": "Görevler",
+    "new": "Yeni görev",
+    "created": "“{name}” görevi {branch} dalında başladı.",
+    "exists": "Bu adda bir görev zaten var.",
+    "badName": "Adda İngilizce harf ya da rakam kullan.",
+    "failed": "Görev başarısız: {error}",
+    "mergeTitle": "“{name}” birleştirilsin mi?",
+    "mergeBody": "Önce commit edilmemiş değişiklikler commit edilir (dosya: {changes}). Sonra {branch} ana dalına birleştirilir ve görev klasörü kaldırılır.",
+    "merge": "Birleştir",
+    "discardTitle": "“{name}” atılsın mı?",
+    "discardBody": "Görev klasörü ve {branch} dalı tüm değişiklikleriyle silinir. Bu geri alınamaz.",
+    "discard": "At",
+    "commitMessage": "Görev: {name}",
+    "merged": "“{name}” birleştirildi.",
+    "discarded": "“{name}” atıldı.",
+    "conflict": "Çakışmalar yüzünden “{name}” birleştirilemedi. Hiçbir şey değişmedi. Görevde düzeltip tekrar dene.",
+    "mergedNotRemoved": "“{name}” birleştirildi ama klasörü hâlâ kullanımda. İçindeki terminalleri kapat, sonra temizlemek için At'a bas.",
+    "inTask": "“{name}” görevindesin",
+    "namePlaceholder": "Görev adı, örneğin fix-login",
+    "name": "Görev adı",
+    "start": "Başlat",
+    "empty": "Bir değişiklik üzerinde kendi dalında ve klasöründe çalış, sonra birleştir ya da at.",
+    "status": "Değişiklik: {changes} · commit: {commits}",
+    "open": "Görevi aç",
+    "backToMain": "Ana projeye dön"
+  },
+  "account": {
+    "title": "Hesap",
+    "hint": "Kurulumunun bir bulut yedeğini tutmak ve istersen kullanım istatistiklerini paylaşmak için Discord ile giriş yap. NoryxGUI Discord şifreni asla görmez.",
+    "signIn": "Discord ile giriş yap",
+    "waiting": "Girişi tarayıcıda tamamla, sonra buraya dön.",
+    "timeout": "Giriş çok uzun sürdü. Tekrar dene.",
+    "failed": "Hesap işlemi başarısız: {error}",
+    "signOut": "Çıkış yap",
+    "signOutAll": "Tüm cihazlarda çıkış yap",
+    "delete": "Hesabı sil",
+    "deleteTitle": "NoryxGUI hesabın silinsin mi?",
+    "deleteBody": "Bulut yedeğin, kullanım istatistiklerin ve oturumların sunucudan silinir. Bu geri alınamaz. Bu bilgisayardaki dosyalar ve ayarlar kalır.",
+    "deleted": "Hesap silindi.",
+    "emailNote": "Doğrulanmış Discord e-postan hesabınla birlikte (şifreli) saklanır ve giriş için gereklidir.",
+    "noEmail": "Discord hesabında doğrulanmış bir e-posta yok. Discord'da (Kullanıcı Ayarları → Hesabım) bir e-posta ekleyip doğrula, sonra tekrar giriş yap.",
+    "signedIn": "{name} olarak giriş yapıldı.",
+    "failedTitle": "Giriş tamamlanmadı",
+    "tryAgain": "Tekrar giriş yap",
+    "signedOutTitle": "Oturumun kapandı",
+    "signedOutBody": "NoryxGUI hesap oturumun sona erdi. Bulut yedeği ve istatistikleri kullanmaya devam etmek için tekrar giriş yap.",
+    "signInAgain": "Tekrar giriş yap"
+  },
+  "backup": {
+    "title": "Yedek",
+    "hint": "Kurulumunu başka bir bilgisayara taşı: ayarlar, kayıtlı istemler, beceriler ve sohbetler.",
+    "include": {
+      "settings": "Ayarlar, kayıtlı istemler ve profiller",
+      "skills": "Kurulu yetenekler",
+      "conversations": "Sohbetler"
+    },
+    "password": "Yedek şifresi (isteğe bağlı)",
+    "password2": "Şifreyi tekrar yaz",
+    "passwordHint": "Parolayla yedek, herhangi bir yere kaydedilmeden önce bu bilgisayarda şifrelenir; böylece başkası okuyamaz. Parolayı unutursan yedek açılamaz.",
+    "passwordMismatch": "Şifreler eşleşmiyor.",
+    "create": "Yedeği kaydet",
+    "packingSkills": "Yetenekler hazırlanıyor…",
+    "packingChats": "Sohbetler hazırlanıyor…",
+    "needServer": "Sohbetleri yedeklemek için OpenCode çalışıyor olmalı.",
+    "encrypting": "Şifreleniyor…",
+    "packing": "Sıkıştırılıyor…",
+    "tooLarge": "Yedek {size}, {max} sınırından büyük. Sohbetleri dışarıda bırakıp tekrar dene.",
+    "uploading": "Yükleniyor…",
+    "saved": "Yedek kaydedildi.",
+    "exists": "Zaten bir yedeğin var. Yenisini yapmak için önce onu sil.",
+    "failed": "Yedek başarısız: {error}",
+    "restoreTitle": "Bu yedek geri yüklensin mi?",
+    "restoreBody": "Buradaki ayarların yedekteki ayarlarla değiştirilir. Sende olmayan yetenekler eklenir. Sohbetler Documents\\NoryxGUI içine Markdown dosyaları olarak kaydedilir.",
+    "restore": "Geri yükle",
+    "downloading": "İndiriliyor…",
+    "unpacking": "Açılıyor…",
+    "part": {
+      "settings": "ayarlar",
+      "skills": "yetenek dosyası: {count}",
+      "chats": "sohbet: {count}"
+    },
+    "restored": "Geri yüklendi: {what}.",
+    "wrongPassword": "Yedek şifresi yanlış.",
+    "corrupt": "Yedek bozuk ve geri yüklenemiyor.",
+    "deleteTitle": "Bulut yedeğin silinsin mi?",
+    "deleteBody": "Yedek sunucudan silinir. Sonra yenisini kaydedebilirsin.",
+    "delete": "Yedeği sil",
+    "deleted": "Yedek silindi.",
+    "savedOn": "{date} tarihinde kaydedildi",
+    "details": "{size} · yetenek dosyası: {skills} · sohbet: {chats}",
+    "withPassword": "şifre korumalı",
+    "passwordToRestore": "Yedek şifresi",
+    "oneOnly": "Tek bir yedek tutabilirsin. Yenisini yapmak için önce bunu sil.",
+    "unfinished": "Önceki bir yükleme bitmedi. Yeni yedek kaydetmek onun yerini alır.",
+    "where": {
+      "cloud": "NoryxGUI bulutu",
+      "drive": "Google Drive",
+      "file": "Bu PC'de dosya"
+    },
+    "premiumActive": "Essential üyesi",
+    "premiumTitle": "Bulut yedeği Essential üyeleri içindir",
+    "premiumBody": "NoryxGUI'nin sunucularında yedek tutmak için NoryxGUI Discord sunucusunda Essential rolünü al. Google Drive ve yedek dosyaları herkes için ücretsizdir.",
+    "getPremium": "Essential al",
+    "checkAgain": "Tekrar kontrol et",
+    "needSignIn": "Bulut yedeğini kullanmak için yukarıdan Discord ile giriş yap.",
+    "premiumRequired": "Bulut yedeği Essential rolü olan üyeler içindir.",
+    "premiumUnavailable": "Essential rolün şu anda kontrol edilemedi. Bir dakika sonra tekrar dene.",
+    "deleteWarnTitle": "Bulut yedeğin silinecek",
+    "deleteWarning": "Essential rolün sona erdi, bu yüzden bulut yedeğin {date} tarihinde silinecek. Saklamak için Essential'ı tekrar al ya da o zamana kadar geri yükle veya Google Drive'a ya da bir dosyaya kopyasını kaydet.",
+    "openAccount": "Hesap ayarlarını aç",
+    "driveHint": "Kendi Google Drive'ına “NoryxGUI backup” adıyla kaydedilir. NoryxGUI yalnızca kendi oluşturduğu dosyaları görür. Tekrar kaydetmek onu değiştirir.",
+    "driveConnect": "Google Drive'ı bağla",
+    "driveWaiting": "Bağlantıyı tarayıcıda bitir, sonra buraya dön.",
+    "driveConnected": "Google Drive bağlandı: {email}",
+    "driveConnectedAs": "{email} olarak bağlı",
+    "driveDisconnect": "Bağlantıyı kes",
+    "driveNone": "Google Drive'da henüz yedek yok.",
+    "driveSave": "Google Drive'a kaydet",
+    "driveSaved": "Google Drive'a kaydedildi.",
+    "driveReplaceTitle": "Google Drive'daki yedek değiştirilsin mi?",
+    "driveReplaceBody": "{date} tarihinde kaydedilen yedek yenisiyle değiştirilir.",
+    "replace": "Değiştir",
+    "driveDeleteTitle": "Yedek Google Drive'dan silinsin mi?",
+    "driveDeleteBody": "Yedek dosyası Google Drive'ından silinir.",
+    "driveNotSetUp": "Google Drive yedeği henüz kullanılamıyor.",
+    "driveSignedOut": "Google Drive erişimi sona erdi. Tekrar bağla.",
+    "driveDenied": "Google Drive erişimine izin verilmedi.",
+    "driveFull": "Google Drive'ın dolu.",
+    "fileHint": "Yedek dosyasını istediğin yere kaydet: başka bir sürücü, USB bellek ya da eşitlenen bir klasör. Başkaları açabiliyorsa parola ekle.",
+    "fileSave": "Dosyaya kaydet",
+    "fileSaved": "Yedek dosyası kaydedildi.",
+    "fileRestore": "Dosyadan geri yükle",
+    "writing": "Yazılıyor…",
+    "reading": "Okunuyor…",
+    "passwordIfAny": "Yedek parolası (varsa)",
+    "needPassword": "Bu yedeğin parolası var. Yukarıya yaz ve tekrar dene.",
+    "auto": "Otomatik yedekler",
+    "autoHint": "NoryxGUI açıkken Drive'ında yeni bir yedek. Kaçırılan bir yedek bir sonraki açılışta alınır.",
+    "autoOff": "Kapalı",
+    "autoDaily": "Her gün",
+    "autoWeekly": "Her hafta",
+    "autoKeep": "Sakla",
+    "autoKeepN": "En yeni {count}",
+    "autoChats": "Sohbetleri dahil et",
+    "autoRunning": "Yedekleniyor…",
+    "autoLast": "Son otomatik yedek: {date}",
+    "autoNever": "Henüz otomatik yedek yok.",
+    "autoNext": "Sonraki: {date}",
+    "autoNoPassword": "Otomatik yedeklerin parolası yoktur, çünkü yazacak kimse yoktur. Yalnızca kendi Drive'ında durur. Parolalı yedek için yukarıdaki Google Drive'a kaydet'i kullan.",
+    "autoNow": "Şimdi yedekle",
+    "autoSaved": "Otomatik yedek Drive'a kaydedildi.",
+    "autoList": "Drive'daki otomatik yedekler ({count})",
+    "autoChatsN": "{count} sohbet"
+  },
+  "stats": {
+    "title": "Kullanım istatistikleri",
+    "hint": "Yalnızca sayılar gönderilir: model başına token ve maliyet, özelliklerin ne sıklıkta kullanıldığı. Mesajların, kodun ya da dosya adların asla.",
+    "share": "Kullanım istatistiklerini paylaş",
+    "scope": {
+      "me": "Ben",
+      "all": "Tüm kullanıcılar"
+    },
+    "tokens": "Token",
+    "cost": "Maliyet",
+    "replies": "Yanıtlar",
+    "accounts": "Hesaplar",
+    "daily": "Günlük token",
+    "model": "Model",
+    "empty": "Henüz sayılan kullanım yok.",
+    "features": "Kullanılan özellikler",
+    "public": "İstatistiklerimi Discord botunda göster",
+    "publicHint": "NoryxGUI botunda /user ile herkes kullanım istatistiklerini görebilir. Kendi istatistiklerini her zaman görürsün."
+  },
+  "history": {
+    "title": "Geçmiş",
+    "empty": "Henüz commit yok.",
+    "more": "Daha fazla commit göster",
+    "copy": "Commit ID'sini kopyala",
+    "copied": "{hash} kopyalandı.",
+    "noFiles": "Gösterilecek dosya değişikliği yok."
+  },
+  "branch": {
+    "title": "Dal değiştir",
+    "placeholder": "Dal ara ya da oluştur",
+    "create": "“{name}” dalını oluştur",
+    "created": "{name} oluşturuldu ve geçildi.",
+    "switched": "{name} dalına geçildi.",
+    "remote": "uzak",
+    "none": "Dal bulunamadı.",
+    "detached": "Dal yok",
+    "badName": "Bu geçerli bir dal adı değil.",
+    "dirty": "Değişikliklerinin üzerine yazılacak. Önce commit et ya da at."
+  },
+  "blame": {
+    "uncommitted": "Henüz commit edilmedi",
+    "by": "{author}, {when}",
+    "open": "Bu değişikliği görmek için tıkla"
+  },
+  "sync": {
+    "title": "Ayar eşitleme",
+    "hint": "Giriş yaptığın her bilgisayarda ayarların ve kayıtlı istemlerin aynı kalsın. Profiller, projeler ve bu bilgisayarın dosyaları yerelde kalır.",
+    "premiumOnly": "Ayar eşitleme, NoryxGUI Discord sunucusunda Essential rolü olan üyeler içindir.",
+    "enable": "Bu bilgisayarda ayarları eşitle",
+    "syncing": "Eşitleniyor…",
+    "failed": "Eşitleme başarısız: {error}",
+    "synced": "{when} eşitlendi",
+    "now": "Şimdi eşitle"
+  },
+  "peek": {
+    "count": "Değişiklik {n} / {total}",
+    "added": "Eklenen satırlar",
+    "deleted": "Silinen satırlar",
+    "modified": "Değişen satırlar",
+    "prev": "Önceki değişiklik (Shift+Alt+F5)",
+    "next": "Sonraki değişiklik (Alt+F5)",
+    "revert": "Geri al",
+    "revertHint": "Bu satırları son commit'teki hâline döndür",
+    "close": "Kapat",
+    "more": "…ve {count} satır daha"
+  },
+  "merge": {
+    "conflicts": "Birleştirme çakışmaları",
+    "ours": "Mevcut",
+    "theirs": "Gelen",
+    "oursHint": "Dosyanın tamamında kendi sürümünü tut",
+    "theirsHint": "Dosyanın tamamında gelen sürümü tut",
+    "oursTitle": "{name} için kendi sürümün tutulsun mu?",
+    "theirsTitle": "{name} için gelen sürüm tutulsun mu?",
+    "sideBody": "Diğer sürümün bu dosyadaki değişiklikleri atılır ve dosya çözüldü olarak işaretlenir.",
+    "resolved": "Çözüldü olarak işaretle",
+    "abort": "İptal et",
+    "abortTitle": {
+      "merge": "Birleştirme iptal edilsin mi?",
+      "rebase": "Rebase iptal edilsin mi?",
+      "cherry-pick": "Cherry-pick iptal edilsin mi?",
+      "revert": "Revert iptal edilsin mi?"
+    },
+    "abortBody": "Her şey başlamadan önceki hâline döner. Çözerken yaptığın değişiklikler kaybolur.",
+    "aborted": "İptal edildi. Her şey eskisi gibi.",
+    "done": "Tamam.",
+    "ready": "Çakışma kalmadı. Hazır olduğunda bitir.",
+    "banner": {
+      "merge": "Birleştiriliyor. Çakışmalı dosyalar: {count}. Onları düzenleyicide çöz, sonra her birini çözüldü olarak işaretle.",
+      "rebase": "Rebase yapılıyor. Çakışmalı dosyalar: {count}. Onları düzenleyicide çöz, sonra her birini çözüldü olarak işaretle.",
+      "cherry-pick": "Cherry-pick yapılıyor. Çakışmalı dosyalar: {count}. Onları düzenleyicide çöz, sonra her birini çözüldü olarak işaretle.",
+      "revert": "Geri alınıyor. Çakışmalı dosyalar: {count}. Onları düzenleyicide çöz, sonra her birini çözüldü olarak işaretle."
+    },
+    "continue": {
+      "merge": "Birleştirmeyi bitir",
+      "rebase": "Rebase'e devam et",
+      "cherry-pick": "Cherry-pick'i bitir",
+      "revert": "Revert'i bitir"
+    },
+    "keepOurs": "Mevcudu tut",
+    "keepTheirs": "Geleni tut",
+    "keepBoth": "İkisini de tut",
+    "keepFrom": "{name} sürümünü tut",
+    "keepBothHint": "İki sürümü de tut, önce mevcut",
+    "conflictOf": "Çakışma {n} / {total}",
+    "fileDone": "Bu dosyada çakışma kalmadı. Kaydet, sonra Kaynak denetiminde çözüldü olarak işaretle."
+  },
+  "stash": {
+    "title": "Stash'ler",
+    "push": "Değişiklikleri stash'le",
+    "done": "Değişiklikler stash'lendi. Stash'ler altında.",
+    "nothing": "Stash'lenecek bir şey yok.",
+    "apply": "Uygula",
+    "pop": "Uygula ve kaldır",
+    "drop": "Sil",
+    "dropTitle": "Bu stash silinsin mi?",
+    "dropBody": "\"{name}\" kalıcı olarak silinir.",
+    "applied": "Stash uygulandı.",
+    "popped": "Stash uygulandı ve kaldırıldı.",
+    "conflict": "Stash dosyalarınla çakışıyor. Çakışmaları çöz; stash korunur.",
+    "dirty": "Değişikliklerin üzerine yazılır. Önce commit et ya da stash'le.",
+    "untitled": "Stash'lenen değişiklikler",
+    "switchTitle": "Değişiklikler stash'lenip {name} dalına geçilsin mi?",
+    "switchBody": "Dal değiştirmek değişikliklerinin üzerine yazar. Kaynak denetimi, Stash'ler altına kenara konur ve istediğin zaman yeniden uygulayabilirsin.",
+    "switchConfirm": "Stash'le ve geç",
+    "autoMessage": "{name} dalına geçmeden önce",
+    "switched": "{name} dalına geçildi. Değişikliklerin Stash'ler altında."
+  },
+  "chatFind": {
+    "placeholder": "Sohbette bul",
+    "count": "{n} / {total}",
+    "none": "Sonuç yok",
+    "prev": "Önceki eşleşme (Enter)",
+    "next": "Sonraki eşleşme (Shift+Enter)"
+  },
+  "pinned": {
+    "title": "{name} için sabit bağlam",
+    "hint": "Bu dosyalar ve not, bu projedeki her yeni sohbetin ilk mesajıyla gider; yapay zekâ hep bunlarla başlar.",
+    "on": "Sabit bağlamı kullan",
+    "files": "Dosyalar",
+    "filesHint": "Her satıra bir yol, proje klasörüne göre. En fazla 30 metin dosyası.",
+    "note": "Not",
+    "notePlaceholder": "Yapay zekânın burada hep bilmesi gerekenler, örneğin testlerin nasıl çalıştırıldığı ya da izlenecek stil.",
+    "skipped": "Eklenmedi (yok ya da metin değil): {names}",
+    "button": "Sabit bağlam",
+    "buttonOn": "Sabit bağlam (açık)"
+  },
+  "review": {
+    "button": "Değişiklikleri yapay zekâyla incele",
+    "title": "Yapay zekâ incelemesi",
+    "failed": "İnceleme başarısız: {error}"
   }
 }

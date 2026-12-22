@@ -62,6 +62,11 @@ export function docText(path: string): string | null {
   return textOf(path);
 }
 
+/** The editor has a live document for this file (it was shown at least once). */
+export function hasDocument(path: string): boolean {
+  return bridge?.getText(path) != null;
+}
+
 /** Files whose next outside change was already approved (path: until when). */
 const trusted = new Map<string, number>();
 /** The next change to these files was approved in the IDE, so it isn't shown for review again. */
@@ -105,6 +110,8 @@ interface EditorStore {
   root: string;
   tabs: Tab[];
   active: string | null;
+  /** The text file shown in the right half of a split editor (never the same as `active`). */
+  split: string | null;
   /** Loaded folders: "" is the project folder. */
   tree: Record<string, Entry[]>;
   expanded: string[];
@@ -123,7 +130,8 @@ interface EditorStore {
   /** Staged and unstaged changes, for the source control view (null until loaded). */
   scm: GitChanges | null;
   /** A diff shown in place of the editor (from the source control view). */
-  diff: { path: string; staged: boolean } | null;
+  /** A diff in the editor area: working tree / staged, or one file of a commit. */
+  diff: { path: string; staged: boolean; commit?: { hash: string; short: string; subject: string; old?: string | null } } | null;
   /** Which view the side bar shows. */
   sideView: "explorer" | "search" | "scm" | "remote" | null;
   /** The server this IDE is connected to, while the project is on it. */
@@ -137,7 +145,10 @@ interface EditorStore {
   loadDir(dir: string): Promise<void>;
   toggleDir(dir: string, open?: boolean): void;
   collapseAll(): void;
-  open(path: string, line?: number, col?: number, len?: number): Promise<void>;
+  open(path: string, line?: number, col?: number, len?: number, background?: boolean): Promise<void>;
+  /** Shows a file in the right half of the editor, next to the active one. */
+  openToSide(path: string): Promise<void>;
+  closeSplit(): void;
   refreshGit(): Promise<void>;
   keepChanges(path: string): void;
   undoChanges(path: string): Promise<void>;
@@ -155,7 +166,17 @@ interface EditorStore {
   changed(paths: string[]): Promise<void>;
 }
 
-const NO_TABS = { tabs: [] as Tab[], active: null, goto: null };
+const NO_TABS = { tabs: [] as Tab[], active: null, split: null, goto: null };
+
+/**
+ * Making `path` the active tab: if it is the one on the right of a split, the two sides
+ * swap, so a file is never shown twice.
+ */
+function withActive(s: { active: string | null; split: string | null; tabs: Tab[] }, path: string) {
+  if (s.split !== path) return { active: path };
+  const back = s.active && s.active !== path && s.tabs.some((t) => t.path === s.active && t.kind === "text") ? s.active : null;
+  return { active: path, split: back };
+}
 
 export const useEditor = create<EditorStore>((set, get) => ({
   root: "",
@@ -240,11 +261,11 @@ export const useEditor = create<EditorStore>((set, get) => ({
 
   collapseAll: () => set({ expanded: [] }),
 
-  async open(path, line, col, len) {
+  async open(path, line, col, len, background) {
     const root = get().root;
-    set({ selected: path, goto: line ? { path, line, col, len } : get().goto, diff: null });
+    if (!background) set({ selected: path, goto: line ? { path, line, col, len } : get().goto, diff: null });
     if (get().tabs.some((t) => t.path === path)) {
-      set({ active: path });
+      if (!background) set((s) => withActive(s, path));
       return;
     }
     const f = await ws.read(root, path);
@@ -267,12 +288,13 @@ export const useEditor = create<EditorStore>((set, get) => ({
     };
     set((s) => {
       // Another click may have opened it while reading.
-      if (s.tabs.some((t) => t.path === path)) return { active: path };
+      if (s.tabs.some((t) => t.path === path)) return background ? {} : withActive(s, path);
       const at = s.active ? s.tabs.findIndex((t) => t.path === s.active) + 1 : s.tabs.length;
       const tabs = [...s.tabs];
       tabs.splice(at, 0, tab);
-      return { tabs, active: path };
+      return background && s.active ? { tabs } : { tabs, active: path };
     });
+    if (background) return;
     // Show the file in the tree.
     let dir = parentOf(path);
     const dirs: string[] = [];
@@ -283,7 +305,28 @@ export const useEditor = create<EditorStore>((set, get) => ({
     for (const d of dirs) get().toggleDir(d, true);
   },
 
-  activate: (path) => set({ active: path, selected: path, diff: null }),
+  activate: (path) => set((s) => ({ ...withActive(s, path), selected: path, diff: null })),
+
+  async openToSide(path) {
+    const s = get();
+    // Already on the left: move it right and show another file on the left.
+    if (s.active === path) {
+      const other = s.tabs.find((t) => t.path !== path && t.kind === "text" && t.path !== s.split)?.path;
+      if (!other) return;
+      set({ active: other, split: path, diff: null });
+      return;
+    }
+    await get().open(path, undefined, undefined, undefined, true);
+    const tab = get().tabs.find((t) => t.path === path);
+    if (!tab) return;
+    if (tab.kind !== "text" || !get().active || get().active === path) {
+      get().activate(path);
+      return;
+    }
+    set({ split: path });
+  },
+
+  closeSplit: () => set({ split: null }),
 
   close(path) {
     bridge?.drop(path);
@@ -291,8 +334,12 @@ export const useEditor = create<EditorStore>((set, get) => ({
     set((s) => {
       const i = s.tabs.findIndex((t) => t.path === path);
       const tabs = s.tabs.filter((t) => t.path !== path);
-      const active = s.active === path ? ((tabs[i] ?? tabs[i - 1] ?? null)?.path ?? null) : s.active;
-      return { tabs, active };
+      let active = s.active === path ? ((tabs[i] ?? tabs[i - 1] ?? null)?.path ?? null) : s.active;
+      let split = s.split === path ? null : s.split;
+      // The right side's file takes over the left when nothing else is open.
+      if (active === split) split = null;
+      if (!active && split) [active, split] = [split, null];
+      return { tabs, active, split };
     });
   },
 
@@ -401,6 +448,7 @@ export const useEditor = create<EditorStore>((set, get) => ({
     set((s) => ({
       tabs: s.tabs.map((t) => ({ ...t, path: moved(t.path) })),
       active: s.active && moved(s.active),
+      split: s.split && moved(s.split),
       selected: to,
       expanded: s.expanded.map(moved),
     }));

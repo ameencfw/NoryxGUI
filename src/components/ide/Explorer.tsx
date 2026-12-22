@@ -12,6 +12,7 @@ import { confirmDialog, toast } from "../feedback";
 import { Spinner, cx } from "../ui";
 import {
   ChevronRight,
+  Columns,
   Copy,
   ExternalLink,
   FilePen,
@@ -231,6 +232,7 @@ function ContextMenu({ menu, onClose }: { menu: Menu; onClose: () => void }) {
       {row && (
         <>
           {sep}
+          {!row.dir && item(<Columns />, t("split.openToSide"), () => void useEditor.getState().openToSide(row.path).catch((e) => toast(String(e), "error")))}
           {!row.dir && item(<MessageSquare />, t("ide.addToChat"), () => void attachFile(row.path))}
           {item(<Pencil />, t("ide.rename"), () => useEditor.setState({ renaming: row.path, creating: null }), false, "F2")}
           {item(<Copy />, t("ide.copyPath"), () => void navigator.clipboard.writeText(fullPath(row.path)))}

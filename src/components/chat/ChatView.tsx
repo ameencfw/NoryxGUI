@@ -4,7 +4,7 @@ import {
   Brush,
   ChatText,
   Code,
-  Download,
+  Share,
   Gauge,
   Layers,
   Magic,
@@ -43,6 +43,7 @@ import { MessageList } from "./MessageList";
 import { Approvals } from "./Approvals";
 import { openExport } from "./ExportDialog";
 import { budgetLevel } from "@/store/budget";
+import { trackFeature } from "@/lib/usageStats";
 
 const IDEA_ICONS: Record<IdeaIcon, Icon> = {
   book: Book,
@@ -213,7 +214,7 @@ function Header() {
       )}
       {session && (
         <IconButton label={t("export.title")} title={t("export.title")} onClick={() => openExport(session.id)}>
-          <Download className="size-4" />
+          <Share className="size-4" />
         </IconButton>
       )}
     </header>
@@ -244,6 +245,29 @@ export function ChatView() {
       useChat
         .getState()
         .editMessage(msg, checked)
+        .catch((e) => toast(`${t("chat.editFailed")}: ${String((e as Error).message ?? e)}`, "error"));
+    },
+    [t],
+  );
+
+  const onRestore = useCallback(
+    async (msg: UserMessage, files: string[]) => {
+      const shown = files.slice(0, 8).join("\n");
+      const more = files.length > 8 ? `\n${t("checkpoint.more", { count: files.length - 8 })}` : "";
+      const { ok } = await confirmDialog({
+        title: t("checkpoint.title"),
+        body: `${t("checkpoint.body", { count: files.length })}\n\n${shown}${more}`,
+        confirmLabel: t("checkpoint.restore"),
+        danger: true,
+      });
+      if (!ok) return;
+      useChat
+        .getState()
+        .editMessage(msg, true)
+        .then(() => {
+          trackFeature("checkpoint.restore");
+          toast(t("checkpoint.done"), "success");
+        })
         .catch((e) => toast(`${t("chat.editFailed")}: ${String((e as Error).message ?? e)}`, "error"));
     },
     [t],
@@ -294,7 +318,6 @@ export function ChatView() {
           <div className="text-sm text-muted">{t("chat.loadError")}</div>
           <div className="selectable max-w-md text-[12px] text-faint">{thread.error}</div>
           <Button onClick={() => void useChat.getState().reloadThread(activeId)}>
-            <RotateCcw className="size-4" />
             <RotateCcw className="size-3.5" />
             {t("common.retry")}
           </Button>
@@ -312,6 +335,7 @@ export function ChatView() {
           loadingOlder={thread.loading && thread.loaded}
           onLoadOlder={() => void useChat.getState().loadOlder(activeId)}
           onEdit={onEdit}
+          onRestore={onRestore}
           onRetry={onRetry}
           footer={
             <>

@@ -10,6 +10,7 @@
       try {
         var t = localStorage.getItem("noryx.theme") || "system";
         document.documentElement.dataset.accent = localStorage.getItem("noryx.accent") || "violet";
+        document.documentElement.dataset.palette = localStorage.getItem("noryx.palette") || "noryx";
         var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
       } catch (e) {}

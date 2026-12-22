@@ -14,7 +14,8 @@
     "save": "Speichern",
     "saved": "Gespeichert",
     "search": "Suchen",
-    "noMatches": "Keine Treffer"
+    "noMatches": "Keine Treffer",
+    "zoom": "Zoom: {percent} %"
   },
   "time": {
     "justNow": "gerade eben"
@@ -230,7 +231,9 @@
   "search": {
     "title": "Suchen",
     "placeholder": "Unterhaltungen und Aktionen suchen…",
-    "noResults": "Keine Ergebnisse"
+    "noResults": "Keine Ergebnisse",
+    "inMessages": "In Nachrichten",
+    "searchingMessages": "Nachrichten werden durchsucht…"
   },
   "install": {
     "title": "OpenCode wird benötigt",
@@ -383,7 +386,8 @@
       "customize": "Anpassen",
       "privacy": "Datenschutz und Sicherheit",
       "local": "Lokale Modelle",
-      "editor": "Editor"
+      "editor": "Editor",
+      "account": "Konto"
     },
     "appearance": "Darstellung",
     "language": "Sprache",
@@ -579,7 +583,8 @@
     "skills": "Skills",
     "runsCommand": "Führt /{name} aus",
     "removeSkill": "{name} entfernen",
-    "open": "Befehle und Skills"
+    "open": "Befehle und Skills",
+    "prompts": "Gespeicherte Prompts"
   },
   "discord": {
     "status": {
@@ -775,7 +780,15 @@
     "monthly": "Dieser Monat",
     "budget": "Budget: {spent} von {limit}",
     "resets": "Zurückgesetzt {time}",
-    "note": "Gezählt aus den Unterhaltungen, die OpenCode auf diesem Computer speichert. Für die Abrechnung zählt das Dashboard deines Anbieters."
+    "note": "Gezählt aus den Unterhaltungen, die OpenCode auf diesem Computer speichert. Für die Abrechnung zählt das Dashboard deines Anbieters.",
+    "trend": "Nach Modell, im Zeitverlauf",
+    "trendDaily": "Pro Tag",
+    "trendWeekly": "Pro Woche",
+    "trendMetric": "Anzeigen",
+    "trendLabel": "Nutzung nach Modell, {count} Balken",
+    "trendEmpty": "Keine Nutzung in diesem Zeitraum.",
+    "otherModels": "Andere Modelle",
+    "weekOf": "Woche ab {date}"
   },
   "updater": {
     "title": "Updates",
@@ -858,7 +871,14 @@
     "scanHint": "Zeigt die auf diesem Computer installierten Schriften in den Listen oben.",
     "scanned_one": "{count} installierte Schrift gefunden.",
     "scanned_other": "{count} installierte Schriften gefunden.",
-    "scanUnavailable": "Die installierten Schriften konnten nicht gelesen werden. Gib den Schriftnamen stattdessen ein."
+    "scanUnavailable": "Die installierten Schriften konnten nicht gelesen werden. Gib den Schriftnamen stattdessen ein.",
+    "palette": "App-Farben",
+    "paletteHint": "Die Farben der ganzen App. Die VS-Code-Varianten entsprechen genau VS Code und Antigravity, hell und dunkel, und bringen ihre eigene Akzentfarbe mit.",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "Unterhaltung exportieren",
@@ -884,7 +904,8 @@
     "messages_one": "{count} Nachricht",
     "messages_other": "{count} Nachrichten",
     "redact": "Schlüssel und Passwörter ausblenden",
-    "redactHint": "API-Schlüssel, Tokens und Passwörter werden durch •••••• ersetzt."
+    "redactHint": "API-Schlüssel, Tokens und Passwörter werden durch •••••• ersetzt.",
+    "openBrowser": "Im Browser öffnen"
   },
   "budget": {
     "title": "Ausgabenwarnungen",
@@ -902,6 +923,21 @@
     "day": {
       "near": "Du hast heute {spent} ausgegeben, fast dein Tageslimit von {limit}.",
       "over": "Du hast heute {spent} ausgegeben, mehr als dein Tageslimit von {limit}."
+    },
+    "monthLimit": "Monatslimit",
+    "monthLimitHint": "Warnen, wenn die Ausgaben dieses Monats diesen Betrag übersteigen.",
+    "block": "Vor dem Senden über einem Limit fragen",
+    "blockHint": "Wenn das Tages- oder Monatslimit aufgebraucht ist, vor jeder neuen Nachricht fragen.",
+    "thisMonth": "Dieser Monat",
+    "month": {
+      "near": "Die Ausgaben dieses Monats liegen bei {spent}, nahe an deinem Monatslimit von {limit}.",
+      "over": "Die Ausgaben dieses Monats liegen bei {spent}, über deinem Monatslimit von {limit}."
+    },
+    "stop": {
+      "dayTitle": "Tageslimit erreicht",
+      "monthTitle": "Monatslimit erreicht",
+      "body": "Du hast {spent} von deinem Limit von {limit} ausgegeben. Diese Nachricht trotzdem senden?",
+      "send": "Trotzdem senden"
     }
   },
   "native": {
@@ -931,7 +967,9 @@
     "ctxBody": "Ollama nutzt für alle Modelle ein Kontextfenster von {size} und startet jetzt neu. Größere Fenster brauchen mehr Speicher.\n\nDadurch wird OLLAMA_CONTEXT_LENGTH für dein Windows-Konto gespeichert.",
     "apply": "Übernehmen",
     "saveSettings": "Einstellungen speichern",
-    "openSettings": "Einstellungs-Backup öffnen"
+    "openSettings": "Einstellungs-Backup öffnen",
+    "saveBackup": "NoryxGUI-Backup speichern",
+    "openBackup": "NoryxGUI-Backup öffnen"
   },
   "links": {
     "title": "Link zu {host} öffnen?",
@@ -1097,6 +1135,76 @@
       "lite": {
         "title": "Leichter auf langsamen Computern",
         "body": "Der Lite-Modus schaltet Effekte ab und zeichnet Antworten seltener neu. Auf schwacher Hardware schaltet er sich selbst ein."
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "Dein NoryxGUI-Konto",
+        "body": "Melde dich mit Discord an, um zu sichern und zu synchronisieren. Essential-Mitglieder des Discord-Servers bekommen ein verschlüsseltes Cloud-Backup, und alle können in ihr eigenes Google Drive oder in eine Datei sichern. Mit einem Backup-Passwort kann es niemand sonst lesen."
+      },
+      "checkpoint": {
+        "title": "Zurück zu jeder Nachricht",
+        "body": "Jede gesendete Nachricht ist ein Checkpoint. Klick darunter auf Wiederherstellen, um die Dateiänderungen der KI seitdem rückgängig zu machen und deine Nachricht zum Bearbeiten zurückzuholen."
+      },
+      "mentions": {
+        "title": "Dateien mit @ angeben",
+        "body": "Tippe @ im Chat, um eine Datei, einen ganzen Ordner oder deinen ungespeicherten git diff anzuhängen. Die KI liest genau das, was du gewählt hast."
+      },
+      "prompts": {
+        "title": "Gespeicherte Prompts",
+        "body": "Speichere Nachrichten, die du oft sendest, mit Lücken für die offene Datei, die Auswahl oder das Projekt. Nutze sie mit / im Chat oder in der Befehlspalette der IDE."
+      },
+      "split": {
+        "title": "Zwei Dateien nebeneinander",
+        "body": "Teile den Editor mit Ctrl+\\ oder Alt+Klick auf eine Datei. Jede Seite scrollt für sich, und KI-Änderungen erscheinen auf beiden."
+      },
+      "replace": {
+        "title": "Ersetzen in Dateien, mit Vorschau",
+        "body": "Such, gib den neuen Text ein und sieh jede Änderung durchgestrichen und eingefügt, bevor etwas gespeichert wird. Entferne den Haken bei Treffern, die bleiben sollen."
+      },
+      "tasks": {
+        "title": "Ein Branch für jede Aufgabe",
+        "body": "Starte eine Aufgabe in der Quellcodeverwaltung, und NoryxGUI gibt ihr einen eigenen Branch und Ordner. Probier eine Idee aus und führe sie zusammen oder verwirf sie, ohne deine Hauptarbeit anzufassen."
+      },
+      "limits": {
+        "title": "Ein Monatslimit, das stoppen kann",
+        "body": "Lege neben dem Tageslimit ein monatliches Ausgabenlimit fest. Mit Sperre fragt NoryxGUI vor dem Senden, sobald du drüber bist."
+      },
+      "share": {
+        "title": "Eine Unterhaltung teilen",
+        "body": "Exportiere einen Chat als Webseite und öffne ihn sofort im Browser. Blende vorher Dateipfade und Schlüssel aus, wenn du willst."
+      },
+      "drive": {
+        "title": "Backups in deinem eigenen Google Drive",
+        "body": "Verbinde dein Google-Konto und sichere in dein eigenes Drive. NoryxGUI sieht nur die Dateien, die es selbst anlegt. Mit automatischen Backups gibt es jeden Tag oder jede Woche eine frische Kopie, die neuesten bleiben."
+      },
+      "sync": {
+        "title": "Einstellungen, die mitkommen",
+        "body": "Essential-Mitglieder können Einstellungen und gespeicherte Prompts auf jedem Computer synchronisieren, auf dem sie angemeldet sind. Änderst du etwas auf einem, übernehmen es die anderen."
+      },
+      "push": {
+        "title": "Push und Pull",
+        "body": "Die Quellcodeverwaltung zeigt, wie viele Commits du voraus und zurück bist. Push, Pull oder Commit und Push in einem Schritt mit Strg+Umschalt+Eingabe. Ein neuer Branch wird mit einem Klick veröffentlicht."
+      },
+      "history": {
+        "title": "Verlauf, Branches und Blame",
+        "body": "Sieh jeden Commit und die Dateien, die er geändert hat, mit einem Diff pro Datei. Wechsle oder erstelle Branches in der Statusleiste und sieh, wer die Zeile unter dem Cursor zuletzt geändert hat."
+      },
+      "conflicts": {
+        "title": "Merge-Konflikte und Stash",
+        "body": "Konflikte bekommen direkt im Editor die Knöpfe Aktuelle behalten, Eingehende behalten und Beide behalten, danach Merge abschließen oder Abbrechen. Stashe deine Änderungen, um den Branch zu wechseln, und hol sie später zurück."
+      },
+      "peek": {
+        "title": "Sieh, wie eine Zeile war",
+        "body": "Klicke auf eine Änderungsmarkierung neben den Zeilennummern, um die alten Zeilen zu sehen und nur diese Änderung zurückzusetzen. Alt+F5 springt zur nächsten."
+      },
+      "trend": {
+        "title": "Kosten pro Modell, Tag für Tag",
+        "body": "Der Tab Nutzung zeigt Kosten oder Tokens für jeden Tag, aufgeteilt nach Modell, damit du siehst, wohin das Geld geht."
+      },
+      "colors": {
+        "title": "VS-Code-Farben",
+        "body": "Wähle unter Anpassen VS Code 2026 oder VS Code Modern (Antigravity), damit die ganze App die Farben von VS Code bekommt, samt Syntaxfarben im Code."
       }
     },
     "v050": {
@@ -1325,7 +1433,9 @@
       "strength": "Deckkraft",
       "strengthHint": "Wie stark die Farbe des Editors das Bild abdeckt. Höher hält den Code besser lesbar.",
       "blur": "Unschärfe"
-    }
+    },
+    "aiComplete": "KI-Vorschläge beim Tippen",
+    "aiCompleteHint": "Nach einer kurzen Pause erscheinen graue Vorschläge; Tab übernimmt, Esc verwirft, Alt+\\ fragt sofort. Jeder Vorschlag ist eine Anfrage an dein Modell und kann Tokens kosten."
   },
   "terminal": {
     "title": "Terminal",
@@ -1385,7 +1495,29 @@
     "changes": "Änderungen",
     "noDiff": "Diese Datei kann nicht verglichen werden.",
     "diffStaged": "(gestaged)",
-    "diffWorking": "(Arbeitsverzeichnis)"
+    "diffWorking": "(Arbeitsverzeichnis)",
+    "commitPush": "Committen & Pushen",
+    "noRemote": "Noch kein Remote. Zum Pushen eins im Terminal hinzufügen: git remote add origin <url>",
+    "publish": "Auf {remote} veröffentlichen",
+    "pull": "Pull",
+    "push": "Push",
+    "pullHint": "Commits zum Pullen von {remote}: {count}",
+    "pushHint": "Commits zum Pushen nach {remote}: {count}",
+    "fetch": "Nach neuen Commits suchen",
+    "pushed": "Nach {remote} gepusht.",
+    "pulled": "Neueste Commits geholt.",
+    "err": {
+      "auth": "Git konnte sich nicht beim Remote anmelden. Melde dich einmal mit git im Terminal (oder im Git-Credential-Manager-Fenster) an und versuch es erneut.",
+      "behind": "Das Remote hat Commits, die du noch nicht hast. Erst pullen, dann pushen.",
+      "conflict": "Beim Pullen gab es Merge-Konflikte. Korrigiere die mit C markierten Dateien, stage sie und committe.",
+      "dirty": "Einige Änderungen hier würden überschrieben. Committe oder verwirf sie zuerst.",
+      "offline": "Das Remote ist nicht erreichbar. Prüfe deine Internetverbindung.",
+      "no-remote": "Dieses Repository hat kein Remote zum Pushen.",
+      "detached": "Du bist auf keinem Branch, daher gibt es nichts zu pushen.",
+      "timeout": "Git hat zu lange gebraucht und wurde gestoppt.",
+      "no-upstream": "Dieser Branch ist noch nicht auf dem Remote. Veröffentliche ihn zuerst.",
+      "no-git": "Git ist nicht installiert."
+    }
   },
   "run": {
     "title": "Ausführen",
@@ -1497,5 +1629,375 @@
     "today": "{spent} heute",
     "ofLimit": "{spent} von {limit} heute",
     "hint": "KI-Kosten heute. Klicken, um Nutzung zu öffnen."
+  },
+  "checkpoint": {
+    "label": "Wiederherstellungspunkt",
+    "files": "Geänderte Dateien: {count}",
+    "restore": "Wiederherstellen",
+    "hint": "Zurück zum Stand vor dieser Nachricht und die Dateiänderungen der KI seitdem rückgängig machen. Dateien: {count}",
+    "title": "Diesen Punkt wiederherstellen?",
+    "body": "Die Unterhaltung geht zurück vor diese Nachricht, und die Änderungen der KI an diesen Dateien seitdem werden rückgängig gemacht. Dateien: {count}",
+    "more": "Weitere Dateien: {count}",
+    "done": "Wiederhergestellt. Deine Nachricht steht wieder im Eingabefeld, zum Bearbeiten oder erneuten Senden."
+  },
+  "mention": {
+    "files": "Dateien",
+    "folders": "Ordner",
+    "git": "Git",
+    "gitHint": "Nicht committete Änderungen (git diff)",
+    "button": "Datei erwähnen (@)",
+    "notText": "{name} kann nicht angehängt werden: keine Textdatei und kein Bild.",
+    "noChanges": "Es gibt keine nicht committeten Änderungen.",
+    "failed": "{name} konnte nicht angehängt werden",
+    "folderListing": "Dateien in {name}/ (insgesamt: {count}):"
+  },
+  "prompts": {
+    "title": "Gespeicherte Prompts",
+    "hint": "Wiederverwendbare Nachrichten. Tippe / im Chat oder öffne die Befehlspalette in der IDE (Ctrl+Shift+P), um einen zu nutzen. Im Chat springt Tab zur nächsten Lücke.",
+    "name": "Name",
+    "namePlaceholder": "Meine Änderungen prüfen",
+    "text": "Nachricht",
+    "textPlaceholder": "Schreib die Nachricht. Klick unten auf eine Lücke, um sie einzufügen.",
+    "vars": "Lücken, die automatisch gefüllt werden:",
+    "var": {
+      "input": "Text nach dem Namen des Prompts im Chat",
+      "file": "Die in der IDE geöffnete Datei",
+      "selection": "Der markierte Code in der IDE (oder die ganze Datei)",
+      "language": "Die Sprache der Datei",
+      "project": "Der Name des Projekts",
+      "date": "Das heutige Datum"
+    },
+    "edit": "Prompt bearbeiten",
+    "delete": "Prompt löschen",
+    "deleteTitle": "„{name}“ löschen?",
+    "add": "Prompt hinzufügen",
+    "attached": "(angehängt als {name})"
+  },
+  "replace": {
+    "toggle": "Ersetzen",
+    "placeholder": "Ersetzen",
+    "all": "Alle ersetzen",
+    "allCount": "Ersetzen ({count})",
+    "confirmTitle": "In Dateien ersetzen?",
+    "confirmBody": "„{text}“ durch „{replace}“ ersetzen. Treffer: {count}, Dateien: {files}. Im Editor geöffnete Dateien zeigen die Änderung zum Behalten oder Rückgängigmachen; andere Dateien werden sofort gespeichert.",
+    "done": "Ersetzt: {count}, Dateien: {files}.",
+    "review": "Geöffnete Dateien zum Prüfen: {count}. Behalte oder verwirf dort jede Änderung.",
+    "skipped": "Übersprungen (Datei geändert oder in Prüfung): {count}.",
+    "includeFile": "In {name} ersetzen",
+    "includeMatch": "In Zeile {line} ersetzen"
+  },
+  "split": {
+    "needTwo": "Öffne zuerst eine weitere Datei und teile dann den Editor.",
+    "moveLeft": "Links anzeigen",
+    "close": "Teilung schließen",
+    "open": "Editor teilen",
+    "openToSide": "Zur Seite öffnen"
+  },
+  "tasks": {
+    "title": "Aufgaben",
+    "new": "Neue Aufgabe",
+    "created": "Aufgabe „{name}“ auf Branch {branch} gestartet.",
+    "exists": "Eine Aufgabe mit diesem Namen gibt es schon.",
+    "badName": "Verwende englische Buchstaben oder Zahlen im Namen.",
+    "failed": "Aufgabe fehlgeschlagen: {error}",
+    "mergeTitle": "„{name}“ mergen?",
+    "mergeBody": "Nicht committete Änderungen werden zuerst committet (Dateien: {changes}). Dann wird {branch} in deinen Hauptbranch gemergt und der Aufgabenordner entfernt.",
+    "merge": "Mergen",
+    "discardTitle": "„{name}“ verwerfen?",
+    "discardBody": "Der Aufgabenordner und der Branch {branch} werden mit allen Änderungen gelöscht. Das lässt sich nicht rückgängig machen.",
+    "discard": "Verwerfen",
+    "commitMessage": "Aufgabe: {name}",
+    "merged": "„{name}“ gemergt.",
+    "discarded": "„{name}“ verworfen.",
+    "conflict": "„{name}“ konnte wegen Konflikten nicht gemergt werden. Nichts wurde geändert. Behebe sie in der Aufgabe und versuch es erneut.",
+    "mergedNotRemoved": "„{name}“ gemergt, aber der Ordner wird noch benutzt. Schließ die Terminals darin und drück dann Verwerfen zum Aufräumen.",
+    "inTask": "Du bist in der Aufgabe „{name}“",
+    "namePlaceholder": "Name der Aufgabe, z. B. fix-login",
+    "name": "Name der Aufgabe",
+    "start": "Starten",
+    "empty": "Arbeite an einer Änderung in eigenem Branch und Ordner, dann merge sie oder wirf sie weg.",
+    "status": "Änderungen: {changes} · Commits: {commits}",
+    "open": "Aufgabe öffnen",
+    "backToMain": "Zurück zum Hauptprojekt"
+  },
+  "account": {
+    "title": "Konto",
+    "hint": "Melde dich mit Discord an, um ein Cloud-Backup deiner Einrichtung zu behalten und, wenn du willst, Nutzungsstatistiken zu teilen. NoryxGUI sieht dein Discord-Passwort nie.",
+    "signIn": "Mit Discord anmelden",
+    "waiting": "Schließ die Anmeldung im Browser ab und komm dann hierher zurück.",
+    "timeout": "Die Anmeldung hat zu lange gedauert. Versuch es erneut.",
+    "failed": "Kontoaktion fehlgeschlagen: {error}",
+    "signOut": "Abmelden",
+    "signOutAll": "Auf allen Geräten abmelden",
+    "delete": "Konto löschen",
+    "deleteTitle": "Dein NoryxGUI-Konto löschen?",
+    "deleteBody": "Dein Cloud-Backup, deine Nutzungsstatistiken und Anmeldungen werden vom Server gelöscht. Das lässt sich nicht rückgängig machen. Dateien und Einstellungen auf diesem Computer bleiben.",
+    "deleted": "Konto gelöscht.",
+    "emailNote": "Deine bestätigte Discord-E-Mail wird (verschlüsselt) mit deinem Konto gespeichert und ist für die Anmeldung nötig.",
+    "noEmail": "Dein Discord-Konto hat keine bestätigte E-Mail. Füge in Discord eine hinzu und bestätige sie (Benutzereinstellungen → Mein Account), dann melde dich erneut an.",
+    "signedIn": "Angemeldet als {name}.",
+    "failedTitle": "Anmeldung nicht abgeschlossen",
+    "tryAgain": "Erneut anmelden",
+    "signedOutTitle": "Du wurdest abgemeldet",
+    "signedOutBody": "Deine NoryxGUI-Sitzung ist beendet. Melde dich erneut an, um Cloud-Backup und Statistiken weiter zu nutzen.",
+    "signInAgain": "Erneut anmelden"
+  },
+  "backup": {
+    "title": "Backup",
+    "hint": "Nimm dein Setup auf einen anderen Computer mit: Einstellungen, gespeicherte Prompts, Skills und Unterhaltungen.",
+    "include": {
+      "settings": "Einstellungen, gespeicherte Prompts und Profile",
+      "skills": "Installierte Skills",
+      "conversations": "Unterhaltungen"
+    },
+    "password": "Backup-Passwort (optional)",
+    "password2": "Passwort wiederholen",
+    "passwordHint": "Mit Passwort wird das Backup auf diesem Computer verschlüsselt, bevor es irgendwo gespeichert wird, sodass niemand sonst es lesen kann. Vergisst du es, lässt sich das Backup nicht öffnen.",
+    "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+    "create": "Backup speichern",
+    "packingSkills": "Skills werden gepackt…",
+    "packingChats": "Unterhaltungen werden gepackt…",
+    "needServer": "Für das Sichern von Unterhaltungen muss OpenCode laufen.",
+    "encrypting": "Wird verschlüsselt…",
+    "packing": "Wird komprimiert…",
+    "tooLarge": "Das Backup ist {size} groß, mehr als das Limit von {max}. Lass die Unterhaltungen weg und versuch es erneut.",
+    "uploading": "Wird hochgeladen…",
+    "saved": "Backup gespeichert.",
+    "exists": "Du hast schon ein Backup. Lösch es zuerst, um ein neues zu erstellen.",
+    "failed": "Backup fehlgeschlagen: {error}",
+    "restoreTitle": "Dieses Backup wiederherstellen?",
+    "restoreBody": "Deine Einstellungen hier werden durch die aus dem Backup ersetzt. Fehlende Skills werden hinzugefügt. Unterhaltungen werden als Markdown-Dateien in Documents\\NoryxGUI gespeichert.",
+    "restore": "Wiederherstellen",
+    "downloading": "Wird heruntergeladen…",
+    "unpacking": "Wird entpackt…",
+    "part": {
+      "settings": "Einstellungen",
+      "skills": "Skill-Dateien: {count}",
+      "chats": "Unterhaltungen: {count}"
+    },
+    "restored": "Wiederhergestellt: {what}.",
+    "wrongPassword": "Falsches Backup-Passwort.",
+    "corrupt": "Das Backup ist beschädigt und lässt sich nicht wiederherstellen.",
+    "deleteTitle": "Dein Cloud-Backup löschen?",
+    "deleteBody": "Das Backup wird vom Server gelöscht. Danach kannst du ein neues speichern.",
+    "delete": "Backup löschen",
+    "deleted": "Backup gelöscht.",
+    "savedOn": "Gespeichert am {date}",
+    "details": "{size} · Skill-Dateien: {skills} · Unterhaltungen: {chats}",
+    "withPassword": "passwortgeschützt",
+    "passwordToRestore": "Backup-Passwort",
+    "oneOnly": "Du kannst ein Backup behalten. Für ein neues lösch zuerst dieses.",
+    "unfinished": "Ein früherer Upload wurde nicht fertig. Ein neues Backup ersetzt ihn.",
+    "where": {
+      "cloud": "NoryxGUI-Cloud",
+      "drive": "Google Drive",
+      "file": "Datei auf diesem PC"
+    },
+    "premiumActive": "Essential-Mitglied",
+    "premiumTitle": "Cloud-Backup ist für Essential-Mitglieder",
+    "premiumBody": "Hol dir die Essential-Rolle im NoryxGUI-Discord-Server, um ein Backup auf den Servern von NoryxGUI zu speichern. Google Drive und Backup-Dateien sind für alle kostenlos.",
+    "getPremium": "Essential holen",
+    "checkAgain": "Erneut prüfen",
+    "needSignIn": "Melde dich oben mit Discord an, um das Cloud-Backup zu nutzen.",
+    "premiumRequired": "Cloud-Backup ist für Mitglieder mit der Essential-Rolle.",
+    "premiumUnavailable": "Deine Essential-Rolle konnte gerade nicht geprüft werden. Versuch es in einer Minute erneut.",
+    "deleteWarnTitle": "Dein Cloud-Backup wird gelöscht",
+    "deleteWarning": "Deine Essential-Rolle ist abgelaufen, daher wird dein Cloud-Backup am {date} gelöscht. Hol dir Essential wieder, um es zu behalten, oder stell es vorher wieder her bzw. sichere eine Kopie in Google Drive oder als Datei.",
+    "openAccount": "Konto-Einstellungen öffnen",
+    "driveHint": "Wird in deinem eigenen Google Drive als „NoryxGUI backup“ gespeichert. NoryxGUI sieht nur die Dateien, die es selbst anlegt. Erneutes Speichern ersetzt es.",
+    "driveConnect": "Google Drive verbinden",
+    "driveWaiting": "Schließ die Verbindung im Browser ab und komm dann hierher zurück.",
+    "driveConnected": "Google Drive verbunden: {email}",
+    "driveConnectedAs": "Verbunden als {email}",
+    "driveDisconnect": "Trennen",
+    "driveNone": "Noch kein Backup in Google Drive.",
+    "driveSave": "In Google Drive speichern",
+    "driveSaved": "In Google Drive gespeichert.",
+    "driveReplaceTitle": "Backup in Google Drive ersetzen?",
+    "driveReplaceBody": "Das am {date} gespeicherte Backup wird durch ein neues ersetzt.",
+    "replace": "Ersetzen",
+    "driveDeleteTitle": "Backup aus Google Drive löschen?",
+    "driveDeleteBody": "Die Backup-Datei wird aus deinem Google Drive gelöscht.",
+    "driveNotSetUp": "Google-Drive-Backup ist noch nicht verfügbar.",
+    "driveSignedOut": "Der Zugriff auf Google Drive ist abgelaufen. Verbinde es erneut.",
+    "driveDenied": "Der Zugriff auf Google Drive wurde nicht erlaubt.",
+    "driveFull": "Dein Google Drive ist voll.",
+    "fileHint": "Speichere eine Backup-Datei, wo du willst, etwa auf einem anderen Laufwerk, einem USB-Stick oder in einem synchronisierten Ordner. Setz ein Passwort, wenn andere sie öffnen können.",
+    "fileSave": "Als Datei speichern",
+    "fileSaved": "Backup-Datei gespeichert.",
+    "fileRestore": "Aus Datei wiederherstellen",
+    "writing": "Wird geschrieben…",
+    "reading": "Wird gelesen…",
+    "passwordIfAny": "Backup-Passwort (falls vorhanden)",
+    "needPassword": "Dieses Backup hat ein Passwort. Gib es oben ein und versuch es erneut.",
+    "auto": "Automatische Backups",
+    "autoHint": "Ein neues Backup in deinem Drive, solange NoryxGUI offen ist. Ein verpasstes läuft beim nächsten Start.",
+    "autoOff": "Aus",
+    "autoDaily": "Jeden Tag",
+    "autoWeekly": "Jede Woche",
+    "autoKeep": "Behalten",
+    "autoKeepN": "Die neuesten {count}",
+    "autoChats": "Unterhaltungen einschließen",
+    "autoRunning": "Backup läuft…",
+    "autoLast": "Letztes automatisches Backup: {date}",
+    "autoNever": "Noch kein automatisches Backup.",
+    "autoNext": "Nächstes: {date}",
+    "autoNoPassword": "Automatische Backups haben kein Passwort, weil niemand da ist, um es einzugeben. Sie liegen nur in deinem eigenen Drive. Für ein Backup mit Passwort nutze oben In Google Drive speichern.",
+    "autoNow": "Jetzt sichern",
+    "autoSaved": "Automatisches Backup in Drive gespeichert.",
+    "autoList": "Automatische Backups in Drive ({count})",
+    "autoChatsN": "{count} Chats"
+  },
+  "stats": {
+    "title": "Nutzungsstatistik",
+    "hint": "Gesendet werden nur Zahlen: Tokens und Kosten pro Modell und wie oft Funktionen genutzt werden. Nie deine Nachrichten, dein Code oder Dateinamen.",
+    "share": "Nutzungsstatistik teilen",
+    "scope": {
+      "me": "Ich",
+      "all": "Alle Nutzer"
+    },
+    "tokens": "Tokens",
+    "cost": "Kosten",
+    "replies": "Antworten",
+    "accounts": "Konten",
+    "daily": "Tokens pro Tag",
+    "model": "Modell",
+    "empty": "Noch keine Nutzung gezählt.",
+    "features": "Genutzte Funktionen",
+    "public": "Meine Statistiken im Discord-Bot zeigen",
+    "publicHint": "Jeder kann deine Nutzungsstatistiken mit /user im NoryxGUI-Bot sehen. Deine eigenen siehst du immer."
+  },
+  "history": {
+    "title": "Verlauf",
+    "empty": "Noch keine Commits.",
+    "more": "Weitere Commits zeigen",
+    "copy": "Commit-ID kopieren",
+    "copied": "{hash} kopiert.",
+    "noFiles": "Keine Dateiänderungen zum Anzeigen."
+  },
+  "branch": {
+    "title": "Branch wechseln",
+    "placeholder": "Branch suchen oder anlegen",
+    "create": "Branch „{name}“ anlegen",
+    "created": "{name} angelegt und gewechselt.",
+    "switched": "Zu {name} gewechselt.",
+    "remote": "Remote",
+    "none": "Keine Branches gefunden.",
+    "detached": "Kein Branch",
+    "badName": "Das ist kein gültiger Branch-Name.",
+    "dirty": "Deine Änderungen würden überschrieben. Committe oder verwirf sie zuerst."
+  },
+  "blame": {
+    "uncommitted": "Noch nicht committet",
+    "by": "{author}, {when}",
+    "open": "Klicken, um diese Änderung zu sehen"
+  },
+  "sync": {
+    "title": "Einstellungen synchronisieren",
+    "hint": "Halte deine Einstellungen und gespeicherten Prompts auf jedem Computer gleich, auf dem du angemeldet bist. Profile, Projekte und Dateien dieses Computers bleiben lokal.",
+    "premiumOnly": "Die Synchronisierung ist für Mitglieder mit der Essential-Rolle im NoryxGUI-Discord-Server.",
+    "enable": "Einstellungen auf diesem Computer synchronisieren",
+    "syncing": "Wird synchronisiert…",
+    "failed": "Synchronisierung fehlgeschlagen: {error}",
+    "synced": "Synchronisiert {when}",
+    "now": "Jetzt synchronisieren"
+  },
+  "peek": {
+    "count": "Änderung {n} von {total}",
+    "added": "Hinzugefügte Zeilen",
+    "deleted": "Gelöschte Zeilen",
+    "modified": "Geänderte Zeilen",
+    "prev": "Vorherige Änderung (Umschalt+Alt+F5)",
+    "next": "Nächste Änderung (Alt+F5)",
+    "revert": "Zurücksetzen",
+    "revertHint": "Diese Zeilen wie im letzten Commit wiederherstellen",
+    "close": "Schließen",
+    "more": "…und {count} weitere Zeilen"
+  },
+  "merge": {
+    "conflicts": "Merge-Konflikte",
+    "ours": "Aktuell",
+    "theirs": "Eingehend",
+    "oursHint": "Deine Version der ganzen Datei behalten",
+    "theirsHint": "Die eingehende Version der ganzen Datei behalten",
+    "oursTitle": "Deine Version von {name} behalten?",
+    "theirsTitle": "Die eingehende Version von {name} behalten?",
+    "sideBody": "Die Änderungen der anderen Version an dieser Datei fallen weg, und die Datei gilt als gelöst.",
+    "resolved": "Als gelöst markieren",
+    "abort": "Abbrechen",
+    "abortTitle": {
+      "merge": "Merge abbrechen?",
+      "rebase": "Rebase abbrechen?",
+      "cherry-pick": "Cherry-Pick abbrechen?",
+      "revert": "Revert abbrechen?"
+    },
+    "abortBody": "Alles wird wie vor dem Start. Was du beim Lösen geändert hast, geht verloren.",
+    "aborted": "Abgebrochen. Alles ist wie vorher.",
+    "done": "Fertig.",
+    "ready": "Keine Konflikte mehr. Schließe ab, wenn du so weit bist.",
+    "banner": {
+      "merge": "Merge läuft. Dateien mit Konflikten: {count}. Löse sie im Editor und markiere jede als gelöst.",
+      "rebase": "Rebase läuft. Dateien mit Konflikten: {count}. Löse sie im Editor und markiere jede als gelöst.",
+      "cherry-pick": "Cherry-Pick läuft. Dateien mit Konflikten: {count}. Löse sie im Editor und markiere jede als gelöst.",
+      "revert": "Revert läuft. Dateien mit Konflikten: {count}. Löse sie im Editor und markiere jede als gelöst."
+    },
+    "continue": {
+      "merge": "Merge abschließen",
+      "rebase": "Rebase fortsetzen",
+      "cherry-pick": "Cherry-Pick abschließen",
+      "revert": "Revert abschließen"
+    },
+    "keepOurs": "Aktuelle behalten",
+    "keepTheirs": "Eingehende behalten",
+    "keepBoth": "Beide behalten",
+    "keepFrom": "Die Version von {name} behalten",
+    "keepBothHint": "Beide Versionen behalten, aktuelle zuerst",
+    "conflictOf": "Konflikt {n} von {total}",
+    "fileDone": "Keine Konflikte mehr in dieser Datei. Speichere sie und markiere sie in der Quellcodeverwaltung als gelöst."
+  },
+  "stash": {
+    "title": "Stashes",
+    "push": "Änderungen stashen",
+    "done": "Änderungen gestasht. Du findest sie unter Stashes.",
+    "nothing": "Nichts zum Stashen.",
+    "apply": "Anwenden",
+    "pop": "Anwenden und entfernen",
+    "drop": "Löschen",
+    "dropTitle": "Diesen Stash löschen?",
+    "dropBody": "„{name}“ wird endgültig gelöscht.",
+    "applied": "Stash angewendet.",
+    "popped": "Stash angewendet und entfernt.",
+    "conflict": "Der Stash kollidiert mit deinen Dateien. Löse die Konflikte; der Stash bleibt erhalten.",
+    "dirty": "Deine Änderungen würden überschrieben. Committe oder stashe sie zuerst.",
+    "untitled": "Gestashte Änderungen",
+    "switchTitle": "Änderungen stashen und zu {name} wechseln?",
+    "switchBody": "Der Wechsel würde deine Änderungen überschreiben. Sie werden unter Quellcodeverwaltung, Stashes beiseitegelegt, und du kannst sie jederzeit wieder anwenden.",
+    "switchConfirm": "Stashen und wechseln",
+    "autoMessage": "Vor dem Wechsel zu {name}",
+    "switched": "Zu {name} gewechselt. Deine Änderungen liegen unter Stashes."
+  },
+  "chatFind": {
+    "placeholder": "In Unterhaltung suchen",
+    "count": "{n} von {total}",
+    "none": "Keine Treffer",
+    "prev": "Vorheriger Treffer (Eingabe)",
+    "next": "Nächster Treffer (Umschalt+Eingabe)"
+  },
+  "pinned": {
+    "title": "Angehefteter Kontext für {name}",
+    "hint": "Diese Dateien und diese Notiz gehen mit der ersten Nachricht jeder neuen Unterhaltung in diesem Projekt mit, damit die KI immer damit startet.",
+    "on": "Angehefteten Kontext verwenden",
+    "files": "Dateien",
+    "filesHint": "Ein Pfad pro Zeile, relativ zum Projektordner. Bis zu 30 Textdateien.",
+    "note": "Notiz",
+    "notePlaceholder": "Was die KI hier immer wissen sollte, etwa wie man die Tests startet oder welchen Stil sie einhalten soll.",
+    "skipped": "Nicht angehängt (fehlt oder kein Text): {names}",
+    "button": "Angehefteter Kontext",
+    "buttonOn": "Angehefteter Kontext (an)"
+  },
+  "review": {
+    "button": "Änderungen mit KI prüfen",
+    "title": "KI-Prüfung",
+    "failed": "Prüfung fehlgeschlagen: {error}"
   }
 }

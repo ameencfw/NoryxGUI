@@ -17,6 +17,17 @@ export const NEW_FEATURES = {
   "ide.scm": "0.5.0",
   "ide.remote": "0.5.0",
   "ide.terminal": "0.5.0",
+  /** 0.6: settings tabs (account, saved prompts, monthly limit). */
+  "settings.account": "0.6.0",
+  "settings.prompts": "0.6.0",
+  "settings.limits": "0.6.0",
+  /** 0.6: IDE (replace lives in search, tasks in source control). */
+  "ide.replace": "0.6.0",
+  "ide.tasks": "0.6.0",
+  "ide.split": "0.6.0",
+  /** 0.6: Source control history, and the app color sets in Customize. */
+  "ide.history": "0.6.0",
+  "settings.customize": "0.6.0",
 } as const;
 
 export type NewFeature = keyof typeof NEW_FEATURES;

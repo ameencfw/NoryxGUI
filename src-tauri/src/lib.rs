@@ -1,5 +1,7 @@
 mod assets;
+mod backup_store;
 mod claude;
+mod cloud;
 mod detect;
 mod discord;
 mod git;
@@ -14,6 +16,7 @@ mod server;
 mod settings;
 mod terminal;
 mod workspace;
+mod worktree;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -240,8 +243,146 @@ async fn git_discard(root: String, paths: Vec<String>, untracked: Vec<String>) -
 }
 
 #[tauri::command]
+async fn git_sync_status(root: String) -> Result<git::Sync, String> {
+    tauri::async_runtime::spawn_blocking(move || git::sync_status(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_fetch(root: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::fetch(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_push(root: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::push(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_pull(root: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::pull(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_log(root: String, skip: u32, limit: u32) -> Result<Vec<git::Commit>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::log(&root, skip, limit))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_commit_files(root: String, rev: String) -> Result<Vec<git::CommitFile>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::commit_files(&root, &rev))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_show_at(root: String, rev: String, rel: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::show_at(&root, &rev, &rel))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_blame(root: String, rel: String, line: u32) -> Result<Option<git::Blame>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::blame(&root, &rel, line))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_branches(root: String) -> Result<Vec<git::Branch>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::branches(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_switch_branch(root: String, name: String, remote: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::switch_branch(&root, &name, remote))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_create_branch(root: String, name: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::create_branch(&root, &name))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_merge_state(root: String) -> Result<git::MergeState, String> {
+    tauri::async_runtime::spawn_blocking(move || git::merge_state(&root)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_merge_abort(root: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::merge_abort(&root)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_merge_continue(root: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::merge_continue(&root)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_take_side(root: String, paths: Vec<String>, side: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::take_side(&root, &paths, &side)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_stash_list(root: String) -> Result<Vec<git::Stash>, String> {
+    tauri::async_runtime::spawn_blocking(move || git::stash_list(&root)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_stash_push(root: String, message: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::stash_push(&root, &message)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_stash_apply(root: String, index: u32, pop: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::stash_apply(&root, index, pop)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn git_stash_drop(root: String, index: u32) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || git::stash_drop(&root, index)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 async fn git_commit(root: String, message: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || git::commit(&root, &message))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn task_list(root: String) -> Result<worktree::Tasks, String> {
+    tauri::async_runtime::spawn_blocking(move || worktree::list(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn task_create(root: String, name: String) -> Result<worktree::Task, String> {
+    tauri::async_runtime::spawn_blocking(move || worktree::create(&root, &name))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn task_finish(root: String, name: String, merge: bool, message: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || worktree::finish(&root, &name, merge, &message))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -669,6 +810,41 @@ async fn save_export(
     Ok(true)
 }
 
+/// Writes an HTML export to a temporary file and opens it in the default browser, so a
+/// conversation can be looked at, printed or sent on from there. Old previews are removed.
+#[tauri::command]
+fn preview_export(app: AppHandle, contents: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    if contents.len() > 200 * 1024 * 1024 {
+        return Err("too large".into());
+    }
+    let dir = std::env::temp_dir().join("noryxgui-share");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    // Keep the folder small: previews older than a day go.
+    if let Ok(items) = std::fs::read_dir(&dir) {
+        for item in items.flatten() {
+            let old = item
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .is_some_and(|age| age.as_secs() > 24 * 60 * 60);
+            if old {
+                let _ = std::fs::remove_file(item.path());
+            }
+        }
+    }
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or_default();
+    let path = dir.join(format!("conversation-{stamp}.html"));
+    std::fs::write(&path, contents).map_err(|e| e.to_string())?;
+    app.opener()
+        .open_path(path.to_string_lossy(), None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
 /// Asks where to save a settings backup (native dialog) and writes it. False if cancelled.
 #[tauri::command]
 async fn settings_export(app: AppHandle, file_name: String, contents: String) -> Result<bool, String> {
@@ -1069,6 +1245,30 @@ pub fn run() {
             search_plugins,
             project_stack,
             save_export,
+            preview_export,
+            cloud::cloud_login,
+            cloud::cloud_call,
+            cloud::cloud_has_account,
+            cloud::cloud_forget,
+            cloud::cloud_put_chunk,
+            cloud::cloud_get_chunk,
+            cloud::skills_pack,
+            cloud::skills_unpack,
+            cloud::save_restored_chats,
+            backup_store::backup_file_save_pick,
+            backup_store::backup_file_write,
+            backup_store::backup_file_open_pick,
+            backup_store::backup_file_read,
+            backup_store::drive_connect,
+            backup_store::drive_status,
+            backup_store::drive_disconnect,
+            backup_store::drive_info,
+            backup_store::drive_list,
+            backup_store::drive_prune,
+            backup_store::drive_begin,
+            backup_store::drive_put_chunk,
+            backup_store::drive_get_chunk,
+            backup_store::drive_delete,
             settings_export,
             settings_import,
             set_dialog_language,
@@ -1109,7 +1309,29 @@ pub fn run() {
             git_unstage,
             git_discard,
             git_commit,
+            git_log,
+            git_commit_files,
+            git_show_at,
+            git_blame,
+            git_branches,
+            git_switch_branch,
+            git_create_branch,
+            git_merge_state,
+            git_merge_abort,
+            git_merge_continue,
+            git_take_side,
+            git_stash_list,
+            git_stash_push,
+            git_stash_apply,
+            git_stash_drop,
+            git_sync_status,
+            git_fetch,
+            git_push,
+            git_pull,
             git_diff,
+            task_list,
+            task_create,
+            task_finish,
             git_index,
             lsp_servers,
             remote_connect,

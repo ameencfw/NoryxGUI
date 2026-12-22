@@ -39,11 +39,12 @@ import { languages } from "@codemirror/language-data";
 import { searchKeymap, highlightSelectionMatches, search } from "@codemirror/search";
 import { autocompletion, closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { tags as t } from "@lezer/highlight";
-import { useSettings } from "@/store/settings";
+import { useSettings, type SavedPrompt } from "@/store/settings";
 import { pendingText, setDocBridge, useEditor } from "@/store/editor";
 import { baseName, git } from "@/lib/workspace";
 import { renderMarkdown } from "@/lib/markdown";
 import { gitBase, gitGutter, setGitBase, stickyScroll } from "./extras";
+import { conflictMarkers } from "./conflicts";
 import {
   languageOf,
   lspChange,
@@ -62,7 +63,9 @@ import {
 } from "./lsp";
 import { toast } from "../feedback";
 import { t as tr } from "@/i18n";
-import { askAboutSelection } from "./ask";
+import { askAboutSelection, askToFix, runPrompt } from "./ask";
+import { aiLightbulb } from "./lightbulb";
+import { aiComplete } from "./aiComplete";
 import { openInlineAsk } from "./aiEdit";
 import { bracketPairColors, indentGuideLines } from "./decorations";
 
@@ -189,7 +192,11 @@ export function detectIndent(text: string, fallback: number): string {
 }
 
 /** The editor's look (VS Code colors), for other views such as the diff. */
-export const editorLook: Extension = [theme, syntaxHighlighting(highlight)];
+// Code reads left to right in every app language. Without this, an Arabic UI (dir="rtl")
+// laid code out right to left: lines pushed to the right and punctuation at the wrong end.
+const codeDirection = EditorView.editorAttributes.of({ dir: "ltr" });
+
+export const editorLook: Extension = [theme, syntaxHighlighting(highlight), codeDirection];
 
 /** Highlighting for a file name, loaded on demand (empty when the language is unknown). */
 export async function languageFor(path: string): Promise<Extension> {
@@ -236,7 +243,7 @@ const COMPLETION_KIND: Record<number, string> = {
 };
 
 async function lspCompletions(ctx: CompletionContext): Promise<CompletionResult | null> {
-  const path = currentPath;
+  const path = ctx.view ? pathOf(ctx.view) : currentPath;
   if (!languageOf(path)) return null;
   const word = ctx.matchBefore(/[\w$]*/);
   const before = ctx.state.sliceDoc(ctx.pos - 1, ctx.pos);
@@ -256,7 +263,7 @@ async function lspCompletions(ctx: CompletionContext): Promise<CompletionResult 
 
 /** Jumps to where the symbol at `pos` is defined (F12 or Ctrl+click). */
 async function goToDefinition(view: EditorView, pos: number) {
-  const path = currentPath;
+  const path = pathOf(view);
   const state = view.state;
   const locs = await lspDefinition(path, toLsp(state, pos), () => state.doc.toString());
   const loc = locs[0];
@@ -273,7 +280,7 @@ async function goToDefinition(view: EditorView, pos: number) {
 
 const lspHoverTooltip = hoverTooltip(
   async (view, pos) => {
-    const path = currentPath;
+    const path = pathOf(view);
     const md = await lspHover(path, toLsp(view.state, pos), () => view.state.doc.toString());
     if (!md) return null;
     return {
@@ -319,10 +326,16 @@ const minimap = showMinimap.compute([language], () => ({
   showOverlay: "always" as const,
 }));
 
+const aiCompletion = aiComplete(
+  () => useEditor.getState().root,
+  (v) => pathOf(v),
+);
+
 function optionsFor(readOnly: boolean, indent: string, path: string): Extension {
   const s = useSettings.getState();
   return [
     s.editorGitDecorations ? gitGutter : [],
+    s.editorAiComplete && !readOnly ? aiCompletion : [],
     s.editorMinimap ? minimap : [],
     s.editorStickyScroll ? stickyScroll(highlight) : [],
     lspFor(path),
@@ -373,12 +386,42 @@ let autoSaveTimer: ReturnType<typeof setTimeout> | undefined;
 /** The view shows a tab's state (false for a brand-new, empty view). */
 let showing = false;
 
+// The right half of a split editor: a second view with its own file. A file lives in one
+// view at a time; when it moves, the view giving it up stores its state first (handOver).
+let sideView: EditorView | null = null;
+let sidePath = "";
+let sideShowing = false;
+
+/** The view showing a file right now, if any. */
+function viewFor(p: string): EditorView | null {
+  if (activeView && p === currentPath) return activeView;
+  if (sideView && sideShowing && p === sidePath) return sideView;
+  return null;
+}
+
+/** The file a view is showing. */
+const pathOf = (v: EditorView) => (v === sideView ? sidePath : currentPath);
+
+/** The other view gives up `p` before this one shows it: its newest state is stored. */
+function handOver(p: string, to: "main" | "side") {
+  if (to === "main" && sideView && sideShowing && sidePath === p) {
+    if (states.has(p)) states.set(p, sideView.state);
+    sideShowing = false;
+  }
+  if (to === "side" && activeView && showing && currentPath === p) {
+    if (states.has(p)) states.set(p, activeView.state);
+    showing = false;
+    currentPath = "";
+  }
+}
+
 /** The live state of a tab: the view's if it's showing, otherwise the stored one. */
-const stateOf = (p: string) => (activeView && p === currentPath ? activeView.state : states.get(p));
+const stateOf = (p: string) => viewFor(p)?.state ?? states.get(p);
 
 /** Applies a change to a tab's state, through the view when it's the one showing. */
 function apply(p: string, spec: TransactionSpec) {
-  if (activeView && p === currentPath) activeView.dispatch(spec);
+  const v = viewFor(p);
+  if (v) v.dispatch(spec);
   else {
     const st = states.get(p);
     if (st) states.set(p, st.update(spec).state);
@@ -426,7 +469,10 @@ onDiagnostics((p, list: LspDiagnostic[]) => {
     const to = Math.max(from, fromLsp(st, d.range.end));
     const severity = d.severity === 1 ? "error" : d.severity === 2 ? "warning" : d.severity === 3 ? "info" : "hint";
     const code = d.code != null ? ` (${d.code})` : "";
-    return { from, to, severity, message: d.message + code, source: d.source };
+    const problem = { line: d.range.start.line + 1, col: d.range.start.character + 1, message: d.message, source: d.source };
+    // The hover on a squiggle gets a "Fix with AI" button too.
+    const actions = severity === "error" || severity === "warning" ? [{ name: tr("ide.fixAi"), apply: () => askToFix(p, [problem]) }] : undefined;
+    return { from, to, severity, message: d.message + code, source: d.source, actions };
   });
   apply(p, setDiagnostics(st, diags));
   setProblems(
@@ -449,7 +495,7 @@ setDocBridge({
     const next = st.update({ changes: { from: 0, to: st.doc.length, insert: text } }).state;
     states.set(p, next);
     saved.set(p, next.doc);
-    if (activeView && p === currentPath) activeView.setState(next);
+    viewFor(p)?.setState(next);
     useEditor.getState().setDirty(p, false);
   },
   markSaved: (p) => {
@@ -462,6 +508,7 @@ setDocBridge({
     // only updated on tab switches). Store it first, or the rename would carry the old copy
     // and unsaved typing would be lost.
     if (from === currentPath && showing && activeView && states.has(from)) states.set(from, activeView.state);
+    if (from === sidePath && sideShowing && sideView && states.has(from)) states.set(from, sideView.state);
     const text = stateOf(from)?.doc.toString() ?? "";
     lspRename(from, to, text);
     if (reviewing.delete(from)) reviewing.add(to);
@@ -472,6 +519,7 @@ setDocBridge({
       }
     }
     if (currentPath === from) currentPath = to;
+    if (sidePath === from) sidePath = to;
     // A new extension (index.js → index.ts) means a new language for the colors.
     if (states.has(to)) void loadLanguage(to);
   },
@@ -532,97 +580,109 @@ setDocBridge({
       changes.push({ from: doc.length, insert: "\n" });
     }
     if (!changes.length) return;
-    if (activeView && p === currentPath) activeView.dispatch({ changes });
-    else states.set(p, st.update({ changes }).state);
+    apply(p, { changes });
   },
 });
 
-export default function CodeEditor({ path, readOnly }: { path: string; readOnly: boolean }) {
-  const host = useRef<HTMLDivElement>(null);
-  // Any editor setting changed (the auto save ones are read when used, so they don't matter here).
-  const settingsKey = useSettings((s) =>
+/** Any editor setting changed (the auto save ones are read when used, so they don't matter here). */
+const useSettingsKey = () =>
+  useSettings((s) =>
     Object.entries(s)
       .filter(([k]) => k.startsWith("editor") && !k.startsWith("editorAutoSave"))
       .map(([, v]) => String(v))
       .join("|"),
   );
 
-  // Builds the state for a tab the first time it's shown.
-  const stateFor = (p: string, ro: boolean): EditorState => {
-    const existing = states.get(p);
-    if (existing) return existing;
-    const text = pendingText.get(p) ?? "";
-    pendingText.delete(p);
-    const indent = indentFor(text);
-    const state = EditorState.create({
-      doc: text,
-      extensions: [
-        theme,
-        syntaxHighlighting(highlight),
-        highlightSpecialChars(),
-        history(),
-        dropCursor(),
-        EditorState.allowMultipleSelections.of(true),
-        indentOnInput(),
-        bracketMatching(),
-        rectangularSelection(),
-        crosshairCursor(),
-        highlightSelectionMatches(),
-        search({ top: true }),
-        keymap.of([
-          {
-            key: "Mod-s",
-            preventDefault: true,
-            run: () => (void saveTab(currentPath), true),
+/** Builds the state for a tab the first time it's shown. */
+function stateFor(p: string, ro: boolean): EditorState {
+  const existing = states.get(p);
+  if (existing) return existing;
+  const text = pendingText.get(p) ?? "";
+  pendingText.delete(p);
+  const indent = indentFor(text);
+  const state = EditorState.create({
+    doc: text,
+    extensions: [
+      theme,
+      syntaxHighlighting(highlight),
+      codeDirection,
+      highlightSpecialChars(),
+      history(),
+      dropCursor(),
+      EditorState.allowMultipleSelections.of(true),
+      indentOnInput(),
+      bracketMatching(),
+      rectangularSelection(),
+      crosshairCursor(),
+      highlightSelectionMatches(),
+      search({ top: true }),
+      keymap.of([
+        {
+          key: "Mod-s",
+          preventDefault: true,
+          run: (v) => (void saveTab(pathOf(v)), true),
+        },
+        {
+          key: "Mod-l",
+          preventDefault: true,
+          run: (v) => (askAboutSelection(pathOf(v), v), true),
+        },
+        {
+          // Edit with AI: a prompt box under the selection (or the cursor). The box belongs
+          // to the left side, so a file on the right moves there first.
+          key: "Mod-k",
+          preventDefault: true,
+          run: (v) => {
+            if (v === sideView) {
+              useEditor.getState().activate(sidePath);
+              requestAnimationFrame(() => activeView && openAskAt(activeView));
+            } else openAskAt(v);
+            return true;
           },
-          {
-            key: "Mod-l",
-            preventDefault: true,
-            run: (v) => (askAboutSelection(currentPath, v), true),
-          },
-          {
-            // Edit with AI: a prompt box under the selection (or the cursor).
-            key: "Mod-k",
-            preventDefault: true,
-            run: (v) => (openAskAt(v), true),
-          },
-          ...defaultKeymap,
-          ...searchKeymap,
-          ...historyKeymap,
-          ...foldKeymap,
-          indentWithTab,
-        ]),
-        lang.of([]),
-        // Labels of the Keep and Undo buttons on each change after an outside edit.
-        EditorState.phrases.of({ Accept: tr("ide.keepChunk"), Reject: tr("ide.undoChunk") }),
-        gitBase,
-        review.of([]),
-        options.of(optionsFor(ro, indent, p)),
-        EditorView.updateListener.of((u) => {
-          if (u.selectionSet || u.docChanged || u.viewportChanged) reportCursor(u.state);
-          const p = currentPath;
-          // Every change kept or undone: the review is over.
-          if (reviewing.has(p) && (u.docChanged || u.transactions.length) && getChunks(u.state)?.chunks.length === 0) {
-            setTimeout(() => useEditor.getState().keepChanges(p), 0);
-          }
-          if (!u.docChanged) return;
-          lspChange(p, () => stateOf(p)?.doc.toString() ?? "");
-          notifyDoc(p);
-          const base = saved.get(p);
-          useEditor.getState().setDirty(p, !base || !u.state.doc.eq(base));
-          if (useSettings.getState().editorAutoSave === "delay") {
-            clearTimeout(autoSaveTimer);
-            autoSaveTimer = setTimeout(() => void saveTab(p, true), useSettings.getState().editorAutoSaveDelay);
-          }
-        }),
-      ],
-    });
-    states.set(p, state);
-    saved.set(p, state.doc);
-    void lspOpen(p, text);
-    void loadGitBase(p);
-    return state;
-  };
+        },
+        ...defaultKeymap,
+        ...searchKeymap,
+        ...historyKeymap,
+        ...foldKeymap,
+        indentWithTab,
+      ]),
+      lang.of([]),
+      // Labels of the Keep and Undo buttons on each change after an outside edit.
+      EditorState.phrases.of({ Accept: tr("ide.keepChunk"), Reject: tr("ide.undoChunk") }),
+      gitBase,
+      conflictMarkers,
+      aiLightbulb((v) => (problems) => askToFix(pathOf(v), problems)),
+      review.of([]),
+      options.of(optionsFor(ro, indent, p)),
+      EditorView.updateListener.of((u) => {
+        if (u.selectionSet || u.docChanged || u.viewportChanged) reportCursor(u.state);
+        const p = pathOf(u.view);
+        // Every change kept or undone: the review is over.
+        if (reviewing.has(p) && (u.docChanged || u.transactions.length) && getChunks(u.state)?.chunks.length === 0) {
+          setTimeout(() => useEditor.getState().keepChanges(p), 0);
+        }
+        if (!u.docChanged) return;
+        lspChange(p, () => stateOf(p)?.doc.toString() ?? "");
+        notifyDoc(p);
+        const base = saved.get(p);
+        useEditor.getState().setDirty(p, !base || !u.state.doc.eq(base));
+        if (useSettings.getState().editorAutoSave === "delay") {
+          clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(() => void saveTab(p, true), useSettings.getState().editorAutoSaveDelay);
+        }
+      }),
+    ],
+  });
+  states.set(p, state);
+  saved.set(p, state.doc);
+  void lspOpen(p, text);
+  void loadGitBase(p);
+  return state;
+}
+
+export default function CodeEditor({ path, readOnly }: { path: string; readOnly: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+  const settingsKey = useSettingsKey();
 
   // Create the view once.
   useEffect(() => {
@@ -656,6 +716,7 @@ export default function CodeEditor({ path, readOnly }: { path: string; readOnly:
     // A new view starts empty; only store its state once it has shown a tab.
     if (prev !== path && showing && states.has(prev)) states.set(prev, v.state);
     if (prev !== path && useSettings.getState().editorAutoSave === "focus") void saveTab(prev, true);
+    handOver(path, "main");
     currentPath = path;
     const fresh = !states.has(path);
     v.setState(stateFor(path, readOnly));
@@ -696,18 +757,54 @@ export default function CodeEditor({ path, readOnly }: { path: string; readOnly:
 
   // Settings or read-only changed: reconfigure every open document.
   useEffect(() => {
-    const v = activeView;
-    if (!v) return;
+    if (!activeView) return;
     for (const [p, st] of states) {
-      const indent = st.facet(indentUnit);
-      const ro = p === currentPath ? readOnly : st.readOnly;
-      const next = (p === currentPath ? v.state : st).update({
-        effects: options.reconfigure(optionsFor(ro, indent, p)),
-      }).state;
+      const view = viewFor(p);
+      const cur = view?.state ?? st;
+      const indent = cur.facet(indentUnit);
+      const ro = p === currentPath ? readOnly : cur.readOnly;
+      const next = cur.update({ effects: options.reconfigure(optionsFor(ro, indent, p)) }).state;
       states.set(p, next);
-      if (p === currentPath) v.setState(next);
+      view?.setState(next);
     }
   }, [settingsKey, readOnly]);
+
+  return <div ref={host} className="ide-editor h-full min-h-0" />;
+}
+
+/** The right half of a split editor. Shares documents, history and settings with the left. */
+export function SideEditor({ path, readOnly }: { path: string; readOnly: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const v = new EditorView({ parent: host.current! });
+    sideView = v;
+    sideShowing = false;
+    sidePath = "";
+    return () => {
+      if (sideShowing && states.has(sidePath)) states.set(sidePath, v.state);
+      sideShowing = false;
+      sideView = null;
+      sidePath = "";
+      v.destroy();
+    };
+  }, []);
+
+  useEffect(() => {
+    const v = sideView;
+    if (!v) return;
+    const prev = sidePath;
+    if (prev !== path && sideShowing && states.has(prev)) states.set(prev, v.state);
+    handOver(path, "side");
+    sidePath = path;
+    const fresh = !states.has(path);
+    v.setState(stateFor(path, readOnly));
+    sideShowing = true;
+    if (fresh) void loadLanguage(path);
+    notifyDoc(path);
+    // stateFor only reads module maps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path]);
 
   return <div ref={host} className="ide-editor h-full min-h-0" />;
 }
@@ -733,6 +830,11 @@ function openAskAt(v: EditorView) {
 /** Ctrl+L for the editor that's showing (from the command palette). */
 export function askAboutActive() {
   if (activeView && showing) askAboutSelection(currentPath, activeView);
+}
+
+/** Runs a saved prompt with the file and selection that are showing. */
+export function runPromptOnActive(prompt: SavedPrompt) {
+  runPrompt(prompt, showing ? currentPath : null, showing ? activeView : null);
 }
 
 /** Opens the Ctrl+K prompt for the editor that's showing (from the command palette). */

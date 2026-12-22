@@ -14,7 +14,8 @@
     "save": "保存",
     "saved": "已保存",
     "search": "搜索",
-    "noMatches": "没有匹配项"
+    "noMatches": "没有匹配项",
+    "zoom": "缩放:{percent}%"
   },
   "time": {
     "justNow": "刚刚"
@@ -227,7 +228,9 @@
   "search": {
     "title": "搜索",
     "placeholder": "搜索对话和操作…",
-    "noResults": "没有结果"
+    "noResults": "没有结果",
+    "inMessages": "消息中",
+    "searchingMessages": "正在搜索消息…"
   },
   "install": {
     "title": "需要 OpenCode",
@@ -376,7 +379,8 @@
       "customize": "个性化",
       "privacy": "隐私和安全",
       "local": "本地模型",
-      "editor": "编辑器"
+      "editor": "编辑器",
+      "account": "账户"
     },
     "appearance": "外观",
     "language": "语言",
@@ -572,7 +576,8 @@
     "skills": "技能",
     "runsCommand": "运行 /{name}",
     "removeSkill": "移除 {name}",
-    "open": "命令和技能"
+    "open": "命令和技能",
+    "prompts": "已保存的提示词"
   },
   "discord": {
     "status": {
@@ -763,7 +768,15 @@
     "monthly": "本月",
     "budget": "预算：{spent} / {limit}",
     "resets": "{time} 重置",
-    "note": "根据 OpenCode 在这台电脑上保存的对话统计。计费以你的提供商控制台为准。"
+    "note": "根据 OpenCode 在这台电脑上保存的对话统计。计费以你的提供商控制台为准。",
+    "trend": "按模型的趋势",
+    "trendDaily": "按天",
+    "trendWeekly": "按周",
+    "trendMetric": "显示",
+    "trendLabel": "按模型的用量,共 {count} 根柱",
+    "trendEmpty": "这段时间没有用量。",
+    "otherModels": "其他模型",
+    "weekOf": "{date} 所在周"
   },
   "updater": {
     "title": "更新",
@@ -845,7 +858,14 @@
     "scan": "查找我的字体",
     "scanHint": "在上方列表中显示这台电脑上安装的字体。",
     "scanned_other": "找到 {count} 个已安装的字体。",
-    "scanUnavailable": "无法读取已安装的字体。请直接输入字体名称。"
+    "scanUnavailable": "无法读取已安装的字体。请直接输入字体名称。",
+    "palette": "应用配色",
+    "paletteHint": "整个应用的配色。VS Code 配色在浅色和深色下都与 VS Code 和 Antigravity 完全一致，并自带强调色。",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "导出对话",
@@ -870,7 +890,8 @@
     "failed": "导出失败：{error}",
     "messages_other": "{count} 条消息",
     "redact": "隐藏密钥和密码",
-    "redactHint": "API 密钥、令牌和密码会被替换为 ••••••。"
+    "redactHint": "API 密钥、令牌和密码会被替换为 ••••••。",
+    "openBrowser": "在浏览器中打开"
   },
   "budget": {
     "title": "支出提醒",
@@ -888,6 +909,21 @@
     "day": {
       "near": "今天已花费 {spent}，接近每日 {limit} 的上限。",
       "over": "今天已花费 {spent}，超过每日 {limit} 的上限。"
+    },
+    "monthLimit": "每月上限",
+    "monthLimitHint": "本月花费超过这个金额时提醒。",
+    "block": "超过上限时发送前先询问",
+    "blockHint": "每日或每月上限用完后，每条新消息发送前都先询问。",
+    "thisMonth": "本月",
+    "month": {
+      "near": "本月花费为 {spent}，接近你的每月上限 {limit}。",
+      "over": "本月花费为 {spent}，已超过你的每月上限 {limit}。"
+    },
+    "stop": {
+      "dayTitle": "已达到每日上限",
+      "monthTitle": "已达到每月上限",
+      "body": "你已花费 {spent}，上限为 {limit}。仍要发送这条消息吗？",
+      "send": "仍然发送"
     }
   },
   "native": {
@@ -917,7 +953,9 @@
     "ctxBody": "Ollama 将对所有模型使用 {size} 上下文窗口，并立即重启。窗口越大，占用的内存越多。\n\n这会为你的 Windows 账户保存 OLLAMA_CONTEXT_LENGTH。",
     "apply": "应用",
     "saveSettings": "保存设置",
-    "openSettings": "打开设置备份"
+    "openSettings": "打开设置备份",
+    "saveBackup": "保存 NoryxGUI 备份",
+    "openBackup": "打开 NoryxGUI 备份"
   },
   "links": {
     "title": "打开指向 {host} 的链接？",
@@ -1082,6 +1120,76 @@
       "lite": {
         "title": "低配电脑更轻快",
         "body": "轻量模式会关闭特效并减少回复重绘。在低配硬件上会自动开启。"
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "你的 NoryxGUI 账号",
+        "body": "用 Discord 登录即可备份和同步。Discord 服务器中的 Essential 成员可使用加密的云备份,所有人都可以备份到自己的 Google 云端硬盘或文件中。加上备份密码后,别人都无法读取。"
+      },
+      "checkpoint": {
+        "title": "回到任意一条消息",
+        "body": "你发送的每条消息都是一个检查点。点击下方的「恢复」，撤销此后 AI 对文件的修改，并把这条消息放回输入框，可修改或重新发送。"
+      },
+      "mentions": {
+        "title": "用 @ 指定文件",
+        "body": "在聊天中输入 @，即可附加文件、整个文件夹或未提交的 git diff。AI 只读取你选中的内容。"
+      },
+      "prompts": {
+        "title": "保存的提示词",
+        "body": "保存常发的消息，并为打开的文件、选中的代码或项目留出空位。在聊天中用 / 或在 IDE 的命令面板中使用。"
+      },
+      "split": {
+        "title": "两个文件并排",
+        "body": "用 Ctrl+\\ 或按住 Alt 点击文件来拆分编辑器。两侧各自滚动，AI 的修改会同时显示在两侧。"
+      },
+      "replace": {
+        "title": "在文件中替换，带预览",
+        "body": "搜索并输入新文本，保存前即可看到每处修改的删除线和新增内容。取消勾选想保留的匹配项。"
+      },
+      "tasks": {
+        "title": "每个任务一个分支",
+        "body": "在源代码管理中开始一个任务，NoryxGUI 会为它创建独立的分支和文件夹。尝试一个想法，然后合并或丢弃，不影响你的主线工作。"
+      },
+      "limits": {
+        "title": "能拦下的月度上限",
+        "body": "在每日上限旁设置每月支出上限。开启阻止后，超出时 NoryxGUI 会在发送前先询问。"
+      },
+      "share": {
+        "title": "分享对话",
+        "body": "把聊天导出为网页并立即在浏览器中打开。需要的话，可先隐藏文件路径和密钥。"
+      },
+      "drive": {
+        "title": "备份到你自己的 Google 云端硬盘",
+        "body": "连接你的 Google 账号,备份到自己的云端硬盘。NoryxGUI 只能看到它自己创建的文件。开启自动备份后,每天或每周生成一份新备份,并保留最新的几份。"
+      },
+      "sync": {
+        "title": "随你同行的设置",
+        "body": "Essential 成员可以在登录的每台电脑上同步设置和已保存的提示词。在一台电脑上更改,其他电脑也会收到。"
+      },
+      "push": {
+        "title": "推送与拉取",
+        "body": "源代码管理会显示你领先和落后多少个提交。推送、拉取,或用 Ctrl+Shift+Enter 一次完成提交和推送。新分支一键即可发布。"
+      },
+      "history": {
+        "title": "历史、分支与 blame",
+        "body": "查看每个提交及其更改的文件,每个文件都有差异对比。从状态栏切换或新建分支,还能看到光标所在行最后是谁改的。"
+      },
+      "conflicts": {
+        "title": "合并冲突与储藏",
+        "body": "冲突处直接在编辑器中提供“保留当前”“保留传入”和“两者都保留”按钮,之后可以完成合并或中止。切换分支前可以储藏更改,之后再取回。"
+      },
+      "peek": {
+        "title": "查看一行原来的样子",
+        "body": "点击行号旁的更改标记,即可看到旧的行并只还原这一处更改。Alt+F5 跳到下一处。"
+      },
+      "trend": {
+        "title": "按模型逐日查看费用",
+        "body": "“用量”标签页按模型显示每天的费用或 token,让你看清钱花在哪里。"
+      },
+      "colors": {
+        "title": "VS Code 配色",
+        "body": "在“个性化”中选择 VS Code 2026 或 VS Code Modern (Antigravity),让整个应用使用 VS Code 的配色,代码也使用它的语法颜色。"
       }
     },
     "v050": {
@@ -1310,7 +1418,9 @@
       "strength": "覆盖程度",
       "strengthHint": "编辑器颜色覆盖图片的程度。越高代码越容易阅读。",
       "blur": "模糊"
-    }
+    },
+    "aiComplete": "输入时的 AI 建议",
+    "aiCompleteHint": "稍作停顿后会出现灰色建议;Tab 接受,Esc 关闭,Alt+\\ 立即请求。每条建议都是对模型的一次请求,可能消耗 token。"
   },
   "terminal": {
     "title": "终端",
@@ -1370,7 +1480,29 @@
     "changes": "更改",
     "noDiff": "无法比较此文件。",
     "diffStaged": "（已暂存）",
-    "diffWorking": "（工作区）"
+    "diffWorking": "（工作区）",
+    "commitPush": "提交并推送",
+    "noRemote": "还没有远程仓库。要推送，请在终端中添加：git remote add origin <url>",
+    "publish": "发布到 {remote}",
+    "pull": "拉取",
+    "push": "推送",
+    "pullHint": "要从 {remote} 拉取的提交：{count}",
+    "pushHint": "要推送到 {remote} 的提交：{count}",
+    "fetch": "检查新提交",
+    "pushed": "已推送到 {remote}。",
+    "pulled": "已拉取最新提交。",
+    "err": {
+      "auth": "Git 无法登录远程仓库。请在终端中用 git（或 Git Credential Manager 窗口）登录一次，然后重试。",
+      "behind": "远程仓库有你还没有的提交。请先拉取，再推送。",
+      "conflict": "拉取时出现合并冲突。修复标记为 C 的文件，暂存后提交。",
+      "dirty": "这里的部分更改会被覆盖。请先提交或放弃它们。",
+      "offline": "无法连接远程仓库。请检查网络连接。",
+      "no-remote": "此仓库没有可推送的远程仓库。",
+      "detached": "你不在任何分支上，所以没有可推送的内容。",
+      "timeout": "Git 用时过长，已停止。",
+      "no-upstream": "此分支还不在远程仓库上。请先发布。",
+      "no-git": "未安装 Git。"
+    }
   },
   "run": {
     "title": "运行",
@@ -1482,5 +1614,375 @@
     "today": "今天 {spent}",
     "ofLimit": "今天 {spent} / {limit}",
     "hint": "今天的 AI 花费。点击打开“用量”。"
+  },
+  "checkpoint": {
+    "label": "检查点",
+    "files": "已更改的文件：{count}",
+    "restore": "恢复",
+    "hint": "回到这条消息之前，并撤销 AI 此后对文件的更改。文件：{count}",
+    "title": "恢复到这个检查点？",
+    "body": "对话会回到这条消息之前，AI 此后对这些文件的更改也会被撤销。文件：{count}",
+    "more": "更多文件：{count}",
+    "done": "已恢复。你的消息回到了输入框，可以修改或重新发送。"
+  },
+  "mention": {
+    "files": "文件",
+    "folders": "文件夹",
+    "git": "Git",
+    "gitHint": "未提交的更改 (git diff)",
+    "button": "提及文件 (@)",
+    "notText": "无法附加 {name}：它不是文本文件或图片。",
+    "noChanges": "没有未提交的更改。",
+    "failed": "无法附加 {name}",
+    "folderListing": "{name}/ 中的文件（共 {count} 个）："
+  },
+  "prompts": {
+    "title": "已保存的提示词",
+    "hint": "可以反复使用的消息。在聊天中输入 /，或在 IDE 中打开命令面板 (Ctrl+Shift+P) 来使用。在聊天中，Tab 会跳到下一个空白处。",
+    "name": "名称",
+    "namePlaceholder": "检查我的更改",
+    "text": "消息",
+    "textPlaceholder": "写下消息。点击下面的空白项即可插入。",
+    "vars": "会自动填写的空白项：",
+    "var": {
+      "input": "聊天中提示词名称后输入的文字",
+      "file": "IDE 中打开的文件",
+      "selection": "IDE 中选中的代码（或整个文件）",
+      "language": "文件的语言",
+      "project": "项目名称",
+      "date": "今天的日期"
+    },
+    "edit": "编辑提示词",
+    "delete": "删除提示词",
+    "deleteTitle": "删除“{name}”？",
+    "add": "添加提示词",
+    "attached": "（已作为 {name} 附加）"
+  },
+  "replace": {
+    "toggle": "替换",
+    "placeholder": "替换",
+    "all": "全部替换",
+    "allCount": "替换 ({count})",
+    "confirmTitle": "在文件中替换？",
+    "confirmBody": "将“{text}”替换为“{replace}”。匹配：{count}，文件：{files}。编辑器中打开的文件会显示更改供你保留或撤销；其他文件会立即保存。",
+    "done": "已替换：{count}，文件：{files}。",
+    "review": "待检查的已打开文件：{count}。请在那里保留或撤销每处更改。",
+    "skipped": "已跳过（文件已更改或正在审阅）：{count}。",
+    "includeFile": "在 {name} 中替换",
+    "includeMatch": "替换第 {line} 行"
+  },
+  "split": {
+    "needTwo": "请先打开另一个文件，再拆分编辑器。",
+    "moveLeft": "在左侧显示",
+    "close": "关闭拆分",
+    "open": "拆分编辑器",
+    "openToSide": "在侧边打开"
+  },
+  "tasks": {
+    "title": "任务",
+    "new": "新建任务",
+    "created": "任务“{name}”已在分支 {branch} 上开始。",
+    "exists": "已存在同名任务。",
+    "badName": "名称请使用英文字母或数字。",
+    "failed": "任务失败：{error}",
+    "mergeTitle": "合并“{name}”？",
+    "mergeBody": "先提交未提交的更改（文件：{changes}）。然后将 {branch} 合并到你的主分支，并删除任务文件夹。",
+    "merge": "合并",
+    "discardTitle": "丢弃“{name}”？",
+    "discardBody": "任务文件夹和分支 {branch} 会连同所有更改一起删除。此操作无法撤销。",
+    "discard": "丢弃",
+    "commitMessage": "任务：{name}",
+    "merged": "已合并“{name}”。",
+    "discarded": "已丢弃“{name}”。",
+    "conflict": "由于冲突，无法合并“{name}”。没有任何更改。请在任务中解决后重试。",
+    "mergedNotRemoved": "已合并“{name}”，但它的文件夹仍在使用中。请关闭其中的终端，然后点击丢弃进行清理。",
+    "inTask": "你正在任务“{name}”中",
+    "namePlaceholder": "任务名称，例如 fix-login",
+    "name": "任务名称",
+    "start": "开始",
+    "empty": "在独立的分支和文件夹中进行更改，之后合并或丢弃。",
+    "status": "更改：{changes} · 提交：{commits}",
+    "open": "打开任务",
+    "backToMain": "返回主项目"
+  },
+  "account": {
+    "title": "账户",
+    "hint": "使用 Discord 登录后，可以在云端保存一份设置备份，也可以选择分享使用统计。NoryxGUI 永远看不到你的 Discord 密码。",
+    "signIn": "使用 Discord 登录",
+    "waiting": "请在浏览器中完成登录，然后回到这里。",
+    "timeout": "登录时间过长，请重试。",
+    "failed": "账户操作失败：{error}",
+    "signOut": "退出登录",
+    "signOutAll": "在所有设备上退出",
+    "delete": "删除账户",
+    "deleteTitle": "删除你的 NoryxGUI 账户？",
+    "deleteBody": "你的云备份、使用统计和登录信息会从服务器删除。此操作无法撤销。这台电脑上的文件和设置会保留。",
+    "deleted": "账户已删除。",
+    "emailNote": "你在 Discord 中已验证的邮箱会（加密后）随账户保存，登录时必须提供。",
+    "noEmail": "你的 Discord 账户没有已验证的邮箱。请在 Discord（用户设置 → 我的账号）中添加并验证邮箱，然后重新登录。",
+    "signedIn": "已以 {name} 的身份登录。",
+    "failedTitle": "登录未完成",
+    "tryAgain": "重新登录",
+    "signedOutTitle": "你已退出登录",
+    "signedOutBody": "你的 NoryxGUI 账户会话已结束。请重新登录以继续使用云备份和统计。",
+    "signInAgain": "重新登录"
+  },
+  "backup": {
+    "title": "备份",
+    "hint": "把你的设置、保存的提示词、技能和对话搬到另一台电脑。",
+    "include": {
+      "settings": "设置、已保存的提示词和配置文件",
+      "skills": "已安装的技能",
+      "conversations": "对话"
+    },
+    "password": "备份密码（可选）",
+    "password2": "再次输入密码",
+    "passwordHint": "设置密码后，备份在保存到任何地方之前都会先在这台电脑上加密，别人无法读取。忘记密码将无法打开备份。",
+    "passwordMismatch": "两次输入的密码不一致。",
+    "create": "保存备份",
+    "packingSkills": "正在打包技能…",
+    "packingChats": "正在打包对话…",
+    "needServer": "备份对话需要 OpenCode 正在运行。",
+    "encrypting": "正在加密…",
+    "packing": "正在压缩…",
+    "tooLarge": "备份大小为 {size}，超过了 {max} 的上限。请不包含对话后重试。",
+    "uploading": "正在上传…",
+    "saved": "备份已保存。",
+    "exists": "你已经有一份备份。请先删除它再新建。",
+    "failed": "备份失败：{error}",
+    "restoreTitle": "恢复这份备份？",
+    "restoreBody": "这里的设置会被备份中的设置替换。你还没有的技能会被添加。对话会以 Markdown 文件保存到 Documents\\NoryxGUI。",
+    "restore": "恢复",
+    "downloading": "正在下载…",
+    "unpacking": "正在解包…",
+    "part": {
+      "settings": "设置",
+      "skills": "技能文件：{count}",
+      "chats": "对话：{count}"
+    },
+    "restored": "已恢复：{what}。",
+    "wrongPassword": "备份密码错误。",
+    "corrupt": "备份已损坏，无法恢复。",
+    "deleteTitle": "删除你的云备份？",
+    "deleteBody": "备份会从服务器删除。之后你可以保存新的备份。",
+    "delete": "删除备份",
+    "deleted": "备份已删除。",
+    "savedOn": "保存于 {date}",
+    "details": "{size} · 技能文件：{skills} · 对话：{chats}",
+    "withPassword": "已设密码保护",
+    "passwordToRestore": "备份密码",
+    "oneOnly": "你只能保留一份备份。要新建，请先删除这份。",
+    "unfinished": "之前的上传没有完成。保存新备份会替换它。",
+    "where": {
+      "cloud": "NoryxGUI 云",
+      "drive": "Google 云端硬盘",
+      "file": "此电脑上的文件"
+    },
+    "premiumActive": "Essential 会员",
+    "premiumTitle": "云备份仅限 Essential 会员",
+    "premiumBody": "在 NoryxGUI 的 Discord 服务器获得 Essential 身份组，即可在 NoryxGUI 的服务器上保存备份。Google 云端硬盘和备份文件对所有人免费。",
+    "getPremium": "获取 Essential",
+    "checkAgain": "重新检查",
+    "needSignIn": "请先在上方用 Discord 登录以使用云备份。",
+    "premiumRequired": "云备份仅限拥有 Essential 身份组的会员。",
+    "premiumUnavailable": "暂时无法检查你的 Essential 身份组，请一分钟后再试。",
+    "deleteWarnTitle": "你的云备份将被删除",
+    "deleteWarning": "你的 Essential 身份组已结束，云备份将于 {date} 删除。重新获取 Essential 即可保留，或在此之前恢复它，或把副本保存到 Google 云端硬盘或文件。",
+    "openAccount": "打开账户设置",
+    "driveHint": "以“NoryxGUI backup”保存在你自己的 Google 云端硬盘中。NoryxGUI 只能看到它自己创建的文件。再次保存会替换它。",
+    "driveConnect": "连接 Google 云端硬盘",
+    "driveWaiting": "请在浏览器中完成连接，然后回到这里。",
+    "driveConnected": "已连接 Google 云端硬盘：{email}",
+    "driveConnectedAs": "已连接：{email}",
+    "driveDisconnect": "断开连接",
+    "driveNone": "Google 云端硬盘中还没有备份。",
+    "driveSave": "保存到 Google 云端硬盘",
+    "driveSaved": "已保存到 Google 云端硬盘。",
+    "driveReplaceTitle": "替换 Google 云端硬盘中的备份？",
+    "driveReplaceBody": "{date} 保存的备份将被新备份替换。",
+    "replace": "替换",
+    "driveDeleteTitle": "从 Google 云端硬盘删除备份？",
+    "driveDeleteBody": "备份文件将从你的 Google 云端硬盘中删除。",
+    "driveNotSetUp": "Google 云端硬盘备份暂不可用。",
+    "driveSignedOut": "Google 云端硬盘的访问已过期，请重新连接。",
+    "driveDenied": "未获准访问 Google 云端硬盘。",
+    "driveFull": "你的 Google 云端硬盘已满。",
+    "fileHint": "把备份文件保存到任意位置，例如另一块硬盘、U 盘或同步文件夹。如果别人可能打开它，请加上密码。",
+    "fileSave": "保存到文件",
+    "fileSaved": "备份文件已保存。",
+    "fileRestore": "从文件恢复",
+    "writing": "正在写入…",
+    "reading": "正在读取…",
+    "passwordIfAny": "备份密码（如有）",
+    "needPassword": "此备份设有密码。请在上方输入后重试。",
+    "auto": "自动备份",
+    "autoHint": "NoryxGUI 打开时,在你的云端硬盘中创建新备份。错过的备份会在下次启动时补上。",
+    "autoOff": "关闭",
+    "autoDaily": "每天",
+    "autoWeekly": "每周",
+    "autoKeep": "保留",
+    "autoKeepN": "最新 {count} 个",
+    "autoChats": "包含对话",
+    "autoRunning": "正在备份…",
+    "autoLast": "上次自动备份:{date}",
+    "autoNever": "还没有自动备份。",
+    "autoNext": "下次:{date}",
+    "autoNoPassword": "自动备份没有密码,因为没有人在场输入。它们只保存在你自己的云端硬盘中。如需带密码的备份,请使用上方的“保存到 Google 云端硬盘”。",
+    "autoNow": "立即备份",
+    "autoSaved": "自动备份已保存到云端硬盘。",
+    "autoList": "云端硬盘中的自动备份 ({count})",
+    "autoChatsN": "{count} 个对话"
+  },
+  "stats": {
+    "title": "使用统计",
+    "hint": "只发送数字：每个模型的 token 和费用，以及各功能的使用次数。绝不发送你的消息、代码或文件名。",
+    "share": "分享使用统计",
+    "scope": {
+      "me": "我",
+      "all": "所有用户"
+    },
+    "tokens": "Token",
+    "cost": "费用",
+    "replies": "回复",
+    "accounts": "账户",
+    "daily": "每日 token",
+    "model": "模型",
+    "empty": "还没有统计到使用情况。",
+    "features": "使用过的功能",
+    "public": "在 Discord 机器人中显示我的统计",
+    "publicHint": "任何人都能在 NoryxGUI 机器人中用 /user 查看你的使用统计。你自己的统计始终可见。"
+  },
+  "history": {
+    "title": "历史",
+    "empty": "还没有提交。",
+    "more": "显示更多提交",
+    "copy": "复制提交 ID",
+    "copied": "已复制 {hash}。",
+    "noFiles": "没有可显示的文件更改。"
+  },
+  "branch": {
+    "title": "切换分支",
+    "placeholder": "查找或创建分支",
+    "create": "创建分支“{name}”",
+    "created": "已创建并切换到 {name}。",
+    "switched": "已切换到 {name}。",
+    "remote": "远程",
+    "none": "没有找到分支。",
+    "detached": "无分支",
+    "badName": "这不是有效的分支名。",
+    "dirty": "你的更改会被覆盖。请先提交或放弃它们。"
+  },
+  "blame": {
+    "uncommitted": "尚未提交",
+    "by": "{author}，{when}",
+    "open": "点击查看此更改"
+  },
+  "sync": {
+    "title": "设置同步",
+    "hint": "在你登录的每台电脑上保持相同的设置和保存的提示词。配置档案、项目和本机文件保留在本机。",
+    "premiumOnly": "设置同步仅限在 NoryxGUI Discord 服务器拥有 Essential 身份组的成员。",
+    "enable": "在此电脑上同步设置",
+    "syncing": "正在同步…",
+    "failed": "同步失败：{error}",
+    "synced": "{when}已同步",
+    "now": "立即同步"
+  },
+  "peek": {
+    "count": "更改 {n}/{total}",
+    "added": "新增的行",
+    "deleted": "删除的行",
+    "modified": "修改的行",
+    "prev": "上一处更改 (Shift+Alt+F5)",
+    "next": "下一处更改 (Alt+F5)",
+    "revert": "还原",
+    "revertHint": "把这些行恢复成上次提交时的样子",
+    "close": "关闭",
+    "more": "…还有 {count} 行"
+  },
+  "merge": {
+    "conflicts": "合并冲突",
+    "ours": "当前",
+    "theirs": "传入",
+    "oursHint": "整个文件保留你的版本",
+    "theirsHint": "整个文件保留传入的版本",
+    "oursTitle": "保留你的 {name} 版本?",
+    "theirsTitle": "保留传入的 {name} 版本?",
+    "sideBody": "另一个版本对此文件的更改会被丢弃,文件会被标记为已解决。",
+    "resolved": "标记为已解决",
+    "abort": "中止",
+    "abortTitle": {
+      "merge": "中止合并?",
+      "rebase": "中止变基?",
+      "cherry-pick": "中止拣选?",
+      "revert": "中止还原提交?"
+    },
+    "abortBody": "一切都会回到开始前的样子。解决冲突时做的更改会丢失。",
+    "aborted": "已中止。一切恢复原样。",
+    "done": "完成。",
+    "ready": "已没有冲突。准备好后就完成吧。",
+    "banner": {
+      "merge": "正在合并。 有冲突的文件:{count}。请在编辑器中解决,然后把每个文件标记为已解决。",
+      "rebase": "正在变基。 有冲突的文件:{count}。请在编辑器中解决,然后把每个文件标记为已解决。",
+      "cherry-pick": "正在拣选。 有冲突的文件:{count}。请在编辑器中解决,然后把每个文件标记为已解决。",
+      "revert": "正在还原提交。 有冲突的文件:{count}。请在编辑器中解决,然后把每个文件标记为已解决。"
+    },
+    "continue": {
+      "merge": "完成合并",
+      "rebase": "继续变基",
+      "cherry-pick": "完成拣选",
+      "revert": "完成还原提交"
+    },
+    "keepOurs": "保留当前",
+    "keepTheirs": "保留传入",
+    "keepBoth": "两者都保留",
+    "keepFrom": "保留来自 {name} 的版本",
+    "keepBothHint": "两个版本都保留,当前版本在前",
+    "conflictOf": "冲突 {n}/{total}",
+    "fileDone": "此文件已没有冲突。保存后,在源代码管理中把它标记为已解决。"
+  },
+  "stash": {
+    "title": "储藏",
+    "push": "储藏更改",
+    "done": "已储藏更改,可在“储藏”中找到。",
+    "nothing": "没有可储藏的更改。",
+    "apply": "应用",
+    "pop": "应用并移除",
+    "drop": "删除",
+    "dropTitle": "删除此储藏?",
+    "dropBody": "“{name}”将被永久删除。",
+    "applied": "已应用储藏。",
+    "popped": "已应用并移除储藏。",
+    "conflict": "储藏与你的文件冲突。请解决冲突;储藏会保留。",
+    "dirty": "你的更改会被覆盖。请先提交或储藏。",
+    "untitled": "储藏的更改",
+    "switchTitle": "储藏你的更改并切换到 {name}?",
+    "switchBody": "切换分支会覆盖你的更改。它们会被暂存到源代码管理的“储藏”中,随时可以重新应用。",
+    "switchConfirm": "储藏并切换",
+    "autoMessage": "切换到 {name} 之前",
+    "switched": "已切换到 {name}。你的更改在“储藏”中。"
+  },
+  "chatFind": {
+    "placeholder": "在对话中查找",
+    "count": "{n}/{total}",
+    "none": "没有结果",
+    "prev": "上一个 (Enter)",
+    "next": "下一个 (Shift+Enter)"
+  },
+  "pinned": {
+    "title": "{name} 的固定上下文",
+    "hint": "这些文件和备注会随此项目中每个新对话的第一条消息一起发送,让 AI 始终从它们开始。",
+    "on": "使用固定上下文",
+    "files": "文件",
+    "filesHint": "每行一个路径,相对于项目文件夹。最多 30 个文本文件。",
+    "note": "备注",
+    "notePlaceholder": "AI 在这里应始终知道的事,比如如何运行测试或要遵循的风格。",
+    "skipped": "未附加 (不存在或不是文本):{names}",
+    "button": "固定上下文",
+    "buttonOn": "固定上下文 (已开启)"
+  },
+  "review": {
+    "button": "用 AI 审查更改",
+    "title": "AI 审查",
+    "failed": "审查失败:{error}"
   }
 }

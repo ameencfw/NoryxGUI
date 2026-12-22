@@ -26,11 +26,38 @@ export function startOfDay(now = new Date()): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 }
 
+/** Local midnight on the first day of `now`'s month, in ms. */
+export function startOfMonth(now = new Date()): number {
+  return new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+}
+
+function monthKey(now = new Date()): string {
+  return `${now.getFullYear()}-${now.getMonth() + 1}`;
+}
+
+/**
+ * Which used-up limit should stop a message, if any: "day" or "month". Only when the user
+ * turned on "ask before sending" in Settings → Usage.
+ */
+export function blockingLimit(
+  spent: { today: number | null; month: number | null },
+  s: { budgetBlock: boolean; budgetDay: number; budgetMonth: number },
+): "day" | "month" | null {
+  if (!s.budgetBlock) return null;
+  if (s.budgetMonth > 0 && spent.month !== null && spent.month >= s.budgetMonth) return "month";
+  if (s.budgetDay > 0 && spent.today !== null && spent.today >= s.budgetDay) return "day";
+  return null;
+}
+
 function dayKey(now = new Date()): string {
   return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
 }
 
-export const useBudget = create<{ today: number | null; loading: boolean }>(() => ({ today: null, loading: false }));
+export const useBudget = create<{ today: number | null; month: number | null; loading: boolean }>(() => ({
+  today: null,
+  month: null,
+  loading: false,
+}));
 
 // Warnings already shown, so each one appears once. Daily ones survive restarts.
 const STORE_KEY = "noryx.budgetWarned";
@@ -38,7 +65,8 @@ function loadWarned(): Set<string> {
   try {
     const list = JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]") as string[];
     const today = dayKey();
-    return new Set(list.filter((k) => k.includes(today)));
+    const month = `month:${monthKey()}:`;
+    return new Set(list.filter((k) => k.includes(today) || k.startsWith(month)));
   } catch {
     return new Set();
   }
@@ -48,7 +76,7 @@ function warnOnce(key: string, text: string, level: BudgetLevel) {
   if (warned.has(key)) return;
   warned.add(key);
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify([...warned].filter((k) => k.startsWith("day:"))));
+    localStorage.setItem(STORE_KEY, JSON.stringify([...warned].filter((k) => k.startsWith("day:") || k.startsWith("month:"))));
   } catch {
     /* storage unavailable */
   }
@@ -60,15 +88,26 @@ export async function refreshToday() {
   if (!client) return;
   useBudget.setState({ loading: true });
   try {
-    const stats = await client.sessionStats(startOfDay());
-    useBudget.setState({ today: stats.cost });
-    const limit = useSettings.getState().budgetDay;
+    const [stats, monthStats] = await Promise.all([
+      client.sessionStats(startOfDay()),
+      client.sessionStats(startOfMonth()).catch(() => null),
+    ]);
+    useBudget.setState({ today: stats.cost, month: monthStats?.cost ?? null });
+    const { budgetDay: limit, budgetMonth } = useSettings.getState();
     const level = budgetLevel(stats.cost, limit);
     if (level) {
       warnOnce(
         `day:${dayKey()}:${level}:${limit}`,
         t(`budget.day.${level}`, { spent: formatCost(stats.cost), limit: formatCost(limit) }),
         level,
+      );
+    }
+    const monthLevel = monthStats ? budgetLevel(monthStats.cost, budgetMonth) : null;
+    if (monthStats && monthLevel) {
+      warnOnce(
+        `month:${monthKey()}:${monthLevel}:${budgetMonth}`,
+        t(`budget.month.${monthLevel}`, { spent: formatCost(monthStats.cost), limit: formatCost(budgetMonth) }),
+        monthLevel,
       );
     }
   } catch (e) {
@@ -127,7 +166,7 @@ export function startBudgetWatch() {
     if (s.client && s.client !== prev.client) refreshSoon();
   });
   useSettings.subscribe((s, prev) => {
-    if (s.budgetDay !== prev.budgetDay) refreshSoon();
+    if (s.budgetDay !== prev.budgetDay || s.budgetMonth !== prev.budgetMonth) refreshSoon();
   });
   if (useConnection.getState().client) refreshSoon();
 }

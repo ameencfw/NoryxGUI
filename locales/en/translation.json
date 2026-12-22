@@ -14,7 +14,8 @@
     "save": "Save",
     "saved": "Saved",
     "search": "Search",
-    "noMatches": "No matches"
+    "noMatches": "No matches",
+    "zoom": "Zoom: {percent}%"
   },
   "time": {
     "justNow": "just now"
@@ -230,7 +231,9 @@
   "search": {
     "title": "Search",
     "placeholder": "Search conversations and actions…",
-    "noResults": "No results"
+    "noResults": "No results",
+    "inMessages": "In messages",
+    "searchingMessages": "Searching messages…"
   },
   "install": {
     "title": "OpenCode is required",
@@ -383,7 +386,8 @@
       "customize": "Customize",
       "privacy": "Privacy & security",
       "local": "Local models",
-      "editor": "Editor"
+      "editor": "Editor",
+      "account": "Account"
     },
     "appearance": "Appearance",
     "language": "Language",
@@ -579,7 +583,8 @@
     "skills": "Skills",
     "runsCommand": "Runs /{name}",
     "removeSkill": "Remove {name}",
-    "open": "Commands and skills"
+    "open": "Commands and skills",
+    "prompts": "Saved prompts"
   },
   "discord": {
     "status": {
@@ -775,7 +780,15 @@
     "monthly": "This month",
     "budget": "Budget: {spent} of {limit}",
     "resets": "Resets {time}",
-    "note": "Counted from the conversations stored by OpenCode on this computer. Your provider’s own dashboard is the source of truth for billing."
+    "note": "Counted from the conversations stored by OpenCode on this computer. Your provider’s own dashboard is the source of truth for billing.",
+    "trend": "By model, over time",
+    "trendDaily": "Per day",
+    "trendWeekly": "Per week",
+    "trendMetric": "Show",
+    "trendLabel": "Usage by model, {count} bars",
+    "trendEmpty": "No usage in this period.",
+    "otherModels": "Other models",
+    "weekOf": "Week of {date}"
   },
   "updater": {
     "title": "Updates",
@@ -858,7 +871,14 @@
     "scanHint": "Show the fonts installed on this computer in the lists above.",
     "scanned_one": "{count} installed font found.",
     "scanned_other": "{count} installed fonts found.",
-    "scanUnavailable": "Couldn't read the installed fonts. Type the font name instead."
+    "scanUnavailable": "Couldn't read the installed fonts. Type the font name instead.",
+    "palette": "App colors",
+    "paletteHint": "The colors of the whole app. The VS Code ones match VS Code and Antigravity exactly, in light and dark, and bring their own accent.",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "Export conversation",
@@ -884,7 +904,8 @@
     "messages_one": "{count} message",
     "messages_other": "{count} messages",
     "redact": "Hide keys and passwords",
-    "redactHint": "API keys, tokens and passwords are replaced with ••••••."
+    "redactHint": "API keys, tokens and passwords are replaced with ••••••.",
+    "openBrowser": "Open in browser"
   },
   "budget": {
     "title": "Spending alerts",
@@ -902,6 +923,21 @@
     "day": {
       "near": "You've spent {spent} today, close to your {limit} daily limit.",
       "over": "You've spent {spent} today, more than your {limit} daily limit."
+    },
+    "monthLimit": "Monthly limit",
+    "monthLimitHint": "Warn when this month's spending passes this amount.",
+    "block": "Ask before sending over a limit",
+    "blockHint": "When the daily or monthly limit is used up, ask before each new message.",
+    "thisMonth": "This month",
+    "month": {
+      "near": "This month's spending is {spent}, close to your {limit} monthly limit.",
+      "over": "This month's spending is {spent}, more than your {limit} monthly limit."
+    },
+    "stop": {
+      "dayTitle": "Daily limit reached",
+      "monthTitle": "Monthly limit reached",
+      "body": "You've spent {spent} of your {limit} limit. Send this message anyway?",
+      "send": "Send anyway"
     }
   },
   "native": {
@@ -931,7 +967,9 @@
     "ctxBody": "Ollama will use a {size} context window for every model, and it restarts now. Bigger windows use more memory.\n\nThis saves OLLAMA_CONTEXT_LENGTH for your Windows account.",
     "apply": "Apply",
     "saveSettings": "Save settings",
-    "openSettings": "Open a settings backup"
+    "openSettings": "Open a settings backup",
+    "saveBackup": "Save NoryxGUI backup",
+    "openBackup": "Open NoryxGUI backup"
   },
   "links": {
     "title": "Open a link to {host}?",
@@ -1097,6 +1135,76 @@
       "lite": {
         "title": "Lighter on slow computers",
         "body": "Lite mode turns off effects and redraws replies less often. It turns on by itself on low-end hardware."
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "Your NoryxGUI account",
+        "body": "Sign in with Discord to back up and sync. Essential members of the Discord server get an encrypted cloud backup, and everyone can back up to their own Google Drive or a file. Add a backup password and nobody else can read it."
+      },
+      "checkpoint": {
+        "title": "Go back to any message",
+        "body": "Every message you send is a checkpoint. Click Restore under it to undo the AI's file changes since then and get your message back to edit or send again."
+      },
+      "mentions": {
+        "title": "Point at files with @",
+        "body": "Type @ in the chat to attach a file, a whole folder or your uncommitted git diff. The AI reads exactly what you picked."
+      },
+      "prompts": {
+        "title": "Saved prompts",
+        "body": "Save the messages you send often, with blanks for the open file, the selection or the project. Use them with / in the chat or from the IDE's command palette."
+      },
+      "split": {
+        "title": "Two files side by side",
+        "body": "Split the editor with Ctrl+\\ or Alt+click a file. Each side keeps its own scroll, and the AI's edits show up in both."
+      },
+      "replace": {
+        "title": "Replace in files, with a preview",
+        "body": "Search, type the new text and see every change crossed out and added before anything is saved. Untick the matches you want to keep."
+      },
+      "tasks": {
+        "title": "A branch for every task",
+        "body": "Start a task from Source control and NoryxGUI gives it its own branch and folder. Try an idea, then merge it or throw it away without touching your main work."
+      },
+      "limits": {
+        "title": "A monthly limit that can stop",
+        "body": "Set a monthly spending limit next to the daily one. Turn on blocking and NoryxGUI asks before sending once you go over."
+      },
+      "share": {
+        "title": "Share a conversation",
+        "body": "Export a chat as a web page and open it in your browser right away. Hide file paths and keys first if you like."
+      },
+      "drive": {
+        "title": "Backups in your own Google Drive",
+        "body": "Connect your Google account and back up to your own Drive. NoryxGUI only sees the files it makes. Turn on automatic backups for a fresh copy every day or week, keeping the newest few."
+      },
+      "sync": {
+        "title": "Settings that follow you",
+        "body": "Essential members can sync settings and saved prompts across every computer they sign in on. Change something on one and the others pick it up."
+      },
+      "push": {
+        "title": "Push and pull",
+        "body": "Source control shows how many commits you're ahead and behind. Push, pull, or commit and push in one go with Ctrl+Shift+Enter. A new branch is published with one click."
+      },
+      "history": {
+        "title": "History, branches and blame",
+        "body": "See every commit and the files it changed, with a diff for each file. Switch or create branches from the status bar, and see who last changed the line under your cursor."
+      },
+      "conflicts": {
+        "title": "Merge conflicts and stash",
+        "body": "Conflicts get Keep current, Keep incoming and Keep both buttons right in the editor, then Finish merge or Abort. Stash your changes to switch branches and bring them back later."
+      },
+      "peek": {
+        "title": "See what a line was",
+        "body": "Click a change mark next to the line numbers to see the old lines and revert just that change. Alt+F5 jumps to the next one."
+      },
+      "trend": {
+        "title": "Cost per model, day by day",
+        "body": "The Usage tab charts cost or tokens for each day, split by model, so you can see where the money goes."
+      },
+      "colors": {
+        "title": "VS Code colors",
+        "body": "Pick VS Code 2026 or VS Code Modern (Antigravity) in Customize to give the whole app VS Code's colors, with VS Code's syntax colors in code."
       }
     },
     "v050": {
@@ -1325,7 +1433,9 @@
       "strength": "Cover",
       "strengthHint": "How much the editor's color covers the image. Higher keeps code easier to read.",
       "blur": "Blur"
-    }
+    },
+    "aiComplete": "AI suggestions while typing",
+    "aiCompleteHint": "Gray suggestions appear after a short pause; Tab accepts, Esc dismisses, Alt+\\ asks right away. Each suggestion is a request to your model, so it can cost tokens."
   },
   "terminal": {
     "title": "Terminal",
@@ -1385,7 +1495,29 @@
     "changes": "Changes",
     "noDiff": "This file can't be compared.",
     "diffStaged": "(staged)",
-    "diffWorking": "(working tree)"
+    "diffWorking": "(working tree)",
+    "commitPush": "Commit & Push",
+    "noRemote": "No remote yet. To push, add one in the terminal: git remote add origin <url>",
+    "publish": "Publish to {remote}",
+    "pull": "Pull",
+    "push": "Push",
+    "pullHint": "Commits to pull from {remote}: {count}",
+    "pushHint": "Commits to push to {remote}: {count}",
+    "fetch": "Check for new commits",
+    "pushed": "Pushed to {remote}.",
+    "pulled": "Pulled the latest commits.",
+    "err": {
+      "auth": "Git couldn't sign in to the remote. Sign in once with git in the terminal (or the Git Credential Manager window), then try again.",
+      "behind": "The remote has commits you don't have yet. Pull first, then push.",
+      "conflict": "Pulling hit merge conflicts. Fix the files marked C, stage them and commit.",
+      "dirty": "Some changes here would be overwritten. Commit or discard them first.",
+      "offline": "Couldn't reach the remote. Check your internet connection.",
+      "no-remote": "This repository has no remote to push to.",
+      "detached": "You're not on a branch, so there's nothing to push.",
+      "timeout": "Git took too long and was stopped.",
+      "no-upstream": "This branch isn't on the remote yet. Publish it first.",
+      "no-git": "Git isn't installed."
+    }
   },
   "run": {
     "title": "Run",
@@ -1497,5 +1629,375 @@
     "today": "{spent} today",
     "ofLimit": "{spent} of {limit} today",
     "hint": "AI spending today. Click to open Usage."
+  },
+  "checkpoint": {
+    "label": "Checkpoint",
+    "files": "Files changed: {count}",
+    "restore": "Restore",
+    "hint": "Go back to before this message and undo the AI's file changes since then. Files: {count}",
+    "title": "Restore this checkpoint?",
+    "body": "The conversation goes back to before this message, and the AI's changes to these files since then are undone. Files: {count}",
+    "more": "More files: {count}",
+    "done": "Restored. Your message is back in the box to edit or send again."
+  },
+  "mention": {
+    "files": "Files",
+    "folders": "Folders",
+    "git": "Git",
+    "gitHint": "Uncommitted changes (git diff)",
+    "button": "Mention a file (@)",
+    "notText": "{name} can't be attached: it isn't a text file or an image.",
+    "noChanges": "There are no uncommitted changes.",
+    "failed": "Couldn't attach {name}",
+    "folderListing": "Files in {name}/ (total: {count}):"
+  },
+  "prompts": {
+    "title": "Saved prompts",
+    "hint": "Reusable messages. Type / in the chat, or open the command palette in the IDE (Ctrl+Shift+P), to use one. In the chat, Tab jumps to the next blank.",
+    "name": "Name",
+    "namePlaceholder": "Review my changes",
+    "text": "Message",
+    "textPlaceholder": "Write the message. Click a blank below to add it.",
+    "vars": "Blanks filled in for you:",
+    "var": {
+      "input": "Text typed after the prompt's name in the chat",
+      "file": "The file open in the IDE",
+      "selection": "The selected code in the IDE (or the whole file)",
+      "language": "The file's language",
+      "project": "The project's name",
+      "date": "Today's date"
+    },
+    "edit": "Edit prompt",
+    "delete": "Delete prompt",
+    "deleteTitle": "Delete “{name}”?",
+    "add": "Add a prompt",
+    "attached": "(attached as {name})"
+  },
+  "replace": {
+    "toggle": "Replace",
+    "placeholder": "Replace",
+    "all": "Replace all",
+    "allCount": "Replace ({count})",
+    "confirmTitle": "Replace in files?",
+    "confirmBody": "Replace “{text}” with “{replace}”. Matches: {count}, files: {files}. Files open in the editor show the change to keep or undo; other files are saved right away.",
+    "done": "Replaced: {count}, files: {files}.",
+    "review": "Open files to review: {count}. Keep or undo each change there.",
+    "skipped": "Skipped (the file changed or is in review): {count}.",
+    "includeFile": "Replace in {name}",
+    "includeMatch": "Replace on line {line}"
+  },
+  "split": {
+    "needTwo": "Open another file first, then split the editor.",
+    "moveLeft": "Show on the left",
+    "close": "Close split",
+    "open": "Split editor",
+    "openToSide": "Open to the side"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "new": "New task",
+    "created": "Task “{name}” started on branch {branch}.",
+    "exists": "A task with this name already exists.",
+    "badName": "Use English letters or numbers in the name.",
+    "failed": "Task failed: {error}",
+    "mergeTitle": "Merge “{name}”?",
+    "mergeBody": "Uncommitted changes are committed first (files: {changes}). Then {branch} is merged into your main branch and the task folder is removed.",
+    "merge": "Merge",
+    "discardTitle": "Discard “{name}”?",
+    "discardBody": "The task folder and branch {branch} are deleted with all their changes. This can't be undone.",
+    "discard": "Discard",
+    "commitMessage": "Task: {name}",
+    "merged": "“{name}” merged.",
+    "discarded": "“{name}” discarded.",
+    "conflict": "“{name}” couldn't be merged because of conflicts. Nothing was changed. Fix it in the task and try again.",
+    "mergedNotRemoved": "“{name}” merged, but its folder is still in use. Close terminals in it, then press Discard to clean up.",
+    "inTask": "You're in task “{name}”",
+    "namePlaceholder": "Task name, like fix-login",
+    "name": "Task name",
+    "start": "Start",
+    "empty": "Work on a change in its own branch and folder, then merge it or throw it away.",
+    "status": "Changes: {changes} · commits: {commits}",
+    "open": "Open task",
+    "backToMain": "Back to the main project"
+  },
+  "account": {
+    "title": "Account",
+    "hint": "Sign in with Discord to keep one cloud backup of your setup and, if you want, share usage stats. NoryxGUI never sees your Discord password.",
+    "signIn": "Sign in with Discord",
+    "waiting": "Finish signing in in your browser, then come back here.",
+    "timeout": "Signing in took too long. Try again.",
+    "failed": "Account action failed: {error}",
+    "signOut": "Sign out",
+    "signOutAll": "Sign out on every device",
+    "delete": "Delete account",
+    "deleteTitle": "Delete your NoryxGUI account?",
+    "deleteBody": "Your cloud backup, usage stats and sign-ins are deleted from the server. This can't be undone. Files and settings on this computer stay.",
+    "deleted": "Account deleted.",
+    "emailNote": "Your verified Discord email is saved with your account (encrypted) and is required to sign in.",
+    "noEmail": "Your Discord account has no verified email. Add and verify one in Discord (User Settings → My Account), then sign in again.",
+    "signedIn": "Signed in as {name}.",
+    "failedTitle": "Sign-in didn't finish",
+    "tryAgain": "Sign in again",
+    "signedOutTitle": "You were signed out",
+    "signedOutBody": "Your NoryxGUI account session ended. Sign in again to keep using cloud backup and stats.",
+    "signInAgain": "Sign in again"
+  },
+  "backup": {
+    "title": "Backup",
+    "hint": "Move your setup to another computer: settings, saved prompts, skills and conversations.",
+    "include": {
+      "settings": "Settings, saved prompts and profiles",
+      "skills": "Installed skills",
+      "conversations": "Conversations"
+    },
+    "password": "Backup password (optional)",
+    "password2": "Repeat the password",
+    "passwordHint": "With a password, the backup is encrypted on this computer before it's saved anywhere, so nobody else can read it. If you forget it, the backup can't be opened.",
+    "passwordMismatch": "The passwords don't match.",
+    "create": "Save backup",
+    "packingSkills": "Packing skills…",
+    "packingChats": "Packing conversations…",
+    "needServer": "Backing up conversations needs OpenCode running.",
+    "encrypting": "Encrypting…",
+    "packing": "Compressing…",
+    "tooLarge": "The backup is {size}, more than the {max} limit. Leave out conversations and try again.",
+    "uploading": "Uploading…",
+    "saved": "Backup saved.",
+    "exists": "You already have a backup. Delete it first to make a new one.",
+    "failed": "Backup failed: {error}",
+    "restoreTitle": "Restore this backup?",
+    "restoreBody": "Your settings here are replaced with the ones in the backup. Skills you don't have yet are added. Conversations are saved as Markdown files in Documents\\NoryxGUI.",
+    "restore": "Restore",
+    "downloading": "Downloading…",
+    "unpacking": "Unpacking…",
+    "part": {
+      "settings": "settings",
+      "skills": "skill files: {count}",
+      "chats": "conversations: {count}"
+    },
+    "restored": "Restored: {what}.",
+    "wrongPassword": "Wrong backup password.",
+    "corrupt": "The backup is damaged and can't be restored.",
+    "deleteTitle": "Delete your cloud backup?",
+    "deleteBody": "The backup is deleted from the server. You can then save a new one.",
+    "delete": "Delete backup",
+    "deleted": "Backup deleted.",
+    "savedOn": "Saved {date}",
+    "details": "{size} · skill files: {skills} · conversations: {chats}",
+    "withPassword": "password protected",
+    "passwordToRestore": "Backup password",
+    "oneOnly": "You can keep one backup. To make a new one, delete this one first.",
+    "unfinished": "An earlier upload didn't finish. Saving a new backup replaces it.",
+    "where": {
+      "cloud": "NoryxGUI cloud",
+      "drive": "Google Drive",
+      "file": "File on this PC"
+    },
+    "premiumActive": "Essential member",
+    "premiumTitle": "Cloud backup is for Essential members",
+    "premiumBody": "Get the Essential role in the NoryxGUI Discord server to keep a backup on NoryxGUI's servers. Google Drive and backup files are free for everyone.",
+    "getPremium": "Get Essential",
+    "checkAgain": "Check again",
+    "needSignIn": "Sign in with Discord above to use NoryxGUI cloud backup.",
+    "premiumRequired": "Cloud backup is for members with the Essential role.",
+    "premiumUnavailable": "Couldn't check your Essential role right now. Try again in a minute.",
+    "deleteWarnTitle": "Your cloud backup will be deleted",
+    "deleteWarning": "Your Essential role ended, so your cloud backup will be deleted on {date}. Get Essential again to keep it, or restore it or save a copy to Google Drive or a file before then.",
+    "openAccount": "Open Account settings",
+    "driveHint": "Saved in your own Google Drive as “NoryxGUI backup”. NoryxGUI can only see the files it creates. Saving again replaces it.",
+    "driveConnect": "Connect Google Drive",
+    "driveWaiting": "Finish connecting in your browser, then come back here.",
+    "driveConnected": "Google Drive connected: {email}",
+    "driveConnectedAs": "Connected as {email}",
+    "driveDisconnect": "Disconnect",
+    "driveNone": "No backup in Google Drive yet.",
+    "driveSave": "Save to Google Drive",
+    "driveSaved": "Saved to Google Drive.",
+    "driveReplaceTitle": "Replace the backup in Google Drive?",
+    "driveReplaceBody": "The backup saved on {date} is replaced with a new one.",
+    "replace": "Replace",
+    "driveDeleteTitle": "Delete the backup from Google Drive?",
+    "driveDeleteBody": "The backup file is deleted from your Google Drive.",
+    "driveNotSetUp": "Google Drive backup isn't available yet.",
+    "driveSignedOut": "Google Drive access ended. Connect it again.",
+    "driveDenied": "Google Drive access wasn't allowed.",
+    "driveFull": "Your Google Drive is full.",
+    "fileHint": "Save a backup file anywhere you like, such as another drive, a USB stick or a synced folder. Add a password if others can open it.",
+    "fileSave": "Save to a file",
+    "fileSaved": "Backup file saved.",
+    "fileRestore": "Restore from a file",
+    "writing": "Writing…",
+    "reading": "Reading…",
+    "passwordIfAny": "Backup password (if it has one)",
+    "needPassword": "This backup has a password. Type it above and try again.",
+    "auto": "Automatic backups",
+    "autoHint": "A new backup in your Drive while NoryxGUI is open. A missed one runs at the next start.",
+    "autoOff": "Off",
+    "autoDaily": "Every day",
+    "autoWeekly": "Every week",
+    "autoKeep": "Keep",
+    "autoKeepN": "Newest {count}",
+    "autoChats": "Include conversations",
+    "autoRunning": "Backing up…",
+    "autoLast": "Last automatic backup: {date}",
+    "autoNever": "No automatic backup yet.",
+    "autoNext": "Next one: {date}",
+    "autoNoPassword": "Automatic backups have no password, since nobody is there to type one. They're only in your own Drive. For a backup with a password, use Save to Drive above.",
+    "autoNow": "Back up now",
+    "autoSaved": "Automatic backup saved to Drive.",
+    "autoList": "Automatic backups in Drive ({count})",
+    "autoChatsN": "{count} chats"
+  },
+  "stats": {
+    "title": "Usage stats",
+    "hint": "Only counts are sent: tokens and cost per model, and how often features are used. Never your messages, code or file names.",
+    "share": "Share usage stats",
+    "scope": {
+      "me": "Me",
+      "all": "All users"
+    },
+    "tokens": "Tokens",
+    "cost": "Cost",
+    "replies": "Replies",
+    "accounts": "Accounts",
+    "daily": "Tokens per day",
+    "model": "Model",
+    "empty": "No usage counted yet.",
+    "features": "Features used",
+    "public": "Show my stats in the Discord bot",
+    "publicHint": "Lets anyone see your usage stats with /user in the NoryxGUI bot. You can always see your own."
+  },
+  "history": {
+    "title": "History",
+    "empty": "No commits yet.",
+    "more": "Show more commits",
+    "copy": "Copy commit ID",
+    "copied": "Copied {hash}.",
+    "noFiles": "No file changes to show."
+  },
+  "branch": {
+    "title": "Switch branch",
+    "placeholder": "Find or create a branch",
+    "create": "Create branch “{name}”",
+    "created": "Created and switched to {name}.",
+    "switched": "Switched to {name}.",
+    "remote": "remote",
+    "none": "No branches found.",
+    "detached": "No branch",
+    "badName": "That isn't a valid branch name.",
+    "dirty": "Your changes would be overwritten. Commit or discard them first."
+  },
+  "blame": {
+    "uncommitted": "Not committed yet",
+    "by": "{author}, {when}",
+    "open": "Click to see this change"
+  },
+  "sync": {
+    "title": "Settings sync",
+    "hint": "Keep your settings and saved prompts the same on every computer you sign in on. Profiles, projects and this computer's files stay local.",
+    "premiumOnly": "Settings sync is for members with the Essential role in the NoryxGUI Discord server.",
+    "enable": "Sync settings on this computer",
+    "syncing": "Syncing…",
+    "failed": "Sync failed: {error}",
+    "synced": "Synced {when}",
+    "now": "Sync now"
+  },
+  "peek": {
+    "count": "Change {n} of {total}",
+    "added": "Added lines",
+    "deleted": "Deleted lines",
+    "modified": "Changed lines",
+    "prev": "Previous change (Shift+Alt+F5)",
+    "next": "Next change (Alt+F5)",
+    "revert": "Revert",
+    "revertHint": "Put these lines back as they are in the last commit",
+    "close": "Close",
+    "more": "…and {count} more lines"
+  },
+  "merge": {
+    "conflicts": "Merge conflicts",
+    "ours": "Current",
+    "theirs": "Incoming",
+    "oursHint": "Keep your version of the whole file",
+    "theirsHint": "Keep the incoming version of the whole file",
+    "oursTitle": "Keep your version of {name}?",
+    "theirsTitle": "Keep the incoming version of {name}?",
+    "sideBody": "The other version's changes to this file are dropped and the file is marked as resolved.",
+    "resolved": "Mark as resolved",
+    "abort": "Abort",
+    "abortTitle": {
+      "merge": "Abort the merge?",
+      "rebase": "Abort the rebase?",
+      "cherry-pick": "Abort the cherry-pick?",
+      "revert": "Abort the revert?"
+    },
+    "abortBody": "Everything goes back to how it was before it started. What you changed while resolving is lost.",
+    "aborted": "Stopped. Everything is back as it was.",
+    "done": "Done.",
+    "ready": "No conflicts left. Finish when you're ready.",
+    "banner": {
+      "merge": "Merging. Files with conflicts: {count}. Resolve them in the editor, then mark each one as resolved.",
+      "rebase": "Rebasing. Files with conflicts: {count}. Resolve them in the editor, then mark each one as resolved.",
+      "cherry-pick": "Cherry-picking. Files with conflicts: {count}. Resolve them in the editor, then mark each one as resolved.",
+      "revert": "Reverting. Files with conflicts: {count}. Resolve them in the editor, then mark each one as resolved."
+    },
+    "continue": {
+      "merge": "Finish merge",
+      "rebase": "Continue rebase",
+      "cherry-pick": "Finish cherry-pick",
+      "revert": "Finish revert"
+    },
+    "keepOurs": "Keep current",
+    "keepTheirs": "Keep incoming",
+    "keepBoth": "Keep both",
+    "keepFrom": "Keep the version from {name}",
+    "keepBothHint": "Keep both versions, current first",
+    "conflictOf": "Conflict {n} of {total}",
+    "fileDone": "No conflicts left in this file. Save it, then mark it as resolved in Source control."
+  },
+  "stash": {
+    "title": "Stashes",
+    "push": "Stash changes",
+    "done": "Changes stashed. Find them under Stashes.",
+    "nothing": "Nothing to stash.",
+    "apply": "Apply",
+    "pop": "Apply and remove",
+    "drop": "Delete",
+    "dropTitle": "Delete this stash?",
+    "dropBody": "“{name}” is deleted for good.",
+    "applied": "Stash applied.",
+    "popped": "Stash applied and removed.",
+    "conflict": "The stash conflicts with your files. Resolve the conflicts; the stash is kept.",
+    "dirty": "Your changes would be overwritten. Commit or stash them first.",
+    "untitled": "Stashed changes",
+    "switchTitle": "Stash your changes and switch to {name}?",
+    "switchBody": "The switch would overwrite your changes. They're put aside under Source control, Stashes, and you can apply them again any time.",
+    "switchConfirm": "Stash and switch",
+    "autoMessage": "Before switching to {name}",
+    "switched": "Switched to {name}. Your changes are under Stashes."
+  },
+  "chatFind": {
+    "placeholder": "Find in conversation",
+    "count": "{n} of {total}",
+    "none": "No results",
+    "prev": "Previous match (Enter)",
+    "next": "Next match (Shift+Enter)"
+  },
+  "pinned": {
+    "title": "Pinned context for {name}",
+    "hint": "These files and this note go with the first message of every new conversation in this project, so the AI always starts with them.",
+    "on": "Use pinned context",
+    "files": "Files",
+    "filesHint": "One path per line, relative to the project folder. Up to 30 text files.",
+    "note": "Note",
+    "notePlaceholder": "Things the AI should always know here, like how to run the tests or the style to follow.",
+    "skipped": "Not attached (missing or not text): {names}",
+    "button": "Pinned context",
+    "buttonOn": "Pinned context (on)"
+  },
+  "review": {
+    "button": "Review changes with AI",
+    "title": "AI review",
+    "failed": "Review failed: {error}"
   }
 }

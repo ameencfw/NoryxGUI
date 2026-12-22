@@ -10,6 +10,13 @@ export type Theme = "system" | "light" | "dark";
 export const ACCENTS = ["violet", "blue", "teal", "green", "amber", "orange", "rose", "red"] as const;
 export type Accent = (typeof ACCENTS)[number];
 
+/**
+ * The app's colors: NoryxGUI's own, or VS Code's built-in themes (Light/Dark Modern, as in
+ * Antigravity, and Light/Dark 2026, as in VS Code). The VS Code ones bring their own accent.
+ */
+export const PALETTES = ["noryx", "modern", "vscode2026"] as const;
+export type Palette = (typeof PALETTES)[number];
+
 export interface Project {
   path: string;
   name: string;
@@ -17,7 +24,23 @@ export interface Project {
   lastOpened: number;
 }
 
+/** Files and a note sent with the first message of each new conversation in a project. */
+export interface PinnedContext {
+  on: boolean;
+  /** Project-relative paths. */
+  files: string[];
+  note: string;
+}
+
 /** A named set of preferences the user can switch to (see settingsTransfer.ts). */
+/** A saved prompt for the "/" menu and the IDE command palette. */
+export interface SavedPrompt {
+  id: string;
+  name: string;
+  /** May hold placeholders like {{file}}, {{selection}}, {{project}}. */
+  text: string;
+}
+
 export interface SettingsProfile {
   name: string;
   /** Portable settings only; cleaned again when the profile is applied. */
@@ -58,6 +81,15 @@ export interface Settings {
   lastSessionId: string;
   favoriteSessions: string[];
   accent: Accent;
+  palette: Palette;
+  /** Essential members: keep settings in sync between computers. */
+  cloudSync: boolean;
+  /** Automatic Google Drive backups on this computer. */
+  driveAuto: "off" | "daily" | "weekly";
+  /** How many automatic backups to keep in Drive. */
+  driveAutoKeep: number;
+  /** Whether automatic backups include conversations (settings and skills always are). */
+  driveAutoChats: boolean;
   discordEnabled: boolean;
   discordDetails: string;
   discordState: string;
@@ -147,6 +179,18 @@ export interface Settings {
   budgetChat: number;
   /** Warn when today's spending passes this many US dollars (0 = off). */
   budgetDay: number;
+  /** Warn when this month's spending passes this many US dollars (0 = off). */
+  budgetMonth: number;
+  /** Ask before sending once a daily or monthly limit is used up. */
+  budgetBlock: boolean;
+  /** Saved prompts. */
+  prompts: SavedPrompt[];
+  /** Pinned context per project folder. */
+  pinned: Record<string, PinnedContext>;
+  /** Gray AI suggestions while typing in the code editor (Tab accepts). */
+  editorAiComplete: boolean;
+  /** Send usage counts (tokens per model, feature use) to the NoryxGUI account. Opt-in. */
+  cloudStats: boolean;
   /** Custom keyboard shortcuts by action id, e.g. { search: "Mod+P" }. Missing = default. */
   shortcuts: Record<string, string>;
   /** Saved profiles, and the name of the one applied last ("" = none). */
@@ -183,6 +227,11 @@ export const DEFAULT_SETTINGS: Settings = {
   lastSessionId: "",
   favoriteSessions: [],
   accent: "violet",
+  palette: "noryx",
+  cloudSync: true,
+  driveAuto: "off",
+  driveAutoKeep: 5,
+  driveAutoChats: true,
   discordEnabled: true,
   discordDetails: DEFAULT_DETAILS,
   discordState: DEFAULT_STATE,
@@ -242,6 +291,12 @@ export const DEFAULT_SETTINGS: Settings = {
   localSkillsKeep: [],
   budgetChat: 0,
   budgetDay: 0,
+  budgetMonth: 0,
+  budgetBlock: false,
+  prompts: [],
+  pinned: {},
+  editorAiComplete: false,
+  cloudStats: false,
   shortcuts: {},
   profiles: [],
   activeProfile: "",
@@ -303,6 +358,7 @@ export function sanitize(raw: Record<string, unknown>): Settings {
   if (!isLanguage(s.language)) s.language = "en";
   if (!["system", "light", "dark"].includes(s.theme)) s.theme = "system";
   if (!(ACCENTS as readonly string[]).includes(s.accent)) s.accent = "violet";
+  if (!(PALETTES as readonly string[]).includes(s.palette)) s.palette = "noryx";
   if (!["cover", "contain", "tile"].includes(s.bgFit)) s.bgFit = "cover";
   s.bgBlur = Math.min(30, Math.max(0, s.bgBlur));
   s.overlayOpacity = Math.min(100, Math.max(0, s.overlayOpacity));
@@ -323,6 +379,16 @@ export function sanitize(raw: Record<string, unknown>): Settings {
   s.trustedHosts = [...new Set(s.trustedHosts.filter(isHostName).map((h) => h.toLowerCase()))].slice(0, 200);
   s.budgetChat = cleanBudget(s.budgetChat);
   s.budgetDay = cleanBudget(s.budgetDay);
+  s.budgetMonth = cleanBudget(s.budgetMonth);
+  s.budgetBlock = s.budgetBlock === true;
+  s.prompts = cleanPrompts(s.prompts);
+  s.pinned = cleanPinned(s.pinned);
+  s.editorAiComplete = s.editorAiComplete === true;
+  s.cloudStats = s.cloudStats === true;
+  s.cloudSync = s.cloudSync !== false;
+  if (!["off", "daily", "weekly"].includes(s.driveAuto)) s.driveAuto = "off";
+  s.driveAutoKeep = [3, 5, 10, 20].includes(s.driveAutoKeep) ? s.driveAutoKeep : 5;
+  s.driveAutoChats = s.driveAutoChats !== false;
   if (s.overlayColor && !/^#[0-9a-f]{6}$/i.test(s.overlayColor)) s.overlayColor = "";
   s.shortcuts =
     s.shortcuts && typeof s.shortcuts === "object"
@@ -339,6 +405,29 @@ export function sanitize(raw: Record<string, unknown>): Settings {
   if (!s.profiles.some((p) => p.name === s.activeProfile)) s.activeProfile = "";
   s.projects = s.projects.filter((p) => p && typeof p.path === "string" && typeof p.name === "string");
   return s;
+}
+
+/** Most saved prompts kept, and their longest name and text. */
+export const MAX_PROMPTS = 100;
+export const MAX_PROMPT_NAME = 60;
+export const MAX_PROMPT_TEXT = 8000;
+
+export function cleanPrompts(list: unknown): SavedPrompt[] {
+  if (!Array.isArray(list)) return [];
+  const ids = new Set<string>();
+  const out: SavedPrompt[] = [];
+  for (const p of list) {
+    if (!p || typeof p !== "object") continue;
+    const { id, name, text } = p as Record<string, unknown>;
+    if (typeof id !== "string" || !/^[\w-]{1,40}$/.test(id) || ids.has(id)) continue;
+    if (typeof name !== "string" || typeof text !== "string") continue;
+    const n = name.trim().slice(0, MAX_PROMPT_NAME);
+    if (!n) continue;
+    ids.add(id);
+    out.push({ id, name: n, text: text.slice(0, MAX_PROMPT_TEXT) });
+    if (out.length >= MAX_PROMPTS) break;
+  }
+  return out;
 }
 
 /** Longest profile name and most profiles kept. */
@@ -370,6 +459,15 @@ export function applyAccent(accent: Accent) {
   }
 }
 
+export function applyPalette(palette: Palette) {
+  document.documentElement.dataset.palette = palette;
+  try {
+    localStorage.setItem("noryx.palette", palette);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function applyTheme(theme: Theme) {
   const dark =
     theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -395,6 +493,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     if (patch.language) void setLanguage(patch.language);
     if (patch.theme) applyTheme(patch.theme);
     if (patch.accent) applyAccent(patch.accent);
+    if (patch.palette) applyPalette(patch.palette);
     if (get().loaded) persist(get());
   },
 
@@ -410,6 +509,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     void setLanguage(s.language);
     applyTheme(s.theme);
     applyAccent(s.accent);
+    applyPalette(s.palette);
   },
 
   addProject(path) {
@@ -442,3 +542,15 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     get().set({ favoriteSessions: favs.includes(id) ? favs.filter((f) => f !== id) : [...favs, id] });
   },
 }));
+
+function cleanPinned(v: unknown): Record<string, PinnedContext> {
+  if (!v || typeof v !== "object") return {};
+  const out: Record<string, PinnedContext> = {};
+  for (const [project, p] of Object.entries(v as Record<string, Partial<PinnedContext>>).slice(0, 200)) {
+    if (!p || typeof p !== "object") continue;
+    const files = Array.isArray(p.files) ? p.files.filter((f): f is string => typeof f === "string" && f.length < 500).slice(0, 30) : [];
+    const note = typeof p.note === "string" ? p.note.slice(0, 20_000) : "";
+    out[project] = { on: p.on !== false, files, note };
+  }
+  return out;
+}

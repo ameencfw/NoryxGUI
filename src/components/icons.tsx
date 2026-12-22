@@ -54,6 +54,7 @@ import {
   MessageQuestion,
   More,
   Paperclip2,
+  Bookmark,
   Refresh,
   SearchNormal1,
   SearchStatus,
@@ -101,6 +102,11 @@ import {
   Scroll as IxScroll,
   Category2 as IxCategory2,
   Map1 as IxMap1,
+  Flag as IxFlag,
+  Share as IxShare,
+  Note1 as IxNote1,
+  User as IxUser,
+  CloudAdd as IxCloudAdd,
 } from "iconsax-react";
 
 type Variant = "Linear" | "Outline" | "Broken" | "Bold" | "Bulk" | "TwoTone";
@@ -160,12 +166,18 @@ export const RefreshCw = wrap(Refresh);
 export const Download = wrap(Import);
 export const Upload = wrap(DocumentUpload);
 export const Paperclip = wrap(Paperclip2);
+export const Pin = wrap(Bookmark);
 export const ImagePlus = wrap(GalleryAdd);
 export const Square = wrap(Stop, { variant: "Bold" });
 export const LogIn = wrap(Login);
 export const Archive = wrap(IxArchive);
 export const ArchiveRestore = wrap(ArchiveMinus);
 export const Star = wrap(Star1);
+export const Flag = wrap(IxFlag);
+export const Share = wrap(IxShare);
+export const NoteIcon = wrap(IxNote1);
+export const UserIcon = wrap(IxUser);
+export const CloudIcon = wrap(IxCloudAdd);
 export const StarOff = wrap(StarSlash);
 
 // Status
@@ -293,6 +305,26 @@ export function GitBranch({ className }: { className?: string }) {
       <circle cx="6" cy="19" r="2.2" />
       <circle cx="18" cy="8" r="2.2" />
       <path d="M6 7.2v9.6M18 10.2c0 4-4.5 3.8-10.4 7" />
+    </svg>
+  );
+}
+
+/** Two panes side by side (split editor). */
+export function Columns({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" className={className} aria-hidden>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <path d="M12 4v16" />
+    </svg>
+  );
+}
+
+/** "@" sign for mentions. */
+export function AtSign({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className={className} aria-hidden>
+      <circle cx="12" cy="12" r="3.6" />
+      <path d="M15.6 8.6v4.6a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7" />
     </svg>
   );
 }

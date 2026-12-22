@@ -14,7 +14,8 @@
     "save": "Simpan",
     "saved": "Tersimpan",
     "search": "Cari",
-    "noMatches": "Tidak ada yang cocok"
+    "noMatches": "Tidak ada yang cocok",
+    "zoom": "Zoom: {percent}%"
   },
   "time": {
     "justNow": "baru saja"
@@ -227,7 +228,9 @@
   "search": {
     "title": "Cari",
     "placeholder": "Cari percakapan dan aksi…",
-    "noResults": "Tidak ada hasil"
+    "noResults": "Tidak ada hasil",
+    "inMessages": "Di pesan",
+    "searchingMessages": "Mencari di pesan…"
   },
   "install": {
     "title": "OpenCode dibutuhkan",
@@ -376,7 +379,8 @@
       "customize": "Kustomisasi",
       "privacy": "Privasi & keamanan",
       "local": "Model lokal",
-      "editor": "Editor"
+      "editor": "Editor",
+      "account": "Akun"
     },
     "appearance": "Tampilan",
     "language": "Bahasa",
@@ -572,7 +576,8 @@
     "skills": "Skill",
     "runsCommand": "Menjalankan /{name}",
     "removeSkill": "Hapus {name}",
-    "open": "Perintah dan skill"
+    "open": "Perintah dan skill",
+    "prompts": "Prompt tersimpan"
   },
   "discord": {
     "status": {
@@ -763,7 +768,15 @@
     "monthly": "Bulan ini",
     "budget": "Anggaran: {spent} dari {limit}",
     "resets": "Direset {time}",
-    "note": "Dihitung dari percakapan yang disimpan OpenCode di komputer ini. Untuk tagihan, dasbor penyediamu yang jadi acuan."
+    "note": "Dihitung dari percakapan yang disimpan OpenCode di komputer ini. Untuk tagihan, dasbor penyediamu yang jadi acuan.",
+    "trend": "Per model, dari waktu ke waktu",
+    "trendDaily": "Per hari",
+    "trendWeekly": "Per minggu",
+    "trendMetric": "Tampilkan",
+    "trendLabel": "Penggunaan per model, {count} batang",
+    "trendEmpty": "Tidak ada penggunaan pada periode ini.",
+    "otherModels": "Model lain",
+    "weekOf": "Minggu {date}"
   },
   "updater": {
     "title": "Pembaruan",
@@ -845,7 +858,14 @@
     "scan": "Cari font saya",
     "scanHint": "Tampilkan font yang terpasang di komputer ini di daftar atas.",
     "scanned_other": "{count} font terpasang ditemukan.",
-    "scanUnavailable": "Tidak bisa membaca font yang terpasang. Ketik nama font saja."
+    "scanUnavailable": "Tidak bisa membaca font yang terpasang. Ketik nama font saja.",
+    "palette": "Warna aplikasi",
+    "paletteHint": "Warna seluruh aplikasi. Pilihan VS Code sama persis dengan VS Code dan Antigravity, terang maupun gelap, dan punya warna aksen sendiri.",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "Ekspor percakapan",
@@ -870,7 +890,8 @@
     "failed": "Ekspor gagal: {error}",
     "messages_other": "{count} pesan",
     "redact": "Sembunyikan kunci dan kata sandi",
-    "redactHint": "API key, token, dan kata sandi diganti dengan ••••••."
+    "redactHint": "API key, token, dan kata sandi diganti dengan ••••••.",
+    "openBrowser": "Buka di browser"
   },
   "budget": {
     "title": "Peringatan pengeluaran",
@@ -888,6 +909,21 @@
     "day": {
       "near": "Kamu sudah menghabiskan {spent} hari ini, mendekati batas harian {limit}.",
       "over": "Kamu sudah menghabiskan {spent} hari ini, melebihi batas harian {limit}."
+    },
+    "monthLimit": "Batas bulanan",
+    "monthLimitHint": "Peringatkan saat pengeluaran bulan ini melewati jumlah ini.",
+    "block": "Tanya sebelum mengirim melewati batas",
+    "blockHint": "Saat batas harian atau bulanan habis, tanya sebelum setiap pesan baru.",
+    "thisMonth": "Bulan ini",
+    "month": {
+      "near": "Pengeluaran bulan ini {spent}, mendekati batas bulananmu {limit}.",
+      "over": "Pengeluaran bulan ini {spent}, melebihi batas bulananmu {limit}."
+    },
+    "stop": {
+      "dayTitle": "Batas harian tercapai",
+      "monthTitle": "Batas bulanan tercapai",
+      "body": "Kamu sudah menghabiskan {spent} dari batas {limit}. Tetap kirim pesan ini?",
+      "send": "Tetap kirim"
     }
   },
   "native": {
@@ -917,7 +953,9 @@
     "ctxBody": "Ollama akan memakai jendela konteks {size} untuk semua model dan dimulai ulang sekarang. Jendela yang lebih besar memakai lebih banyak memori.\n\nIni menyimpan OLLAMA_CONTEXT_LENGTH untuk akun Windows-mu.",
     "apply": "Terapkan",
     "saveSettings": "Simpan pengaturan",
-    "openSettings": "Buka cadangan pengaturan"
+    "openSettings": "Buka cadangan pengaturan",
+    "saveBackup": "Simpan cadangan NoryxGUI",
+    "openBackup": "Buka cadangan NoryxGUI"
   },
   "links": {
     "title": "Buka tautan ke {host}?",
@@ -1082,6 +1120,76 @@
       "lite": {
         "title": "Lebih ringan di komputer lambat",
         "body": "Mode ringan mematikan efek dan menggambar ulang jawaban lebih jarang. Menyala sendiri di perangkat berspesifikasi rendah."
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "Akun NoryxGUI kamu",
+        "body": "Masuk dengan Discord untuk mencadangkan dan menyinkronkan. Anggota Essential di server Discord mendapat cadangan cloud terenkripsi, dan semua orang bisa mencadangkan ke Google Drive sendiri atau ke file. Tambahkan kata sandi cadangan dan tidak ada orang lain yang bisa membacanya."
+      },
+      "checkpoint": {
+        "title": "Kembali ke pesan mana pun",
+        "body": "Setiap pesan yang kamu kirim adalah checkpoint. Klik Pulihkan di bawahnya untuk membatalkan perubahan file dari AI sejak saat itu dan mengembalikan pesanmu untuk diedit atau dikirim lagi."
+      },
+      "mentions": {
+        "title": "Tunjuk file dengan @",
+        "body": "Ketik @ di chat untuk melampirkan file, seluruh folder, atau git diff yang belum di-commit. AI membaca persis yang kamu pilih."
+      },
+      "prompts": {
+        "title": "Prompt tersimpan",
+        "body": "Simpan pesan yang sering kamu kirim, dengan isian untuk file yang terbuka, pilihan, atau proyek. Pakai dengan / di chat atau dari palet perintah IDE."
+      },
+      "split": {
+        "title": "Dua file berdampingan",
+        "body": "Bagi editor dengan Ctrl+\\ atau Alt+klik sebuah file. Tiap sisi punya gulirannya sendiri, dan perubahan AI muncul di keduanya."
+      },
+      "replace": {
+        "title": "Ganti di file, dengan pratinjau",
+        "body": "Cari, ketik teks baru, dan lihat setiap perubahan dicoret dan ditambahkan sebelum apa pun disimpan. Hapus centang pada hasil yang ingin dibiarkan."
+      },
+      "tasks": {
+        "title": "Satu branch untuk tiap tugas",
+        "body": "Mulai tugas dari Kontrol sumber dan NoryxGUI memberinya branch dan folder sendiri. Coba sebuah ide, lalu gabungkan atau buang tanpa menyentuh pekerjaan utamamu."
+      },
+      "limits": {
+        "title": "Batas bulanan yang bisa menghentikan",
+        "body": "Atur batas belanja bulanan di samping batas harian. Nyalakan pemblokiran dan NoryxGUI akan bertanya sebelum mengirim saat batas terlewati."
+      },
+      "share": {
+        "title": "Bagikan percakapan",
+        "body": "Ekspor chat sebagai halaman web dan langsung buka di browser. Sembunyikan path file dan kunci dulu jika mau."
+      },
+      "drive": {
+        "title": "Cadangan di Google Drive milikmu",
+        "body": "Hubungkan akun Google dan cadangkan ke Drive milikmu. NoryxGUI hanya melihat file yang dibuatnya. Nyalakan cadangan otomatis untuk salinan baru setiap hari atau minggu, dengan beberapa yang terbaru tetap disimpan."
+      },
+      "sync": {
+        "title": "Pengaturan yang ikut denganmu",
+        "body": "Anggota Essential bisa menyinkronkan pengaturan dan prompt tersimpan di setiap komputer tempat mereka masuk. Ubah sesuatu di satu komputer dan yang lain ikut menerimanya."
+      },
+      "push": {
+        "title": "Push dan pull",
+        "body": "Kontrol sumber menunjukkan berapa commit kamu di depan dan di belakang. Push, pull, atau commit dan push sekaligus dengan Ctrl+Shift+Enter. Branch baru dipublikasikan dengan satu klik."
+      },
+      "history": {
+        "title": "Riwayat, branch, dan blame",
+        "body": "Lihat setiap commit dan file yang diubahnya, dengan diff per file. Pindah atau buat branch dari bilah status, dan lihat siapa yang terakhir mengubah baris di bawah kursor."
+      },
+      "conflicts": {
+        "title": "Konflik merge dan stash",
+        "body": "Konflik mendapat tombol Pertahankan saat ini, Pertahankan masuk, dan Pertahankan keduanya langsung di editor, lalu Selesaikan merge atau Batalkan. Stash perubahanmu untuk pindah branch dan ambil lagi nanti."
+      },
+      "peek": {
+        "title": "Lihat isi baris sebelumnya",
+        "body": "Klik tanda perubahan di samping nomor baris untuk melihat baris lama dan mengembalikan perubahan itu saja. Alt+F5 lompat ke berikutnya."
+      },
+      "trend": {
+        "title": "Biaya per model, hari demi hari",
+        "body": "Tab Penggunaan menampilkan biaya atau token setiap hari, per model, jadi kamu tahu ke mana uangnya pergi."
+      },
+      "colors": {
+        "title": "Warna VS Code",
+        "body": "Pilih VS Code 2026 atau VS Code Modern (Antigravity) di Kustomisasi agar seluruh aplikasi memakai warna VS Code, termasuk warna sintaksisnya di kode."
       }
     },
     "v050": {
@@ -1310,7 +1418,9 @@
       "strength": "Tutupan",
       "strengthHint": "Seberapa banyak warna editor menutupi gambar. Lebih tinggi membuat kode lebih mudah dibaca.",
       "blur": "Buram"
-    }
+    },
+    "aiComplete": "Saran AI saat mengetik",
+    "aiCompleteHint": "Saran abu-abu muncul setelah jeda singkat; Tab menerima, Esc menutup, Alt+\\ meminta langsung. Setiap saran adalah permintaan ke modelmu dan bisa memakai token."
   },
   "terminal": {
     "title": "Terminal",
@@ -1370,7 +1480,29 @@
     "changes": "Perubahan",
     "noDiff": "File ini tidak bisa dibandingkan.",
     "diffStaged": "(di-stage)",
-    "diffWorking": "(direktori kerja)"
+    "diffWorking": "(direktori kerja)",
+    "commitPush": "Commit & Push",
+    "noRemote": "Belum ada remote. Untuk push, tambahkan di terminal: git remote add origin <url>",
+    "publish": "Terbitkan ke {remote}",
+    "pull": "Pull",
+    "push": "Push",
+    "pullHint": "Commit untuk di-pull dari {remote}: {count}",
+    "pushHint": "Commit untuk di-push ke {remote}: {count}",
+    "fetch": "Cek commit baru",
+    "pushed": "Sudah di-push ke {remote}.",
+    "pulled": "Commit terbaru sudah di-pull.",
+    "err": {
+      "auth": "Git tidak bisa masuk ke remote. Masuk sekali dengan git di terminal (atau jendela Git Credential Manager), lalu coba lagi.",
+      "behind": "Remote punya commit yang belum kamu miliki. Pull dulu, lalu push.",
+      "conflict": "Pull menemui konflik merge. Perbaiki file bertanda C, stage, lalu commit.",
+      "dirty": "Beberapa perubahan di sini akan tertimpa. Commit atau buang dulu.",
+      "offline": "Tidak bisa menjangkau remote. Periksa koneksi internetmu.",
+      "no-remote": "Repositori ini tidak punya remote untuk push.",
+      "detached": "Kamu tidak sedang di branch, jadi tidak ada yang di-push.",
+      "timeout": "Git terlalu lama dan dihentikan.",
+      "no-upstream": "Branch ini belum ada di remote. Terbitkan dulu.",
+      "no-git": "Git belum terpasang."
+    }
   },
   "run": {
     "title": "Jalankan",
@@ -1482,5 +1614,375 @@
     "today": "{spent} hari ini",
     "ofLimit": "{spent} dari {limit} hari ini",
     "hint": "Biaya AI hari ini. Klik untuk membuka Penggunaan."
+  },
+  "checkpoint": {
+    "label": "Titik pemulihan",
+    "files": "File berubah: {count}",
+    "restore": "Pulihkan",
+    "hint": "Kembali ke sebelum pesan ini dan batalkan perubahan file oleh AI sejak itu. File: {count}",
+    "title": "Pulihkan titik ini?",
+    "body": "Percakapan kembali ke sebelum pesan ini, dan perubahan AI pada file-file ini sejak itu dibatalkan. File: {count}",
+    "more": "File lainnya: {count}",
+    "done": "Dipulihkan. Pesanmu kembali ke kotak untuk diedit atau dikirim lagi."
+  },
+  "mention": {
+    "files": "File",
+    "folders": "Folder",
+    "git": "Git",
+    "gitHint": "Perubahan yang belum di-commit (git diff)",
+    "button": "Sebut file (@)",
+    "notText": "{name} tidak bisa dilampirkan: bukan file teks atau gambar.",
+    "noChanges": "Tidak ada perubahan yang belum di-commit.",
+    "failed": "Tidak bisa melampirkan {name}",
+    "folderListing": "File di {name}/ (total: {count}):"
+  },
+  "prompts": {
+    "title": "Prompt tersimpan",
+    "hint": "Pesan yang bisa dipakai ulang. Ketik / di chat, atau buka palet perintah di IDE (Ctrl+Shift+P), untuk memakainya. Di chat, Tab melompat ke isian berikutnya.",
+    "name": "Nama",
+    "namePlaceholder": "Periksa perubahanku",
+    "text": "Pesan",
+    "textPlaceholder": "Tulis pesannya. Klik isian di bawah untuk menambahkannya.",
+    "vars": "Isian yang diisi otomatis:",
+    "var": {
+      "input": "Teks yang diketik setelah nama prompt di chat",
+      "file": "File yang terbuka di IDE",
+      "selection": "Kode yang dipilih di IDE (atau seluruh file)",
+      "language": "Bahasa file",
+      "project": "Nama proyek",
+      "date": "Tanggal hari ini"
+    },
+    "edit": "Edit prompt",
+    "delete": "Hapus prompt",
+    "deleteTitle": "Hapus “{name}”?",
+    "add": "Tambah prompt",
+    "attached": "(dilampirkan sebagai {name})"
+  },
+  "replace": {
+    "toggle": "Ganti",
+    "placeholder": "Ganti",
+    "all": "Ganti semua",
+    "allCount": "Ganti ({count})",
+    "confirmTitle": "Ganti di file?",
+    "confirmBody": "Ganti “{text}” dengan “{replace}”. Kecocokan: {count}, file: {files}. File yang terbuka di editor menampilkan perubahan untuk disimpan atau dibatalkan; file lain langsung disimpan.",
+    "done": "Diganti: {count}, file: {files}.",
+    "review": "File terbuka untuk diperiksa: {count}. Simpan atau batalkan tiap perubahan di sana.",
+    "skipped": "Dilewati (file berubah atau sedang ditinjau): {count}.",
+    "includeFile": "Ganti di {name}",
+    "includeMatch": "Ganti di baris {line}"
+  },
+  "split": {
+    "needTwo": "Buka file lain dulu, lalu bagi editor.",
+    "moveLeft": "Tampilkan di kiri",
+    "close": "Tutup pembagian",
+    "open": "Bagi editor",
+    "openToSide": "Buka di samping"
+  },
+  "tasks": {
+    "title": "Tugas",
+    "new": "Tugas baru",
+    "created": "Tugas “{name}” dimulai di branch {branch}.",
+    "exists": "Sudah ada tugas dengan nama ini.",
+    "badName": "Gunakan huruf Inggris atau angka di nama.",
+    "failed": "Tugas gagal: {error}",
+    "mergeTitle": "Gabungkan “{name}”?",
+    "mergeBody": "Perubahan yang belum di-commit akan di-commit dulu (file: {changes}). Lalu {branch} digabungkan ke branch utamamu dan folder tugas dihapus.",
+    "merge": "Gabungkan",
+    "discardTitle": "Buang “{name}”?",
+    "discardBody": "Folder tugas dan branch {branch} dihapus beserta semua perubahannya. Ini tidak bisa dibatalkan.",
+    "discard": "Buang",
+    "commitMessage": "Tugas: {name}",
+    "merged": "“{name}” digabungkan.",
+    "discarded": "“{name}” dibuang.",
+    "conflict": "“{name}” tidak bisa digabungkan karena konflik. Tidak ada yang berubah. Perbaiki di tugas lalu coba lagi.",
+    "mergedNotRemoved": "“{name}” digabungkan, tapi foldernya masih dipakai. Tutup terminal di dalamnya, lalu tekan Buang untuk membersihkan.",
+    "inTask": "Kamu ada di tugas “{name}”",
+    "namePlaceholder": "Nama tugas, misalnya fix-login",
+    "name": "Nama tugas",
+    "start": "Mulai",
+    "empty": "Kerjakan perubahan di branch dan folder sendiri, lalu gabungkan atau buang.",
+    "status": "Perubahan: {changes} · commit: {commits}",
+    "open": "Buka tugas",
+    "backToMain": "Kembali ke proyek utama"
+  },
+  "account": {
+    "title": "Akun",
+    "hint": "Masuk dengan Discord untuk menyimpan satu cadangan cloud dari pengaturanmu dan, jika mau, berbagi statistik pemakaian. NoryxGUI tidak pernah melihat kata sandi Discord-mu.",
+    "signIn": "Masuk dengan Discord",
+    "waiting": "Selesaikan proses masuk di browser, lalu kembali ke sini.",
+    "timeout": "Proses masuk terlalu lama. Coba lagi.",
+    "failed": "Aksi akun gagal: {error}",
+    "signOut": "Keluar",
+    "signOutAll": "Keluar dari semua perangkat",
+    "delete": "Hapus akun",
+    "deleteTitle": "Hapus akun NoryxGUI-mu?",
+    "deleteBody": "Cadangan cloud, statistik pemakaian, dan sesi masukmu dihapus dari server. Ini tidak bisa dibatalkan. File dan pengaturan di komputer ini tetap ada.",
+    "deleted": "Akun dihapus.",
+    "emailNote": "Email Discord-mu yang terverifikasi disimpan (terenkripsi) bersama akunmu dan wajib untuk masuk.",
+    "noEmail": "Akun Discord-mu tidak punya email terverifikasi. Tambahkan dan verifikasi email di Discord (Pengaturan Pengguna → Akun Saya), lalu masuk lagi.",
+    "signedIn": "Masuk sebagai {name}.",
+    "failedTitle": "Proses masuk tidak selesai",
+    "tryAgain": "Masuk lagi",
+    "signedOutTitle": "Kamu telah keluar",
+    "signedOutBody": "Sesi akun NoryxGUI-mu berakhir. Masuk lagi untuk tetap memakai cadangan cloud dan statistik.",
+    "signInAgain": "Masuk lagi"
+  },
+  "backup": {
+    "title": "Cadangan",
+    "hint": "Pindahkan pengaturanmu ke komputer lain: pengaturan, prompt tersimpan, skill, dan percakapan.",
+    "include": {
+      "settings": "Pengaturan, prompt tersimpan, dan profil",
+      "skills": "Skill yang terpasang",
+      "conversations": "Percakapan"
+    },
+    "password": "Kata sandi cadangan (opsional)",
+    "password2": "Ulangi kata sandi",
+    "passwordHint": "Dengan kata sandi, cadangan dienkripsi di komputer ini sebelum disimpan di mana pun, jadi tak ada orang lain yang bisa membacanya. Jika lupa, cadangan tidak bisa dibuka.",
+    "passwordMismatch": "Kata sandinya tidak cocok.",
+    "create": "Simpan cadangan",
+    "packingSkills": "Mengemas skill…",
+    "packingChats": "Mengemas percakapan…",
+    "needServer": "Mencadangkan percakapan butuh OpenCode yang berjalan.",
+    "encrypting": "Mengenkripsi…",
+    "packing": "Mengompres…",
+    "tooLarge": "Cadangan berukuran {size}, melebihi batas {max}. Kecualikan percakapan lalu coba lagi.",
+    "uploading": "Mengunggah…",
+    "saved": "Cadangan disimpan.",
+    "exists": "Kamu sudah punya cadangan. Hapus dulu untuk membuat yang baru.",
+    "failed": "Cadangan gagal: {error}",
+    "restoreTitle": "Pulihkan cadangan ini?",
+    "restoreBody": "Pengaturanmu di sini diganti dengan yang ada di cadangan. Skill yang belum kamu punya ditambahkan. Percakapan disimpan sebagai file Markdown di Documents\\NoryxGUI.",
+    "restore": "Pulihkan",
+    "downloading": "Mengunduh…",
+    "unpacking": "Membuka…",
+    "part": {
+      "settings": "pengaturan",
+      "skills": "file skill: {count}",
+      "chats": "percakapan: {count}"
+    },
+    "restored": "Dipulihkan: {what}.",
+    "wrongPassword": "Kata sandi cadangan salah.",
+    "corrupt": "Cadangan rusak dan tidak bisa dipulihkan.",
+    "deleteTitle": "Hapus cadangan cloud-mu?",
+    "deleteBody": "Cadangan dihapus dari server. Setelah itu kamu bisa menyimpan yang baru.",
+    "delete": "Hapus cadangan",
+    "deleted": "Cadangan dihapus.",
+    "savedOn": "Disimpan {date}",
+    "details": "{size} · file skill: {skills} · percakapan: {chats}",
+    "withPassword": "dilindungi kata sandi",
+    "passwordToRestore": "Kata sandi cadangan",
+    "oneOnly": "Kamu hanya bisa menyimpan satu cadangan. Untuk membuat yang baru, hapus yang ini dulu.",
+    "unfinished": "Unggahan sebelumnya tidak selesai. Menyimpan cadangan baru akan menggantikannya.",
+    "where": {
+      "cloud": "Cloud NoryxGUI",
+      "drive": "Google Drive",
+      "file": "File di PC ini"
+    },
+    "premiumActive": "Anggota Essential",
+    "premiumTitle": "Cadangan cloud untuk anggota Essential",
+    "premiumBody": "Dapatkan role Essential di server Discord NoryxGUI untuk menyimpan cadangan di server NoryxGUI. Google Drive dan file cadangan gratis untuk semua.",
+    "getPremium": "Dapatkan Essential",
+    "checkAgain": "Periksa lagi",
+    "needSignIn": "Masuk dengan Discord di atas untuk memakai cadangan cloud.",
+    "premiumRequired": "Cadangan cloud untuk anggota dengan role Essential.",
+    "premiumUnavailable": "Role Essential-mu tidak bisa diperiksa sekarang. Coba lagi semenit lagi.",
+    "deleteWarnTitle": "Cadangan cloud-mu akan dihapus",
+    "deleteWarning": "Role Essential-mu berakhir, jadi cadangan cloud-mu akan dihapus pada {date}. Dapatkan Essential lagi untuk menyimpannya, atau pulihkan atau simpan salinan ke Google Drive atau file sebelum itu.",
+    "openAccount": "Buka pengaturan Akun",
+    "driveHint": "Disimpan di Google Drive-mu sendiri sebagai “NoryxGUI backup”. NoryxGUI hanya bisa melihat file yang dibuatnya. Menyimpan lagi akan menggantinya.",
+    "driveConnect": "Hubungkan Google Drive",
+    "driveWaiting": "Selesaikan penghubungan di browser, lalu kembali ke sini.",
+    "driveConnected": "Google Drive terhubung: {email}",
+    "driveConnectedAs": "Terhubung sebagai {email}",
+    "driveDisconnect": "Putuskan",
+    "driveNone": "Belum ada cadangan di Google Drive.",
+    "driveSave": "Simpan ke Google Drive",
+    "driveSaved": "Tersimpan di Google Drive.",
+    "driveReplaceTitle": "Ganti cadangan di Google Drive?",
+    "driveReplaceBody": "Cadangan yang disimpan pada {date} diganti dengan yang baru.",
+    "replace": "Ganti",
+    "driveDeleteTitle": "Hapus cadangan dari Google Drive?",
+    "driveDeleteBody": "File cadangan dihapus dari Google Drive-mu.",
+    "driveNotSetUp": "Cadangan Google Drive belum tersedia.",
+    "driveSignedOut": "Akses Google Drive berakhir. Hubungkan lagi.",
+    "driveDenied": "Akses Google Drive tidak diizinkan.",
+    "driveFull": "Google Drive-mu penuh.",
+    "fileHint": "Simpan file cadangan di mana saja, misalnya drive lain, USB, atau folder yang disinkronkan. Tambahkan kata sandi jika orang lain bisa membukanya.",
+    "fileSave": "Simpan ke file",
+    "fileSaved": "File cadangan tersimpan.",
+    "fileRestore": "Pulihkan dari file",
+    "writing": "Menulis…",
+    "reading": "Membaca…",
+    "passwordIfAny": "Kata sandi cadangan (jika ada)",
+    "needPassword": "Cadangan ini punya kata sandi. Ketik di atas dan coba lagi.",
+    "auto": "Cadangan otomatis",
+    "autoHint": "Cadangan baru di Drive kamu selama NoryxGUI terbuka. Yang terlewat dibuat saat dibuka berikutnya.",
+    "autoOff": "Mati",
+    "autoDaily": "Setiap hari",
+    "autoWeekly": "Setiap minggu",
+    "autoKeep": "Simpan",
+    "autoKeepN": "{count} terbaru",
+    "autoChats": "Sertakan percakapan",
+    "autoRunning": "Mencadangkan…",
+    "autoLast": "Cadangan otomatis terakhir: {date}",
+    "autoNever": "Belum ada cadangan otomatis.",
+    "autoNext": "Berikutnya: {date}",
+    "autoNoPassword": "Cadangan otomatis tidak memakai kata sandi, karena tidak ada yang mengetiknya. Cadangan hanya ada di Drive milikmu. Untuk cadangan dengan kata sandi, pakai Simpan ke Google Drive di atas.",
+    "autoNow": "Cadangkan sekarang",
+    "autoSaved": "Cadangan otomatis disimpan ke Drive.",
+    "autoList": "Cadangan otomatis di Drive ({count})",
+    "autoChatsN": "{count} percakapan"
+  },
+  "stats": {
+    "title": "Statistik pemakaian",
+    "hint": "Hanya angka yang dikirim: token dan biaya per model, dan seberapa sering fitur dipakai. Tidak pernah pesan, kode, atau nama file-mu.",
+    "share": "Bagikan statistik pemakaian",
+    "scope": {
+      "me": "Saya",
+      "all": "Semua pengguna"
+    },
+    "tokens": "Token",
+    "cost": "Biaya",
+    "replies": "Balasan",
+    "accounts": "Akun",
+    "daily": "Token per hari",
+    "model": "Model",
+    "empty": "Belum ada pemakaian yang dihitung.",
+    "features": "Fitur yang dipakai",
+    "public": "Tampilkan statistikku di bot Discord",
+    "publicHint": "Siapa pun bisa melihat statistik pemakaianmu dengan /user di bot NoryxGUI. Kamu selalu bisa melihat milikmu sendiri."
+  },
+  "history": {
+    "title": "Riwayat",
+    "empty": "Belum ada commit.",
+    "more": "Tampilkan commit lainnya",
+    "copy": "Salin ID commit",
+    "copied": "{hash} disalin.",
+    "noFiles": "Tidak ada perubahan file untuk ditampilkan."
+  },
+  "branch": {
+    "title": "Ganti branch",
+    "placeholder": "Cari atau buat branch",
+    "create": "Buat branch “{name}”",
+    "created": "{name} dibuat dan dipakai.",
+    "switched": "Pindah ke {name}.",
+    "remote": "remote",
+    "none": "Tidak ada branch.",
+    "detached": "Tanpa branch",
+    "badName": "Itu bukan nama branch yang valid.",
+    "dirty": "Perubahanmu akan tertimpa. Commit atau buang dulu."
+  },
+  "blame": {
+    "uncommitted": "Belum di-commit",
+    "by": "{author}, {when}",
+    "open": "Klik untuk melihat perubahan ini"
+  },
+  "sync": {
+    "title": "Sinkronisasi pengaturan",
+    "hint": "Samakan pengaturan dan prompt tersimpanmu di setiap komputer tempat kamu masuk. Profil, proyek, dan file komputer ini tetap lokal.",
+    "premiumOnly": "Sinkronisasi pengaturan untuk anggota dengan role Essential di server Discord NoryxGUI.",
+    "enable": "Sinkronkan pengaturan di komputer ini",
+    "syncing": "Menyinkronkan…",
+    "failed": "Sinkronisasi gagal: {error}",
+    "synced": "Tersinkron {when}",
+    "now": "Sinkronkan sekarang"
+  },
+  "peek": {
+    "count": "Perubahan {n} dari {total}",
+    "added": "Baris ditambahkan",
+    "deleted": "Baris dihapus",
+    "modified": "Baris diubah",
+    "prev": "Perubahan sebelumnya (Shift+Alt+F5)",
+    "next": "Perubahan berikutnya (Alt+F5)",
+    "revert": "Kembalikan",
+    "revertHint": "Kembalikan baris ini seperti di commit terakhir",
+    "close": "Tutup",
+    "more": "…dan {count} baris lagi"
+  },
+  "merge": {
+    "conflicts": "Konflik merge",
+    "ours": "Saat ini",
+    "theirs": "Masuk",
+    "oursHint": "Pertahankan versimu untuk seluruh file",
+    "theirsHint": "Pertahankan versi masuk untuk seluruh file",
+    "oursTitle": "Pertahankan versimu dari {name}?",
+    "theirsTitle": "Pertahankan versi masuk dari {name}?",
+    "sideBody": "Perubahan versi lain pada file ini dibuang dan file ditandai sudah diselesaikan.",
+    "resolved": "Tandai sudah diselesaikan",
+    "abort": "Batalkan",
+    "abortTitle": {
+      "merge": "Batalkan merge?",
+      "rebase": "Batalkan rebase?",
+      "cherry-pick": "Batalkan cherry-pick?",
+      "revert": "Batalkan revert?"
+    },
+    "abortBody": "Semua kembali seperti sebelum dimulai. Yang kamu ubah saat menyelesaikan akan hilang.",
+    "aborted": "Dibatalkan. Semua kembali seperti semula.",
+    "done": "Selesai.",
+    "ready": "Tidak ada konflik lagi. Selesaikan kapan pun kamu siap.",
+    "banner": {
+      "merge": "Sedang merge. File dengan konflik: {count}. Selesaikan di editor, lalu tandai masing-masing sudah diselesaikan.",
+      "rebase": "Sedang rebase. File dengan konflik: {count}. Selesaikan di editor, lalu tandai masing-masing sudah diselesaikan.",
+      "cherry-pick": "Sedang cherry-pick. File dengan konflik: {count}. Selesaikan di editor, lalu tandai masing-masing sudah diselesaikan.",
+      "revert": "Sedang revert. File dengan konflik: {count}. Selesaikan di editor, lalu tandai masing-masing sudah diselesaikan."
+    },
+    "continue": {
+      "merge": "Selesaikan merge",
+      "rebase": "Lanjutkan rebase",
+      "cherry-pick": "Selesaikan cherry-pick",
+      "revert": "Selesaikan revert"
+    },
+    "keepOurs": "Pertahankan saat ini",
+    "keepTheirs": "Pertahankan masuk",
+    "keepBoth": "Pertahankan keduanya",
+    "keepFrom": "Pertahankan versi dari {name}",
+    "keepBothHint": "Pertahankan kedua versi, yang saat ini lebih dulu",
+    "conflictOf": "Konflik {n} dari {total}",
+    "fileDone": "Tidak ada konflik lagi di file ini. Simpan, lalu tandai sudah diselesaikan di Kontrol sumber."
+  },
+  "stash": {
+    "title": "Stash",
+    "push": "Stash perubahan",
+    "done": "Perubahan di-stash. Ada di Stash.",
+    "nothing": "Tidak ada yang bisa di-stash.",
+    "apply": "Terapkan",
+    "pop": "Terapkan dan hapus",
+    "drop": "Hapus",
+    "dropTitle": "Hapus stash ini?",
+    "dropBody": "\"{name}\" dihapus selamanya.",
+    "applied": "Stash diterapkan.",
+    "popped": "Stash diterapkan dan dihapus.",
+    "conflict": "Stash bentrok dengan file kamu. Selesaikan konfliknya; stash tetap disimpan.",
+    "dirty": "Perubahanmu akan tertimpa. Commit atau stash dulu.",
+    "untitled": "Perubahan yang di-stash",
+    "switchTitle": "Stash perubahanmu dan pindah ke {name}?",
+    "switchBody": "Pindah branch akan menimpa perubahanmu. Perubahan disimpan di Kontrol sumber, Stash, dan bisa diterapkan lagi kapan saja.",
+    "switchConfirm": "Stash dan pindah",
+    "autoMessage": "Sebelum pindah ke {name}",
+    "switched": "Pindah ke {name}. Perubahanmu ada di Stash."
+  },
+  "chatFind": {
+    "placeholder": "Cari di percakapan",
+    "count": "{n} dari {total}",
+    "none": "Tidak ada hasil",
+    "prev": "Hasil sebelumnya (Enter)",
+    "next": "Hasil berikutnya (Shift+Enter)"
+  },
+  "pinned": {
+    "title": "Konteks tersemat untuk {name}",
+    "hint": "File dan catatan ini ikut dengan pesan pertama setiap percakapan baru di proyek ini, jadi AI selalu mulai dengan itu.",
+    "on": "Pakai konteks tersemat",
+    "files": "File",
+    "filesHint": "Satu path per baris, relatif ke folder proyek. Maksimal 30 file teks.",
+    "note": "Catatan",
+    "notePlaceholder": "Hal yang selalu perlu diketahui AI di sini, misalnya cara menjalankan tes atau gaya yang diikuti.",
+    "skipped": "Tidak dilampirkan (tidak ada atau bukan teks): {names}",
+    "button": "Konteks tersemat",
+    "buttonOn": "Konteks tersemat (aktif)"
+  },
+  "review": {
+    "button": "Tinjau perubahan dengan AI",
+    "title": "Tinjauan AI",
+    "failed": "Tinjauan gagal: {error}"
   }
 }

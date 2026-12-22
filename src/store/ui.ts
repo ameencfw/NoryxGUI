@@ -14,13 +14,16 @@ export type SettingsTab =
   | "performance"
   | "privacy"
   | "shortcuts"
-  | "about";
+  | "about"
+  | "account";
 
 interface UiStore {
   settingsTab: SettingsTab | null;
   /** True while the Settings shortcut recorder is listening for keys. */
   recordingShortcut: boolean;
   searchOpen: boolean;
+  /** Text to find in the conversation that opens next (search across conversations). */
+  chatFind: string | null;
   sidebarOpen: boolean;
   sidebarView: "recent" | "favorites" | "archived";
   openSettings: (tab?: SettingsTab) => void;
@@ -33,6 +36,7 @@ interface UiStore {
 export const useUi = create<UiStore>((set) => ({
   settingsTab: null,
   searchOpen: false,
+  chatFind: null,
   recordingShortcut: false,
   sidebarOpen: true,
   sidebarView: "recent",

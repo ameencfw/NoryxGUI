@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { Bot, Brain, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Layers, Trash2, Upload, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, WrapText, Wrench, X, agentIcon, EyeOff, Tokens, LockIcon, ShieldCheck } from "@/components/icons";
+import { Bot, Brain, ChatText, Check, CircleHelp, Code, Cpu, DiscordIcon, UserIcon, Download, ExternalLink, FileSearch, Folder, Gauge, GitHubIcon, Globe, Grid, Info, Keyboard, Languages, Layers, Trash2, Upload, Magic, MessageSquare, MonitorIcon, Palette, PanelLeftClose, Paperclip, Plug, Pulse, RefreshCw, Restore, Rows, ScrollIcon, ScrollText, Search, SendIcon, Server, Settings, Settings2, Sparkles, Square, SquarePen, Startup, StatusIcon, Terminal, TextSize, WrapText, Wrench, X, agentIcon, EyeOff, Tokens, LockIcon, ShieldCheck } from "@/components/icons";
 import { LANGUAGES, useT } from "@/i18n";
 import { DEFAULT_SETTINGS, PROFILE_NAME_MAX, PROFILES_MAX, useSettings } from "@/store/settings";
 import { backupFileName, changedKeys, exportText, parseImport, pickPortable, portablePatch } from "@/lib/settingsTransfer";
@@ -10,6 +10,8 @@ import { versionGt } from "@/lib/version";
 import { isLowEndDevice } from "@/lib/lite";
 import { openWhatsNew } from "../WhatsNew";
 import { NewBadge } from "../NewBadge";
+import type { NewFeature } from "@/lib/newFeatures";
+import { PromptsSection } from "./PromptsSection";
 import { BRAND } from "@/config/brand";
 import { Button, Dialog, Field, IconButton, IconLabel, Input, Kbd, Select, Switch, cx } from "../ui";
 import { ProvidersPanel } from "../ProvidersPanel";
@@ -34,6 +36,7 @@ import { VariantIcon, variantLabel } from "../VariantIcon";
 
 const ExtensionsTab = lazy(() => import("./ExtensionsTab"));
 const DiscordTab = lazy(() => import("./DiscordTab"));
+const AccountTab = lazy(() => import("./AccountTab"));
 const UsageTab = lazy(() => import("./UsageTab"));
 const CustomizeTab = lazy(() => import("./CustomizeTab"));
 const PrivacyTab = lazy(() => import("./PrivacyTab"));
@@ -69,6 +72,7 @@ const TAB_GROUPS: { id: string; tabs: TabDef[] }[] = [
   {
     id: "more",
     tabs: [
+      { id: "account", icon: UserIcon },
       { id: "discord", icon: DiscordIcon },
       { id: "about", icon: Info },
     ],
@@ -76,6 +80,15 @@ const TAB_GROUPS: { id: string; tabs: TabDef[] }[] = [
 ];
 
 /** Tabs that need a running OpenCode server. */
+/** "New" badges on settings tabs, for a few days after the update that added them. */
+const TAB_BADGE: Partial<Record<SettingsTab, NewFeature>> = {
+  editor: "settings.editor",
+  account: "settings.account",
+  chat: "settings.prompts",
+  usage: "settings.limits",
+  customize: "settings.customize",
+};
+
 const NEEDS_SERVER: SettingsTab[] = ["providers", "extensions", "usage"];
 
 /** Kept by "Reset settings": projects, history and setup state are not preferences. */
@@ -605,6 +618,7 @@ function ChatTab() {
           />
         </Field>
       </Section>
+      <PromptsSection />
     </>
   );
 }
@@ -978,7 +992,7 @@ export default function SettingsDialog() {
                   >
                     <Icon className="size-4" />
                     {t(`settings.tab.${id}`)}
-                    {id === "editor" && <NewBadge id="settings.editor" className="ms-auto" />}
+                    {TAB_BADGE[id] && <NewBadge id={TAB_BADGE[id]} className="ms-auto" />}
                   </button>
                 );
               })}
@@ -1003,6 +1017,7 @@ export default function SettingsDialog() {
           <Suspense fallback={null}>
             {tab === "extensions" && <ExtensionsTab />}
             {tab === "discord" && <DiscordTab />}
+            {tab === "account" && <AccountTab />}
             {tab === "usage" && <UsageTab />}
             {tab === "customize" && <CustomizeTab />}
             {tab === "privacy" && <PrivacyTab />}

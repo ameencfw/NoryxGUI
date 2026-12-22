@@ -4,12 +4,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { create } from "zustand";
 import { useT } from "@/i18n";
-import { useEditor } from "@/store/editor";
+import { applyAiEdit, docText, hasDocument, isReviewing, useEditor } from "@/store/editor";
 import { useSettings } from "@/store/settings";
-import { ws, baseName, parentOf, type SearchResults } from "@/lib/workspace";
+import { ws, baseName, parentOf, type SearchHit, type SearchResults } from "@/lib/workspace";
 import { Spinner, cx } from "../ui";
 import { ChevronRight, MoreHorizontal, X } from "../icons";
+import { confirmDialog, toast } from "../feedback";
 import { FileIcon } from "./FileIcon";
+import { hitKey, replaceHits, replacementFor } from "./replace";
+import { ideTrack } from "@/lib/ideTrack";
 
 /** Lets Ctrl+Shift+F focus the box (and fill it with the selected text). */
 export const useSearchFocus = create<{ nonce: number; seed: string }>(() => ({ nonce: 0, seed: "" }));
@@ -49,6 +52,12 @@ export default function SearchView() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [replaceOpen, setReplaceOpen] = useState(false);
+  const [replace, setReplace] = useState("");
+  // Matches the user unticked, so "Replace all" leaves them alone.
+  const [skipped, setSkipped] = useState<Set<string>>(new Set());
+  const [replacing, setReplacing] = useState(false);
+  const [rerun, setRerun] = useState(0);
   const run = useRef(0);
 
   useEffect(() => {
@@ -76,6 +85,7 @@ export default function SearchView() {
           setResults(r);
           setError("");
           setCollapsed(new Set());
+          setSkipped(new Set());
         })
         .catch((e) => {
           if (run.current !== id) return;
@@ -85,7 +95,7 @@ export default function SearchView() {
         .finally(() => run.current === id && setBusy(false));
     }, 300);
     return () => clearTimeout(timer);
-  }, [text, caseSensitive, wholeWord, regex, include, exclude, root, hidden, t]);
+  }, [text, caseSensitive, wholeWord, regex, include, exclude, root, hidden, t, rerun]);
 
   const fileCount = results?.files.length ?? 0;
   const summary = useMemo(() => {
@@ -93,6 +103,95 @@ export default function SearchView() {
     if (!results.total) return t("find.none");
     return t("find.summary", { count: results.total, files: fileCount });
   }, [results, fileCount, t]);
+
+  const query = { text, caseSensitive, wholeWord, regex, include, exclude };
+  const showReplace = replaceOpen && !!results?.total;
+  const chosen = (path: string, hits: SearchHit[]) => hits.filter((h) => !skipped.has(hitKey(path, h)));
+  const chosenCount = results ? results.files.reduce((n, f) => n + chosen(f.path, f.hits).length, 0) : 0;
+
+  const toggleSkip = (keys: string[], skip: boolean) =>
+    setSkipped((cur) => {
+      const n = new Set(cur);
+      for (const k of keys) {
+        if (skip) n.add(k);
+        else n.delete(k);
+      }
+      return n;
+    });
+
+  // Every chosen match is checked against the file again before it's replaced, so a file
+  // that changed since the search only loses the matches that are still there.
+  const replaceAll = async () => {
+    if (!results || !root || replacing) return;
+    const files = results.files.map((f) => ({ path: f.path, hits: chosen(f.path, f.hits) })).filter((f) => f.hits.length);
+    const total = files.reduce((n, f) => n + f.hits.length, 0);
+    if (!total) return;
+    const { ok } = await confirmDialog({
+      title: t("replace.confirmTitle"),
+      body: t("replace.confirmBody", { count: total, files: files.length, text, replace }),
+      confirmLabel: t("replace.all"),
+    });
+    if (!ok) return;
+    ideTrack("replace");
+    setReplacing(true);
+    const check = (_h: unknown, found: string) => {
+      // The text must still be a match; with regex, test it against the pattern.
+      if (regex) {
+        try {
+          const re = new RegExp(`^(?:${text})$`, caseSensitive ? "u" : "iu");
+          return re.test(found) ? replacementFor(found, query, replace) : null;
+        } catch {
+          return null;
+        }
+      }
+      const same = caseSensitive ? found === text : found.toLowerCase() === text.toLowerCase();
+      return same ? replace : null;
+    };
+    let done = 0;
+    let missed = 0;
+    let review = 0;
+    const failed: string[] = [];
+    for (const f of files) {
+      try {
+        // Only files the editor has a document for can show the change for review; a tab
+        // that was never shown yet is changed on disk like a closed file.
+        const open = hasDocument(f.path) ? docText(f.path) : null;
+        if (open !== null) {
+          if (isReviewing(f.path)) {
+            missed += f.hits.length;
+            continue;
+          }
+          const r = replaceHits(open, f.hits, check);
+          if (r.replaced) {
+            // Open files show the change with Keep and Undo, like an AI edit.
+            applyAiEdit(f.path, 0, open.length, r.text);
+            review++;
+          }
+          done += r.replaced;
+          missed += r.skipped;
+        } else {
+          const file = await ws.read(root, f.path);
+          if (file.kind !== "text" || file.text === undefined || file.lossy) {
+            missed += f.hits.length;
+            continue;
+          }
+          const r = replaceHits(file.text, f.hits, check);
+          if (r.replaced) await ws.write(root, f.path, r.text, file.mtime, file.crlf, file.bom);
+          done += r.replaced;
+          missed += r.skipped;
+        }
+      } catch {
+        failed.push(f.path);
+        missed += f.hits.length;
+      }
+    }
+    setReplacing(false);
+    if (done) toast(t("replace.done", { count: done, files: files.length - failed.length }), "success");
+    if (review) toast(t("replace.review", { count: review }), "info");
+    if (missed) toast(t("replace.skipped", { count: missed }), failed.length ? "error" : "info");
+    // Search again so the list shows what's left.
+    setRerun((n) => n + 1);
+  };
 
   const toggleFile = (path: string) =>
     setCollapsed((c) => {
@@ -122,6 +221,18 @@ export default function SearchView() {
         )}
       </div>
       <div className="shrink-0 space-y-1.5 px-3 pb-2">
+        <div className="flex items-start gap-1">
+        <button
+          type="button"
+          title={t("replace.toggle")}
+          aria-label={t("replace.toggle")}
+          aria-expanded={replaceOpen}
+          onClick={() => setReplaceOpen((v) => !v)}
+          className="grid h-6 w-4 shrink-0 place-items-center rounded hover:bg-hover"
+        >
+          <ChevronRight className={cx("size-3.5 rtl:-scale-x-100", replaceOpen && "rotate-90 rtl:rotate-90")} />
+        </button>
+        <div className="min-w-0 flex-1 space-y-1.5">
         <div className="ide-search-box flex items-center gap-0.5 rounded-sm pe-1">
           <input
             ref={input}
@@ -142,6 +253,33 @@ export default function SearchView() {
           <Toggle on={regex} label={t("find.regex")} onClick={() => setRegex((v) => !v)}>
             .*
           </Toggle>
+        </div>
+        {replaceOpen && (
+          <div className="flex items-center gap-1">
+            <input
+              value={replace}
+              onChange={(e) => setReplace(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void replaceAll();
+              }}
+              placeholder={t("replace.placeholder")}
+              aria-label={t("replace.placeholder")}
+              spellCheck={false}
+              className="ide-search-box h-6 min-w-0 flex-1 rounded-sm px-1.5 text-[13px] outline-none"
+            />
+            <button
+              type="button"
+              disabled={!chosenCount || replacing}
+              title={`${t("replace.all")} (Ctrl+Enter)`}
+              onClick={() => void replaceAll()}
+              className="ide-search-toggle flex h-6 shrink-0 items-center gap-1 rounded-sm px-2 text-[12px] disabled:opacity-40"
+            >
+              {replacing && <Spinner className="size-3" />}
+              {t("replace.allCount", { count: chosenCount })}
+            </button>
+          </div>
+        )}
+        </div>
         </div>
         <div className="flex justify-end">
           <button
@@ -204,6 +342,16 @@ export default function SearchView() {
                 {dir && <span className="min-w-0 flex-1 truncate text-[12px] text-faint">{dir}</span>}
                 {!dir && <span className="flex-1" />}
                 <span className="ide-search-count shrink-0 rounded-full px-1.5 text-[11px]">{f.hits.length}</span>
+                {showReplace && (
+                  <input
+                    type="checkbox"
+                    aria-label={t("replace.includeFile", { name: f.path })}
+                    checked={f.hits.some((h) => !skipped.has(hitKey(f.path, h)))}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => toggleSkip(f.hits.map((h) => hitKey(f.path, h)), !e.target.checked)}
+                    className="size-3.5 shrink-0 accent-[var(--color-accent)]"
+                  />
+                )}
               </div>
               {open &&
                 f.hits.map((h, i) => (
@@ -219,11 +367,28 @@ export default function SearchView() {
                         .catch(() => {})
                     }
                   >
-                    <span className="min-w-0 truncate whitespace-pre text-[13px]">
+                    <span className={cx("min-w-0 flex-1 truncate whitespace-pre text-[13px]", showReplace && skipped.has(hitKey(f.path, h)) && "opacity-50")}>
                       {h.preview.slice(0, h.start)}
-                      <mark className="ide-search-match">{h.preview.slice(h.start, h.end)}</mark>
+                      {showReplace && !skipped.has(hitKey(f.path, h)) ? (
+                        <>
+                          <del className="ide-replace-old">{h.preview.slice(h.start, h.end)}</del>
+                          <ins className="ide-replace-new">{replacementFor(h.preview.slice(h.start, h.end), query, replace)}</ins>
+                        </>
+                      ) : (
+                        <mark className="ide-search-match">{h.preview.slice(h.start, h.end)}</mark>
+                      )}
                       {h.preview.slice(h.end)}
                     </span>
+                    {showReplace && (
+                      <input
+                        type="checkbox"
+                        aria-label={t("replace.includeMatch", { line: h.line })}
+                        checked={!skipped.has(hitKey(f.path, h))}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => toggleSkip([hitKey(f.path, h)], !e.target.checked)}
+                        className="size-3.5 shrink-0 accent-[var(--color-accent)]"
+                      />
+                    )}
                   </div>
                 ))}
             </div>

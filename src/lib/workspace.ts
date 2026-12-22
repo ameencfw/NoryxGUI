@@ -97,6 +97,91 @@ export interface GitChanges {
 
 const NO_REPO: GitChanges = { repo: false, branch: "", staged: [], unstaged: [] };
 
+/** A task with its own branch and folder (a git worktree). */
+export interface TaskInfo {
+  name: string;
+  branch: string;
+  /** The task's project folder. */
+  path: string;
+  /** Changed files not committed yet. */
+  changes: number;
+  /** Commits the main branch doesn't have yet. */
+  ahead: number;
+}
+
+export interface TaskList {
+  repo: boolean;
+  /** The main project folder. */
+  main: string;
+  /** The task this project is, if it is one. */
+  current: string | null;
+  tasks: TaskInfo[];
+}
+
+export const tasks = {
+  list: (root: string) =>
+    isNative
+      ? invoke<TaskList>("task_list", { root }).catch(() => null)
+      : Promise.resolve(null),
+  create: (root: string, name: string) => need(() => invoke<TaskInfo>("task_create", { root, name })),
+  /** Merges (or throws away) a task and removes its folder. Returns the main project folder. */
+  finish: (root: string, name: string, merge: boolean, message: string) =>
+    need(() => invoke<string>("task_finish", { root, name, merge, message })),
+};
+
+export interface GitCommit {
+  hash: string;
+  short: string;
+  subject: string;
+  author: string;
+  /** Seconds since 1970. */
+  time: number;
+  refs: string;
+}
+
+export interface GitCommitFile {
+  path: string;
+  code: "A" | "M" | "D" | "R";
+  old: string | null;
+}
+
+export interface GitBlame {
+  hash: string;
+  author: string;
+  time: number;
+  subject: string;
+  uncommitted: boolean;
+}
+
+export interface GitBranch {
+  name: string;
+  remote: boolean;
+  current: boolean;
+  time: number;
+}
+
+export interface GitSync {
+  upstream: string | null;
+  ahead: number;
+  behind: number;
+  remotes: string[];
+  on_branch: boolean;
+}
+
+export interface GitMergeState {
+  /** "merge", "rebase", "cherry-pick", "revert", or "" when nothing is in progress. */
+  kind: "" | "merge" | "rebase" | "cherry-pick" | "revert";
+  message: string;
+}
+
+export interface GitStash {
+  index: number;
+  hash: string;
+  message: string;
+  /** Seconds since 1970. */
+  time: number;
+}
+
 export const git = {
   changes: (root: string) =>
     isNative ? invoke<GitChanges>("git_changes", { root }).catch(() => NO_REPO) : Promise.resolve(NO_REPO),
@@ -106,6 +191,37 @@ export const git = {
   discard: (root: string, paths: string[], untracked: string[]) =>
     need(() => invoke<void>("git_discard", { root, paths, untracked })),
   commit: (root: string, message: string) => need(() => invoke<string>("git_commit", { root, message })),
+  /** Ahead/behind against the remote (from the last fetch), or null outside a repository. */
+  sync: (root: string) => (isNative ? invoke<GitSync>("git_sync_status", { root }).catch(() => null) : Promise.resolve(null)),
+  fetch: (root: string) => need(() => invoke<void>("git_fetch", { root })),
+  /** Pushes; the first push of a branch also links it to the remote. */
+  push: (root: string) => need(() => invoke<void>("git_push", { root })),
+  pull: (root: string) => need(() => invoke<void>("git_pull", { root })),
+  /** Commits that touched the project, newest first. */
+  log: (root: string, skip = 0, limit = 50) => need(() => invoke<GitCommit[]>("git_log", { root, skip, limit })),
+  commitFiles: (root: string, rev: string) => need(() => invoke<GitCommitFile[]>("git_commit_files", { root, rev })),
+  /** A file's text in a commit ("<hash>") or just before it ("<hash>^"). */
+  showAt: (root: string, rev: string, rel: string) =>
+    isNative ? invoke<string | null>("git_show_at", { root, rev, rel }).catch(() => null) : Promise.resolve(null),
+  blame: (root: string, rel: string, line: number) =>
+    isNative ? invoke<GitBlame | null>("git_blame", { root, rel, line }).catch(() => null) : Promise.resolve(null),
+  branches: (root: string) => need(() => invoke<GitBranch[]>("git_branches", { root })),
+  switchBranch: (root: string, name: string, remote: boolean) => need(() => invoke<void>("git_switch_branch", { root, name, remote })),
+  createBranch: (root: string, name: string) => need(() => invoke<void>("git_create_branch", { root, name })),
+  mergeState: (root: string) =>
+    isNative
+      ? invoke<GitMergeState>("git_merge_state", { root }).catch(() => ({ kind: "" as const, message: "" }))
+      : Promise.resolve({ kind: "" as const, message: "" }),
+  mergeAbort: (root: string) => need(() => invoke<void>("git_merge_abort", { root })),
+  /** Finishes a merge, rebase, cherry-pick or revert once all conflicts are staged. */
+  mergeContinue: (root: string) => need(() => invoke<void>("git_merge_continue", { root })),
+  /** Resolves whole files with one side: "ours" (this branch) or "theirs" (incoming). */
+  takeSide: (root: string, paths: string[], side: "ours" | "theirs") => need(() => invoke<void>("git_take_side", { root, paths, side })),
+  stashes: (root: string) => (isNative ? invoke<GitStash[]>("git_stash_list", { root }).catch(() => []) : Promise.resolve([])),
+  /** Rejects with "nothing" when there are no changes to put aside. */
+  stash: (root: string, message = "") => need(() => invoke<void>("git_stash_push", { root, message })),
+  stashApply: (root: string, index: number, pop: boolean) => need(() => invoke<void>("git_stash_apply", { root, index, pop })),
+  stashDrop: (root: string, index: number) => need(() => invoke<void>("git_stash_drop", { root, index })),
   diff: (root: string) => need(() => invoke<string>("git_diff", { root })),
   /** The staged text of a file. */
   index: (root: string, rel: string) =>

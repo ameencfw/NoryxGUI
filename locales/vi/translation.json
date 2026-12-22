@@ -14,7 +14,8 @@
     "save": "Lưu",
     "saved": "Đã lưu",
     "search": "Tìm kiếm",
-    "noMatches": "Không có kết quả"
+    "noMatches": "Không có kết quả",
+    "zoom": "Thu phóng: {percent}%"
   },
   "time": {
     "justNow": "vừa xong"
@@ -227,7 +228,9 @@
   "search": {
     "title": "Tìm kiếm",
     "placeholder": "Tìm cuộc trò chuyện và thao tác…",
-    "noResults": "Không có kết quả"
+    "noResults": "Không có kết quả",
+    "inMessages": "Trong tin nhắn",
+    "searchingMessages": "Đang tìm trong tin nhắn…"
   },
   "install": {
     "title": "Cần có OpenCode",
@@ -376,7 +379,8 @@
       "customize": "Tùy biến",
       "privacy": "Quyền riêng tư và bảo mật",
       "local": "Mô hình cục bộ",
-      "editor": "Trình soạn thảo"
+      "editor": "Trình soạn thảo",
+      "account": "Tài khoản"
     },
     "appearance": "Giao diện",
     "language": "Ngôn ngữ",
@@ -572,7 +576,8 @@
     "skills": "Kỹ năng",
     "runsCommand": "Chạy /{name}",
     "removeSkill": "Bỏ {name}",
-    "open": "Lệnh và kỹ năng"
+    "open": "Lệnh và kỹ năng",
+    "prompts": "Prompt đã lưu"
   },
   "discord": {
     "status": {
@@ -763,7 +768,15 @@
     "monthly": "Tháng này",
     "budget": "Ngân sách: {spent} / {limit}",
     "resets": "Đặt lại {time}",
-    "note": "Tính từ các cuộc trò chuyện OpenCode lưu trên máy này. Về thanh toán, bảng điều khiển của nhà cung cấp là chuẩn."
+    "note": "Tính từ các cuộc trò chuyện OpenCode lưu trên máy này. Về thanh toán, bảng điều khiển của nhà cung cấp là chuẩn.",
+    "trend": "Theo mô hình, theo thời gian",
+    "trendDaily": "Theo ngày",
+    "trendWeekly": "Theo tuần",
+    "trendMetric": "Hiển thị",
+    "trendLabel": "Mức dùng theo mô hình, {count} cột",
+    "trendEmpty": "Không có mức dùng trong khoảng này.",
+    "otherModels": "Mô hình khác",
+    "weekOf": "Tuần {date}"
   },
   "updater": {
     "title": "Cập nhật",
@@ -845,7 +858,14 @@
     "scan": "Tìm phông của tôi",
     "scanHint": "Hiện các phông đã cài trên máy này trong danh sách ở trên.",
     "scanned_other": "Tìm thấy {count} phông đã cài.",
-    "scanUnavailable": "Không đọc được danh sách phông đã cài. Hãy nhập tên phông."
+    "scanUnavailable": "Không đọc được danh sách phông đã cài. Hãy nhập tên phông.",
+    "palette": "Màu ứng dụng",
+    "paletteHint": "Màu của toàn bộ ứng dụng. Các bộ màu VS Code giống hệt VS Code và Antigravity, ở cả chế độ sáng và tối, và có màu nhấn riêng.",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "Xuất cuộc trò chuyện",
@@ -870,7 +890,8 @@
     "failed": "Xuất thất bại: {error}",
     "messages_other": "{count} tin nhắn",
     "redact": "Ẩn khóa và mật khẩu",
-    "redactHint": "Khóa API, token và mật khẩu được thay bằng ••••••."
+    "redactHint": "Khóa API, token và mật khẩu được thay bằng ••••••.",
+    "openBrowser": "Mở trong trình duyệt"
   },
   "budget": {
     "title": "Cảnh báo chi tiêu",
@@ -888,6 +909,21 @@
     "day": {
       "near": "Hôm nay bạn đã chi {spent}, gần chạm giới hạn {limit} mỗi ngày.",
       "over": "Hôm nay bạn đã chi {spent}, vượt giới hạn {limit} mỗi ngày."
+    },
+    "monthLimit": "Giới hạn tháng",
+    "monthLimitHint": "Cảnh báo khi chi tiêu tháng này vượt quá số tiền này.",
+    "block": "Hỏi trước khi gửi khi vượt giới hạn",
+    "blockHint": "Khi hết giới hạn ngày hoặc tháng, hỏi trước mỗi tin nhắn mới.",
+    "thisMonth": "Tháng này",
+    "month": {
+      "near": "Chi tiêu tháng này là {spent}, gần giới hạn tháng {limit} của bạn.",
+      "over": "Chi tiêu tháng này là {spent}, vượt giới hạn tháng {limit} của bạn."
+    },
+    "stop": {
+      "dayTitle": "Đã đạt giới hạn ngày",
+      "monthTitle": "Đã đạt giới hạn tháng",
+      "body": "Bạn đã chi {spent} trên giới hạn {limit}. Vẫn gửi tin nhắn này?",
+      "send": "Vẫn gửi"
     }
   },
   "native": {
@@ -917,7 +953,9 @@
     "ctxBody": "Ollama sẽ dùng cửa sổ ngữ cảnh {size} cho mọi mô hình và khởi động lại ngay. Cửa sổ lớn hơn dùng nhiều bộ nhớ hơn.\n\nThao tác này lưu OLLAMA_CONTEXT_LENGTH cho tài khoản Windows của bạn.",
     "apply": "Áp dụng",
     "saveSettings": "Lưu cài đặt",
-    "openSettings": "Mở bản sao lưu cài đặt"
+    "openSettings": "Mở bản sao lưu cài đặt",
+    "saveBackup": "Lưu bản sao lưu NoryxGUI",
+    "openBackup": "Mở bản sao lưu NoryxGUI"
   },
   "links": {
     "title": "Mở liên kết tới {host}?",
@@ -1082,6 +1120,76 @@
       "lite": {
         "title": "Nhẹ hơn trên máy chậm",
         "body": "Chế độ nhẹ tắt hiệu ứng và vẽ lại câu trả lời ít hơn. Tự bật trên máy cấu hình thấp."
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "Tài khoản NoryxGUI của bạn",
+        "body": "Đăng nhập bằng Discord để sao lưu và đồng bộ. Thành viên Essential của máy chủ Discord có bản sao lưu đám mây được mã hóa, và ai cũng có thể sao lưu vào Google Drive của mình hoặc vào tệp. Thêm mật khẩu sao lưu thì không ai khác đọc được."
+      },
+      "checkpoint": {
+        "title": "Quay lại bất kỳ tin nhắn nào",
+        "body": "Mỗi tin nhắn bạn gửi là một điểm khôi phục. Bấm Khôi phục bên dưới để hoàn tác các thay đổi tệp của AI từ lúc đó và lấy lại tin nhắn để sửa hoặc gửi lại."
+      },
+      "mentions": {
+        "title": "Chỉ định tệp bằng @",
+        "body": "Gõ @ trong chat để đính kèm một tệp, cả thư mục hoặc git diff chưa commit. AI đọc đúng những gì bạn chọn."
+      },
+      "prompts": {
+        "title": "Prompt đã lưu",
+        "body": "Lưu các tin nhắn bạn hay gửi, kèm chỗ trống cho tệp đang mở, vùng chọn hoặc dự án. Dùng bằng / trong chat hoặc từ bảng lệnh của IDE."
+      },
+      "split": {
+        "title": "Hai tệp cạnh nhau",
+        "body": "Chia trình soạn thảo bằng Ctrl+\\ hoặc Alt+bấm vào một tệp. Mỗi bên cuộn riêng, và chỉnh sửa của AI hiện ở cả hai."
+      },
+      "replace": {
+        "title": "Thay thế trong tệp, có xem trước",
+        "body": "Tìm, gõ văn bản mới và xem từng thay đổi bị gạch và được thêm trước khi lưu. Bỏ chọn những kết quả muốn giữ nguyên."
+      },
+      "tasks": {
+        "title": "Mỗi việc một nhánh",
+        "body": "Bắt đầu một tác vụ từ Quản lý mã nguồn và NoryxGUI tạo cho nó nhánh và thư mục riêng. Thử một ý tưởng, rồi gộp hoặc bỏ đi mà không đụng đến công việc chính."
+      },
+      "limits": {
+        "title": "Giới hạn tháng có thể chặn",
+        "body": "Đặt giới hạn chi tiêu hằng tháng bên cạnh giới hạn hằng ngày. Bật chặn thì NoryxGUI sẽ hỏi trước khi gửi khi bạn vượt mức."
+      },
+      "share": {
+        "title": "Chia sẻ cuộc trò chuyện",
+        "body": "Xuất chat thành trang web và mở ngay trong trình duyệt. Có thể ẩn đường dẫn tệp và khóa trước nếu muốn."
+      },
+      "drive": {
+        "title": "Sao lưu vào Google Drive của chính bạn",
+        "body": "Kết nối tài khoản Google và sao lưu vào Drive của bạn. NoryxGUI chỉ thấy các tệp do nó tạo. Bật sao lưu tự động để có bản mới mỗi ngày hoặc mỗi tuần, giữ lại vài bản mới nhất."
+      },
+      "sync": {
+        "title": "Cài đặt đi theo bạn",
+        "body": "Thành viên Essential có thể đồng bộ cài đặt và prompt đã lưu trên mọi máy tính họ đăng nhập. Đổi gì trên một máy, các máy khác cũng nhận được."
+      },
+      "push": {
+        "title": "Push và pull",
+        "body": "Quản lý mã nguồn cho biết bạn đi trước và đi sau bao nhiêu commit. Push, pull, hoặc commit và push một lần với Ctrl+Shift+Enter. Nhánh mới được xuất bản chỉ với một cú nhấp."
+      },
+      "history": {
+        "title": "Lịch sử, nhánh và blame",
+        "body": "Xem mọi commit và các tệp nó đã đổi, kèm diff cho từng tệp. Chuyển hoặc tạo nhánh từ thanh trạng thái, và xem ai sửa dòng dưới con trỏ gần nhất."
+      },
+      "conflicts": {
+        "title": "Xung đột khi gộp và stash",
+        "body": "Xung đột có nút Giữ hiện tại, Giữ bản đến và Giữ cả hai ngay trong trình soạn thảo, rồi Hoàn tất gộp hoặc Hủy. Stash thay đổi để chuyển nhánh và lấy lại sau."
+      },
+      "peek": {
+        "title": "Xem dòng trước đây ra sao",
+        "body": "Nhấp vào dấu thay đổi cạnh số dòng để xem các dòng cũ và hoàn tác riêng thay đổi đó. Alt+F5 nhảy đến thay đổi tiếp theo."
+      },
+      "trend": {
+        "title": "Chi phí theo mô hình, từng ngày",
+        "body": "Thẻ Mức sử dụng hiển thị chi phí hoặc token mỗi ngày theo mô hình, để bạn thấy tiền đi đâu."
+      },
+      "colors": {
+        "title": "Màu của VS Code",
+        "body": "Chọn VS Code 2026 hoặc VS Code Modern (Antigravity) trong Tùy biến để cả ứng dụng mang màu của VS Code, kèm màu cú pháp của nó trong mã."
       }
     },
     "v050": {
@@ -1310,7 +1418,9 @@
       "strength": "Độ phủ",
       "strengthHint": "Màu của trình soạn thảo phủ lên ảnh bao nhiêu. Càng cao code càng dễ đọc.",
       "blur": "Làm mờ"
-    }
+    },
+    "aiComplete": "Gợi ý AI khi gõ",
+    "aiCompleteHint": "Gợi ý màu xám hiện sau một lúc ngừng gõ; Tab để nhận, Esc để bỏ, Alt+\\ để hỏi ngay. Mỗi gợi ý là một yêu cầu tới mô hình của bạn và có thể tốn token."
   },
   "terminal": {
     "title": "Terminal",
@@ -1370,7 +1480,29 @@
     "changes": "Thay đổi",
     "noDiff": "Không thể so sánh tệp này.",
     "diffStaged": "(đã stage)",
-    "diffWorking": "(cây làm việc)"
+    "diffWorking": "(cây làm việc)",
+    "commitPush": "Commit và push",
+    "noRemote": "Chưa có remote. Để push, hãy thêm trong terminal: git remote add origin <url>",
+    "publish": "Xuất bản lên {remote}",
+    "pull": "Pull",
+    "push": "Push",
+    "pullHint": "Commit cần kéo từ {remote}: {count}",
+    "pushHint": "Commit cần đẩy lên {remote}: {count}",
+    "fetch": "Kiểm tra commit mới",
+    "pushed": "Đã đẩy lên {remote}.",
+    "pulled": "Đã kéo các commit mới nhất.",
+    "err": {
+      "auth": "Git không đăng nhập được vào remote. Đăng nhập một lần bằng git trong terminal (hoặc cửa sổ Git Credential Manager) rồi thử lại.",
+      "behind": "Remote có commit mà bạn chưa có. Hãy pull trước, rồi push.",
+      "conflict": "Pull gặp xung đột merge. Sửa các tệp đánh dấu C, stage rồi commit.",
+      "dirty": "Một số thay đổi ở đây sẽ bị ghi đè. Hãy commit hoặc bỏ chúng trước.",
+      "offline": "Không kết nối được remote. Kiểm tra kết nối internet.",
+      "no-remote": "Kho này không có remote để push.",
+      "detached": "Bạn không ở trên nhánh nào nên không có gì để push.",
+      "timeout": "Git chạy quá lâu nên đã bị dừng.",
+      "no-upstream": "Nhánh này chưa có trên remote. Hãy xuất bản trước.",
+      "no-git": "Chưa cài Git."
+    }
   },
   "run": {
     "title": "Chạy",
@@ -1482,5 +1614,375 @@
     "today": "{spent} hôm nay",
     "ofLimit": "{spent} / {limit} hôm nay",
     "hint": "Chi phí AI hôm nay. Nhấn để mở Mức sử dụng."
+  },
+  "checkpoint": {
+    "label": "Điểm khôi phục",
+    "files": "Tệp đã thay đổi: {count}",
+    "restore": "Khôi phục",
+    "hint": "Quay lại trước tin nhắn này và hoàn tác các thay đổi tệp do AI thực hiện kể từ đó. Tệp: {count}",
+    "title": "Khôi phục điểm này?",
+    "body": "Cuộc trò chuyện quay lại trước tin nhắn này, và các thay đổi của AI trên những tệp này kể từ đó sẽ được hoàn tác. Tệp: {count}",
+    "more": "Tệp khác: {count}",
+    "done": "Đã khôi phục. Tin nhắn của bạn đã trở lại ô nhập để sửa hoặc gửi lại."
+  },
+  "mention": {
+    "files": "Tệp",
+    "folders": "Thư mục",
+    "git": "Git",
+    "gitHint": "Thay đổi chưa commit (git diff)",
+    "button": "Nhắc đến tệp (@)",
+    "notText": "Không thể đính kèm {name}: đây không phải tệp văn bản hay hình ảnh.",
+    "noChanges": "Không có thay đổi chưa commit.",
+    "failed": "Không thể đính kèm {name}",
+    "folderListing": "Các tệp trong {name}/ (tổng: {count}):"
+  },
+  "prompts": {
+    "title": "Prompt đã lưu",
+    "hint": "Tin nhắn dùng lại được. Gõ / trong chat, hoặc mở bảng lệnh trong IDE (Ctrl+Shift+P), để dùng. Trong chat, Tab nhảy đến chỗ trống tiếp theo.",
+    "name": "Tên",
+    "namePlaceholder": "Xem lại thay đổi của tôi",
+    "text": "Tin nhắn",
+    "textPlaceholder": "Viết tin nhắn. Bấm vào một chỗ trống bên dưới để thêm.",
+    "vars": "Chỗ trống được điền sẵn:",
+    "var": {
+      "input": "Văn bản gõ sau tên prompt trong chat",
+      "file": "Tệp đang mở trong IDE",
+      "selection": "Mã đang chọn trong IDE (hoặc cả tệp)",
+      "language": "Ngôn ngữ của tệp",
+      "project": "Tên dự án",
+      "date": "Ngày hôm nay"
+    },
+    "edit": "Sửa prompt",
+    "delete": "Xóa prompt",
+    "deleteTitle": "Xóa “{name}”?",
+    "add": "Thêm prompt",
+    "attached": "(đính kèm dưới tên {name})"
+  },
+  "replace": {
+    "toggle": "Thay thế",
+    "placeholder": "Thay thế",
+    "all": "Thay thế tất cả",
+    "allCount": "Thay thế ({count})",
+    "confirmTitle": "Thay thế trong các tệp?",
+    "confirmBody": "Thay “{text}” bằng “{replace}”. Kết quả khớp: {count}, tệp: {files}. Tệp đang mở trong trình soạn thảo sẽ hiện thay đổi để giữ hoặc hoàn tác; các tệp khác được lưu ngay.",
+    "done": "Đã thay: {count}, tệp: {files}.",
+    "review": "Tệp đang mở cần xem lại: {count}. Giữ hoặc hoàn tác từng thay đổi ở đó.",
+    "skipped": "Bỏ qua (tệp đã thay đổi hoặc đang xem lại): {count}.",
+    "includeFile": "Thay thế trong {name}",
+    "includeMatch": "Thay thế ở dòng {line}"
+  },
+  "split": {
+    "needTwo": "Hãy mở thêm một tệp trước, rồi chia trình soạn thảo.",
+    "moveLeft": "Hiện ở bên trái",
+    "close": "Đóng chia đôi",
+    "open": "Chia trình soạn thảo",
+    "openToSide": "Mở bên cạnh"
+  },
+  "tasks": {
+    "title": "Tác vụ",
+    "new": "Tác vụ mới",
+    "created": "Đã bắt đầu tác vụ “{name}” trên nhánh {branch}.",
+    "exists": "Đã có tác vụ trùng tên.",
+    "badName": "Hãy dùng chữ cái tiếng Anh hoặc số trong tên.",
+    "failed": "Tác vụ thất bại: {error}",
+    "mergeTitle": "Gộp “{name}”?",
+    "mergeBody": "Trước tiên các thay đổi chưa commit sẽ được commit (tệp: {changes}). Sau đó {branch} được gộp vào nhánh chính và thư mục tác vụ bị xóa.",
+    "merge": "Gộp",
+    "discardTitle": "Bỏ “{name}”?",
+    "discardBody": "Thư mục tác vụ và nhánh {branch} sẽ bị xóa cùng mọi thay đổi. Không thể hoàn tác.",
+    "discard": "Bỏ",
+    "commitMessage": "Tác vụ: {name}",
+    "merged": "Đã gộp “{name}”.",
+    "discarded": "Đã bỏ “{name}”.",
+    "conflict": "Không thể gộp “{name}” vì có xung đột. Không có gì thay đổi. Hãy sửa trong tác vụ rồi thử lại.",
+    "mergedNotRemoved": "Đã gộp “{name}”, nhưng thư mục vẫn đang được dùng. Đóng các terminal trong đó, rồi bấm Bỏ để dọn.",
+    "inTask": "Bạn đang ở tác vụ “{name}”",
+    "namePlaceholder": "Tên tác vụ, ví dụ fix-login",
+    "name": "Tên tác vụ",
+    "start": "Bắt đầu",
+    "empty": "Làm một thay đổi trong nhánh và thư mục riêng, rồi gộp lại hoặc bỏ đi.",
+    "status": "Thay đổi: {changes} · commit: {commits}",
+    "open": "Mở tác vụ",
+    "backToMain": "Về dự án chính"
+  },
+  "account": {
+    "title": "Tài khoản",
+    "hint": "Đăng nhập bằng Discord để giữ một bản sao lưu đám mây cho thiết lập của bạn và, nếu muốn, chia sẻ thống kê sử dụng. NoryxGUI không bao giờ thấy mật khẩu Discord của bạn.",
+    "signIn": "Đăng nhập bằng Discord",
+    "waiting": "Hoàn tất đăng nhập trong trình duyệt rồi quay lại đây.",
+    "timeout": "Đăng nhập mất quá lâu. Hãy thử lại.",
+    "failed": "Thao tác tài khoản thất bại: {error}",
+    "signOut": "Đăng xuất",
+    "signOutAll": "Đăng xuất trên mọi thiết bị",
+    "delete": "Xóa tài khoản",
+    "deleteTitle": "Xóa tài khoản NoryxGUI?",
+    "deleteBody": "Bản sao lưu đám mây, thống kê sử dụng và các phiên đăng nhập sẽ bị xóa khỏi máy chủ. Không thể hoàn tác. Tệp và cài đặt trên máy tính này vẫn giữ nguyên.",
+    "deleted": "Đã xóa tài khoản.",
+    "emailNote": "Email Discord đã xác minh của bạn được lưu (đã mã hóa) cùng tài khoản và là bắt buộc để đăng nhập.",
+    "noEmail": "Tài khoản Discord của bạn chưa có email đã xác minh. Hãy thêm và xác minh email trong Discord (Cài đặt người dùng → Tài khoản của tôi), rồi đăng nhập lại.",
+    "signedIn": "Đã đăng nhập với tên {name}.",
+    "failedTitle": "Đăng nhập chưa hoàn tất",
+    "tryAgain": "Đăng nhập lại",
+    "signedOutTitle": "Bạn đã bị đăng xuất",
+    "signedOutBody": "Phiên tài khoản NoryxGUI của bạn đã kết thúc. Hãy đăng nhập lại để tiếp tục dùng sao lưu đám mây và thống kê.",
+    "signInAgain": "Đăng nhập lại"
+  },
+  "backup": {
+    "title": "Sao lưu",
+    "hint": "Chuyển thiết lập sang máy khác: cài đặt, prompt đã lưu, skill và cuộc trò chuyện.",
+    "include": {
+      "settings": "Cài đặt, prompt đã lưu và hồ sơ",
+      "skills": "Skill đã cài",
+      "conversations": "Cuộc trò chuyện"
+    },
+    "password": "Mật khẩu sao lưu (tùy chọn)",
+    "password2": "Nhập lại mật khẩu",
+    "passwordHint": "Có mật khẩu, bản sao lưu được mã hóa trên máy này trước khi lưu ở bất kỳ đâu, nên không ai khác đọc được. Nếu quên mật khẩu, bản sao lưu không thể mở.",
+    "passwordMismatch": "Mật khẩu không khớp.",
+    "create": "Lưu bản sao lưu",
+    "packingSkills": "Đang đóng gói skill…",
+    "packingChats": "Đang đóng gói cuộc trò chuyện…",
+    "needServer": "Sao lưu cuộc trò chuyện cần OpenCode đang chạy.",
+    "encrypting": "Đang mã hóa…",
+    "packing": "Đang nén…",
+    "tooLarge": "Bản sao lưu nặng {size}, vượt giới hạn {max}. Hãy bỏ cuộc trò chuyện ra và thử lại.",
+    "uploading": "Đang tải lên…",
+    "saved": "Đã lưu bản sao lưu.",
+    "exists": "Bạn đã có bản sao lưu. Hãy xóa nó trước để tạo bản mới.",
+    "failed": "Sao lưu thất bại: {error}",
+    "restoreTitle": "Khôi phục bản sao lưu này?",
+    "restoreBody": "Cài đặt ở đây sẽ được thay bằng cài đặt trong bản sao lưu. Các skill bạn chưa có sẽ được thêm vào. Cuộc trò chuyện được lưu thành tệp Markdown trong Documents\\NoryxGUI.",
+    "restore": "Khôi phục",
+    "downloading": "Đang tải xuống…",
+    "unpacking": "Đang giải nén…",
+    "part": {
+      "settings": "cài đặt",
+      "skills": "tệp skill: {count}",
+      "chats": "cuộc trò chuyện: {count}"
+    },
+    "restored": "Đã khôi phục: {what}.",
+    "wrongPassword": "Sai mật khẩu sao lưu.",
+    "corrupt": "Bản sao lưu bị hỏng và không thể khôi phục.",
+    "deleteTitle": "Xóa bản sao lưu đám mây?",
+    "deleteBody": "Bản sao lưu sẽ bị xóa khỏi máy chủ. Sau đó bạn có thể lưu bản mới.",
+    "delete": "Xóa bản sao lưu",
+    "deleted": "Đã xóa bản sao lưu.",
+    "savedOn": "Đã lưu {date}",
+    "details": "{size} · tệp skill: {skills} · cuộc trò chuyện: {chats}",
+    "withPassword": "có mật khẩu bảo vệ",
+    "passwordToRestore": "Mật khẩu sao lưu",
+    "oneOnly": "Bạn chỉ giữ được một bản sao lưu. Muốn tạo bản mới, hãy xóa bản này trước.",
+    "unfinished": "Một lần tải lên trước chưa xong. Lưu bản mới sẽ thay thế nó.",
+    "where": {
+      "cloud": "Đám mây NoryxGUI",
+      "drive": "Google Drive",
+      "file": "Tệp trên PC này"
+    },
+    "premiumActive": "Thành viên Essential",
+    "premiumTitle": "Sao lưu đám mây dành cho thành viên Essential",
+    "premiumBody": "Nhận vai trò Essential trong máy chủ Discord NoryxGUI để giữ bản sao lưu trên máy chủ của NoryxGUI. Google Drive và tệp sao lưu miễn phí cho mọi người.",
+    "getPremium": "Nhận Essential",
+    "checkAgain": "Kiểm tra lại",
+    "needSignIn": "Đăng nhập Discord ở trên để dùng sao lưu đám mây.",
+    "premiumRequired": "Sao lưu đám mây dành cho thành viên có vai trò Essential.",
+    "premiumUnavailable": "Hiện không kiểm tra được vai trò Essential. Hãy thử lại sau một phút.",
+    "deleteWarnTitle": "Bản sao lưu đám mây của bạn sẽ bị xóa",
+    "deleteWarning": "Vai trò Essential của bạn đã hết, nên bản sao lưu đám mây sẽ bị xóa vào {date}. Nhận lại Essential để giữ nó, hoặc khôi phục hay lưu một bản vào Google Drive hoặc tệp trước thời điểm đó.",
+    "openAccount": "Mở cài đặt Tài khoản",
+    "driveHint": "Lưu trong Google Drive của bạn với tên “NoryxGUI backup”. NoryxGUI chỉ thấy các tệp do nó tạo. Lưu lại sẽ thay thế bản cũ.",
+    "driveConnect": "Kết nối Google Drive",
+    "driveWaiting": "Hoàn tất kết nối trong trình duyệt rồi quay lại đây.",
+    "driveConnected": "Đã kết nối Google Drive: {email}",
+    "driveConnectedAs": "Đã kết nối với {email}",
+    "driveDisconnect": "Ngắt kết nối",
+    "driveNone": "Chưa có bản sao lưu trong Google Drive.",
+    "driveSave": "Lưu vào Google Drive",
+    "driveSaved": "Đã lưu vào Google Drive.",
+    "driveReplaceTitle": "Thay thế bản sao lưu trong Google Drive?",
+    "driveReplaceBody": "Bản sao lưu ngày {date} sẽ được thay bằng bản mới.",
+    "replace": "Thay thế",
+    "driveDeleteTitle": "Xóa bản sao lưu khỏi Google Drive?",
+    "driveDeleteBody": "Tệp sao lưu sẽ bị xóa khỏi Google Drive của bạn.",
+    "driveNotSetUp": "Sao lưu Google Drive chưa khả dụng.",
+    "driveSignedOut": "Quyền truy cập Google Drive đã hết. Hãy kết nối lại.",
+    "driveDenied": "Không được cấp quyền truy cập Google Drive.",
+    "driveFull": "Google Drive của bạn đã đầy.",
+    "fileHint": "Lưu tệp sao lưu ở bất cứ đâu, như ổ đĩa khác, USB hoặc thư mục đồng bộ. Thêm mật khẩu nếu người khác có thể mở nó.",
+    "fileSave": "Lưu vào tệp",
+    "fileSaved": "Đã lưu tệp sao lưu.",
+    "fileRestore": "Khôi phục từ tệp",
+    "writing": "Đang ghi…",
+    "reading": "Đang đọc…",
+    "passwordIfAny": "Mật khẩu sao lưu (nếu có)",
+    "needPassword": "Bản sao lưu này có mật khẩu. Nhập ở trên rồi thử lại.",
+    "auto": "Sao lưu tự động",
+    "autoHint": "Một bản sao lưu mới trong Drive của bạn khi NoryxGUI đang mở. Lần bị lỡ sẽ chạy ở lần mở sau.",
+    "autoOff": "Tắt",
+    "autoDaily": "Mỗi ngày",
+    "autoWeekly": "Mỗi tuần",
+    "autoKeep": "Giữ lại",
+    "autoKeepN": "{count} bản mới nhất",
+    "autoChats": "Kèm cuộc trò chuyện",
+    "autoRunning": "Đang sao lưu…",
+    "autoLast": "Sao lưu tự động gần nhất: {date}",
+    "autoNever": "Chưa có bản sao lưu tự động.",
+    "autoNext": "Lần tới: {date}",
+    "autoNoPassword": "Sao lưu tự động không có mật khẩu, vì không có ai để nhập. Chúng chỉ nằm trong Drive của chính bạn. Muốn sao lưu có mật khẩu, hãy dùng Lưu vào Google Drive ở trên.",
+    "autoNow": "Sao lưu ngay",
+    "autoSaved": "Đã lưu bản sao lưu tự động vào Drive.",
+    "autoList": "Sao lưu tự động trong Drive ({count})",
+    "autoChatsN": "{count} cuộc trò chuyện"
+  },
+  "stats": {
+    "title": "Thống kê sử dụng",
+    "hint": "Chỉ gửi các con số: token và chi phí theo mô hình, và tần suất dùng tính năng. Không bao giờ gửi tin nhắn, mã hay tên tệp của bạn.",
+    "share": "Chia sẻ thống kê sử dụng",
+    "scope": {
+      "me": "Tôi",
+      "all": "Mọi người dùng"
+    },
+    "tokens": "Token",
+    "cost": "Chi phí",
+    "replies": "Câu trả lời",
+    "accounts": "Tài khoản",
+    "daily": "Token mỗi ngày",
+    "model": "Mô hình",
+    "empty": "Chưa có lượt sử dụng nào được tính.",
+    "features": "Tính năng đã dùng",
+    "public": "Hiện thống kê của tôi trong bot Discord",
+    "publicHint": "Ai cũng có thể xem thống kê sử dụng của bạn bằng /user trong bot NoryxGUI. Bạn luôn xem được của mình."
+  },
+  "history": {
+    "title": "Lịch sử",
+    "empty": "Chưa có commit nào.",
+    "more": "Xem thêm commit",
+    "copy": "Sao chép ID commit",
+    "copied": "Đã sao chép {hash}.",
+    "noFiles": "Không có thay đổi tệp để hiển thị."
+  },
+  "branch": {
+    "title": "Đổi nhánh",
+    "placeholder": "Tìm hoặc tạo nhánh",
+    "create": "Tạo nhánh “{name}”",
+    "created": "Đã tạo và chuyển sang {name}.",
+    "switched": "Đã chuyển sang {name}.",
+    "remote": "từ xa",
+    "none": "Không tìm thấy nhánh.",
+    "detached": "Không có nhánh",
+    "badName": "Đó không phải tên nhánh hợp lệ.",
+    "dirty": "Thay đổi của bạn sẽ bị ghi đè. Hãy commit hoặc bỏ chúng trước."
+  },
+  "blame": {
+    "uncommitted": "Chưa commit",
+    "by": "{author}, {when}",
+    "open": "Bấm để xem thay đổi này"
+  },
+  "sync": {
+    "title": "Đồng bộ cài đặt",
+    "hint": "Giữ cài đặt và prompt đã lưu giống nhau trên mọi máy bạn đăng nhập. Hồ sơ, dự án và tệp của máy này vẫn ở lại máy.",
+    "premiumOnly": "Đồng bộ cài đặt dành cho thành viên có vai trò Essential trong máy chủ Discord NoryxGUI.",
+    "enable": "Đồng bộ cài đặt trên máy này",
+    "syncing": "Đang đồng bộ…",
+    "failed": "Đồng bộ thất bại: {error}",
+    "synced": "Đã đồng bộ {when}",
+    "now": "Đồng bộ ngay"
+  },
+  "peek": {
+    "count": "Thay đổi {n}/{total}",
+    "added": "Dòng thêm mới",
+    "deleted": "Dòng đã xóa",
+    "modified": "Dòng đã sửa",
+    "prev": "Thay đổi trước (Shift+Alt+F5)",
+    "next": "Thay đổi tiếp (Alt+F5)",
+    "revert": "Hoàn tác",
+    "revertHint": "Đưa các dòng này về như trong commit gần nhất",
+    "close": "Đóng",
+    "more": "…và {count} dòng nữa"
+  },
+  "merge": {
+    "conflicts": "Xung đột khi gộp",
+    "ours": "Hiện tại",
+    "theirs": "Đến",
+    "oursHint": "Giữ bản của bạn cho cả tệp",
+    "theirsHint": "Giữ bản đến cho cả tệp",
+    "oursTitle": "Giữ bản của bạn cho {name}?",
+    "theirsTitle": "Giữ bản đến cho {name}?",
+    "sideBody": "Các thay đổi của bản kia trong tệp này bị bỏ và tệp được đánh dấu là đã giải quyết.",
+    "resolved": "Đánh dấu đã giải quyết",
+    "abort": "Hủy",
+    "abortTitle": {
+      "merge": "Hủy gộp?",
+      "rebase": "Hủy rebase?",
+      "cherry-pick": "Hủy cherry-pick?",
+      "revert": "Hủy revert?"
+    },
+    "abortBody": "Mọi thứ trở lại như trước khi bắt đầu. Những gì bạn sửa khi giải quyết sẽ mất.",
+    "aborted": "Đã hủy. Mọi thứ như cũ.",
+    "done": "Xong.",
+    "ready": "Không còn xung đột. Hoàn tất khi bạn sẵn sàng.",
+    "banner": {
+      "merge": "Đang gộp. Tệp có xung đột: {count}. Giải quyết trong trình soạn thảo, rồi đánh dấu từng tệp là đã giải quyết.",
+      "rebase": "Đang rebase. Tệp có xung đột: {count}. Giải quyết trong trình soạn thảo, rồi đánh dấu từng tệp là đã giải quyết.",
+      "cherry-pick": "Đang cherry-pick. Tệp có xung đột: {count}. Giải quyết trong trình soạn thảo, rồi đánh dấu từng tệp là đã giải quyết.",
+      "revert": "Đang revert. Tệp có xung đột: {count}. Giải quyết trong trình soạn thảo, rồi đánh dấu từng tệp là đã giải quyết."
+    },
+    "continue": {
+      "merge": "Hoàn tất gộp",
+      "rebase": "Tiếp tục rebase",
+      "cherry-pick": "Hoàn tất cherry-pick",
+      "revert": "Hoàn tất revert"
+    },
+    "keepOurs": "Giữ hiện tại",
+    "keepTheirs": "Giữ bản đến",
+    "keepBoth": "Giữ cả hai",
+    "keepFrom": "Giữ bản từ {name}",
+    "keepBothHint": "Giữ cả hai bản, bản hiện tại trước",
+    "conflictOf": "Xung đột {n}/{total}",
+    "fileDone": "Tệp này không còn xung đột. Lưu lại, rồi đánh dấu đã giải quyết trong Quản lý mã nguồn."
+  },
+  "stash": {
+    "title": "Stash",
+    "push": "Stash thay đổi",
+    "done": "Đã stash thay đổi. Xem trong Stash.",
+    "nothing": "Không có gì để stash.",
+    "apply": "Áp dụng",
+    "pop": "Áp dụng và xóa",
+    "drop": "Xóa",
+    "dropTitle": "Xóa stash này?",
+    "dropBody": "\"{name}\" sẽ bị xóa vĩnh viễn.",
+    "applied": "Đã áp dụng stash.",
+    "popped": "Đã áp dụng và xóa stash.",
+    "conflict": "Stash xung đột với tệp của bạn. Hãy giải quyết xung đột; stash vẫn được giữ.",
+    "dirty": "Thay đổi của bạn sẽ bị ghi đè. Hãy commit hoặc stash trước.",
+    "untitled": "Thay đổi đã stash",
+    "switchTitle": "Stash thay đổi và chuyển sang {name}?",
+    "switchBody": "Chuyển nhánh sẽ ghi đè thay đổi của bạn. Chúng được cất vào Quản lý mã nguồn, Stash, và bạn có thể áp dụng lại bất cứ lúc nào.",
+    "switchConfirm": "Stash và chuyển",
+    "autoMessage": "Trước khi chuyển sang {name}",
+    "switched": "Đã chuyển sang {name}. Thay đổi của bạn nằm trong Stash."
+  },
+  "chatFind": {
+    "placeholder": "Tìm trong cuộc trò chuyện",
+    "count": "{n}/{total}",
+    "none": "Không có kết quả",
+    "prev": "Kết quả trước (Enter)",
+    "next": "Kết quả sau (Shift+Enter)"
+  },
+  "pinned": {
+    "title": "Ngữ cảnh ghim cho {name}",
+    "hint": "Các tệp và ghi chú này được gửi kèm tin nhắn đầu tiên của mỗi cuộc trò chuyện mới trong dự án, để AI luôn bắt đầu với chúng.",
+    "on": "Dùng ngữ cảnh ghim",
+    "files": "Tệp",
+    "filesHint": "Mỗi dòng một đường dẫn, tính từ thư mục dự án. Tối đa 30 tệp văn bản.",
+    "note": "Ghi chú",
+    "notePlaceholder": "Những điều AI luôn cần biết ở đây, như cách chạy test hoặc phong cách cần theo.",
+    "skipped": "Không đính kèm (không có hoặc không phải văn bản): {names}",
+    "button": "Ngữ cảnh ghim",
+    "buttonOn": "Ngữ cảnh ghim (bật)"
+  },
+  "review": {
+    "button": "Xem xét thay đổi bằng AI",
+    "title": "AI xem xét",
+    "failed": "Xem xét thất bại: {error}"
   }
 }

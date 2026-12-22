@@ -14,7 +14,8 @@
     "save": "저장",
     "saved": "저장됨",
     "search": "검색",
-    "noMatches": "일치하는 항목 없음"
+    "noMatches": "일치하는 항목 없음",
+    "zoom": "확대/축소: {percent}%"
   },
   "time": {
     "justNow": "방금"
@@ -227,7 +228,9 @@
   "search": {
     "title": "검색",
     "placeholder": "대화와 작업 검색…",
-    "noResults": "결과 없음"
+    "noResults": "결과 없음",
+    "inMessages": "메시지에서",
+    "searchingMessages": "메시지 검색 중…"
   },
   "install": {
     "title": "OpenCode가 필요합니다",
@@ -376,7 +379,8 @@
       "customize": "사용자 지정",
       "privacy": "개인정보 및 보안",
       "local": "로컬 모델",
-      "editor": "편집기"
+      "editor": "편집기",
+      "account": "계정"
     },
     "appearance": "모양",
     "language": "언어",
@@ -572,7 +576,8 @@
     "skills": "스킬",
     "runsCommand": "/{name} 실행",
     "removeSkill": "{name} 제거",
-    "open": "명령 및 스킬"
+    "open": "명령 및 스킬",
+    "prompts": "저장된 프롬프트"
   },
   "discord": {
     "status": {
@@ -763,7 +768,15 @@
     "monthly": "이번 달",
     "budget": "예산: {limit} 중 {spent}",
     "resets": "{time} 초기화",
-    "note": "이 컴퓨터에 OpenCode가 저장한 대화를 기준으로 집계했습니다. 청구 기준은 제공업체 대시보드입니다."
+    "note": "이 컴퓨터에 OpenCode가 저장한 대화를 기준으로 집계했습니다. 청구 기준은 제공업체 대시보드입니다.",
+    "trend": "모델별 추이",
+    "trendDaily": "일별",
+    "trendWeekly": "주별",
+    "trendMetric": "표시",
+    "trendLabel": "모델별 사용량, 막대 {count}개",
+    "trendEmpty": "이 기간에는 사용량이 없습니다.",
+    "otherModels": "기타 모델",
+    "weekOf": "{date} 주"
   },
   "updater": {
     "title": "업데이트",
@@ -845,7 +858,14 @@
     "scan": "내 글꼴 찾기",
     "scanHint": "이 컴퓨터에 설치된 글꼴을 위 목록에 표시합니다.",
     "scanned_other": "설치된 글꼴 {count}개를 찾았습니다.",
-    "scanUnavailable": "설치된 글꼴을 읽지 못했습니다. 글꼴 이름을 직접 입력하세요."
+    "scanUnavailable": "설치된 글꼴을 읽지 못했습니다. 글꼴 이름을 직접 입력하세요.",
+    "palette": "앱 색상",
+    "paletteHint": "앱 전체의 색상입니다. VS Code 색상은 라이트와 다크 모두 VS Code 및 Antigravity와 똑같고, 자체 강조 색상을 씁니다.",
+    "paletteName": {
+      "noryx": "NoryxGUI",
+      "modern": "VS Code Modern (Antigravity)",
+      "vscode2026": "VS Code 2026"
+    }
   },
   "export": {
     "title": "대화 내보내기",
@@ -870,7 +890,8 @@
     "failed": "내보내기 실패: {error}",
     "messages_other": "메시지 {count}개",
     "redact": "키와 비밀번호 숨기기",
-    "redactHint": "API 키, 토큰, 비밀번호가 ••••••로 바뀝니다."
+    "redactHint": "API 키, 토큰, 비밀번호가 ••••••로 바뀝니다.",
+    "openBrowser": "브라우저에서 열기"
   },
   "budget": {
     "title": "지출 알림",
@@ -888,6 +909,21 @@
     "day": {
       "near": "오늘 {spent}을(를) 지출해 일일 한도 {limit}에 가까워졌습니다.",
       "over": "오늘 {spent}을(를) 지출해 일일 한도 {limit}을(를) 넘었습니다."
+    },
+    "monthLimit": "월 한도",
+    "monthLimitHint": "이번 달 지출이 이 금액을 넘으면 알립니다.",
+    "block": "한도를 넘으면 보내기 전에 묻기",
+    "blockHint": "일 한도나 월 한도를 다 쓰면 새 메시지마다 먼저 묻습니다.",
+    "thisMonth": "이번 달",
+    "month": {
+      "near": "이번 달 지출은 {spent}로, 월 한도 {limit}에 가깝습니다.",
+      "over": "이번 달 지출은 {spent}로, 월 한도 {limit}을(를) 넘었습니다."
+    },
+    "stop": {
+      "dayTitle": "일 한도에 도달했습니다",
+      "monthTitle": "월 한도에 도달했습니다",
+      "body": "한도 {limit} 중 {spent}를 썼습니다. 그래도 이 메시지를 보낼까요?",
+      "send": "그래도 보내기"
     }
   },
   "native": {
@@ -917,7 +953,9 @@
     "ctxBody": "Ollama가 모든 모델에 {size} 컨텍스트 창을 사용하며 지금 다시 시작됩니다. 창이 클수록 메모리를 더 사용합니다.\n\nWindows 계정에 OLLAMA_CONTEXT_LENGTH가 저장됩니다.",
     "apply": "적용",
     "saveSettings": "설정 저장",
-    "openSettings": "설정 백업 열기"
+    "openSettings": "설정 백업 열기",
+    "saveBackup": "NoryxGUI 백업 저장",
+    "openBackup": "NoryxGUI 백업 열기"
   },
   "links": {
     "title": "{host} 링크를 열까요?",
@@ -1082,6 +1120,76 @@
       "lite": {
         "title": "느린 컴퓨터에서도 가볍게",
         "body": "라이트 모드는 효과를 끄고 응답을 덜 자주 다시 그립니다. 저사양 하드웨어에서는 자동으로 켜집니다."
+      }
+    },
+    "v060": {
+      "account": {
+        "title": "내 NoryxGUI 계정",
+        "body": "Discord로 로그인해 백업하고 동기화하세요. Discord 서버의 Essential 멤버는 암호화된 클라우드 백업을 쓸 수 있고, 누구나 자기 Google 드라이브나 파일에 백업할 수 있습니다. 백업 비밀번호를 넣으면 다른 누구도 읽을 수 없습니다."
+      },
+      "checkpoint": {
+        "title": "어느 메시지로든 되돌아가기",
+        "body": "보낸 메시지마다 체크포인트가 됩니다. 아래의 복원을 누르면 그 뒤 AI가 바꾼 파일이 되돌아가고, 메시지가 다시 입력창으로 돌아와 고치거나 다시 보낼 수 있습니다."
+      },
+      "mentions": {
+        "title": "@로 파일 가리키기",
+        "body": "채팅에 @를 입력해 파일, 폴더 전체, 커밋하지 않은 git diff를 첨부하세요. AI는 고른 것만 정확히 읽습니다."
+      },
+      "prompts": {
+        "title": "저장한 프롬프트",
+        "body": "자주 보내는 메시지를 열린 파일, 선택 영역, 프로젝트용 빈칸과 함께 저장하세요. 채팅에서 /로, 또는 IDE 명령 팔레트에서 쓸 수 있습니다."
+      },
+      "split": {
+        "title": "두 파일을 나란히",
+        "body": "Ctrl+\\ 또는 파일을 Alt+클릭해 편집기를 나누세요. 양쪽이 따로 스크롤되고, AI 수정은 양쪽 모두에 보입니다."
+      },
+      "replace": {
+        "title": "미리 보며 파일에서 바꾸기",
+        "body": "검색하고 새 텍스트를 입력하면 저장 전에 모든 변경이 취소선과 추가로 보입니다. 남길 항목은 체크를 해제하세요."
+      },
+      "tasks": {
+        "title": "작업마다 브랜치 하나",
+        "body": "소스 제어에서 작업을 시작하면 NoryxGUI가 전용 브랜치와 폴더를 만들어 줍니다. 아이디어를 시험한 뒤 본 작업은 건드리지 않고 병합하거나 버리세요."
+      },
+      "limits": {
+        "title": "멈출 수 있는 월 한도",
+        "body": "일일 한도 옆에 월 지출 한도를 정하세요. 차단을 켜면 한도를 넘었을 때 보내기 전에 물어봅니다."
+      },
+      "share": {
+        "title": "대화 공유",
+        "body": "채팅을 웹 페이지로 내보내고 바로 브라우저에서 여세요. 원하면 파일 경로와 키를 먼저 가릴 수 있습니다."
+      },
+      "drive": {
+        "title": "내 Google 드라이브에 백업",
+        "body": "Google 계정을 연결하고 내 드라이브에 백업하세요. NoryxGUI는 자신이 만든 파일만 봅니다. 자동 백업을 켜면 매일 또는 매주 새 복사본을 만들고 최신 몇 개를 남깁니다."
+      },
+      "sync": {
+        "title": "어디서나 같은 설정",
+        "body": "Essential 멤버는 로그인한 모든 컴퓨터에서 설정과 저장한 프롬프트를 동기화할 수 있습니다. 한 곳에서 바꾸면 다른 곳에도 반영됩니다."
+      },
+      "push": {
+        "title": "푸시와 풀",
+        "body": "소스 제어에 몇 커밋 앞서고 뒤처졌는지 표시됩니다. 푸시, 풀, 또는 Ctrl+Shift+Enter로 커밋과 푸시를 한 번에 하세요. 새 브랜치는 클릭 한 번으로 게시됩니다."
+      },
+      "history": {
+        "title": "기록, 브랜치, blame",
+        "body": "모든 커밋과 바뀐 파일을 파일별 diff와 함께 보세요. 상태 표시줄에서 브랜치를 전환하거나 만들고, 커서가 있는 줄을 마지막으로 바꾼 사람도 확인하세요."
+      },
+      "conflicts": {
+        "title": "병합 충돌과 스태시",
+        "body": "충돌에는 편집기 안에 현재 유지, 들어오는 것 유지, 둘 다 유지 버튼이 붙고, 이어서 병합 완료나 중단을 고를 수 있습니다. 브랜치를 바꿀 때는 변경 내용을 스태시했다가 나중에 되살리세요."
+      },
+      "peek": {
+        "title": "줄의 예전 모습 보기",
+        "body": "줄 번호 옆의 변경 표시를 클릭하면 예전 줄을 보고 그 변경만 되돌릴 수 있습니다. Alt+F5로 다음 변경으로 이동합니다."
+      },
+      "trend": {
+        "title": "모델별 비용, 하루 단위로",
+        "body": "사용량 탭에 하루마다의 비용 또는 토큰이 모델별로 표시되어 돈이 어디에 쓰이는지 알 수 있습니다."
+      },
+      "colors": {
+        "title": "VS Code 색상",
+        "body": "사용자 지정에서 VS Code 2026 또는 VS Code Modern (Antigravity)을 고르면 앱 전체가 VS Code 색상이 되고, 코드에도 VS Code의 구문 색상이 쓰입니다."
       }
     },
     "v050": {
@@ -1310,7 +1418,9 @@
       "strength": "덮기",
       "strengthHint": "편집기 색이 이미지를 얼마나 덮을지 정합니다. 높을수록 코드가 잘 읽힙니다.",
       "blur": "흐림"
-    }
+    },
+    "aiComplete": "입력 중 AI 제안",
+    "aiCompleteHint": "잠깐 멈추면 회색 제안이 나타납니다. Tab으로 수락, Esc로 닫기, Alt+\\로 바로 요청합니다. 제안마다 모델에 요청이 가므로 토큰이 들 수 있습니다."
   },
   "terminal": {
     "title": "터미널",
@@ -1370,7 +1480,29 @@
     "changes": "변경 사항",
     "noDiff": "이 파일은 비교할 수 없습니다.",
     "diffStaged": "(스테이징됨)",
-    "diffWorking": "(작업 트리)"
+    "diffWorking": "(작업 트리)",
+    "commitPush": "커밋 후 푸시",
+    "noRemote": "아직 원격 저장소가 없습니다. 푸시하려면 터미널에서 추가하세요: git remote add origin <url>",
+    "publish": "{remote}에 게시",
+    "pull": "풀",
+    "push": "푸시",
+    "pullHint": "{remote}에서 가져올 커밋: {count}",
+    "pushHint": "{remote}로 보낼 커밋: {count}",
+    "fetch": "새 커밋 확인",
+    "pushed": "{remote}에 푸시했습니다.",
+    "pulled": "최신 커밋을 가져왔습니다.",
+    "err": {
+      "auth": "Git이 원격 저장소에 로그인하지 못했습니다. 터미널의 git(또는 Git Credential Manager 창)으로 한 번 로그인한 뒤 다시 시도하세요.",
+      "behind": "원격에 아직 없는 커밋이 있습니다. 먼저 풀한 뒤 푸시하세요.",
+      "conflict": "풀 중 병합 충돌이 났습니다. C로 표시된 파일을 고치고 스테이징한 뒤 커밋하세요.",
+      "dirty": "여기의 일부 변경이 덮어써집니다. 먼저 커밋하거나 버리세요.",
+      "offline": "원격 저장소에 연결할 수 없습니다. 인터넷 연결을 확인하세요.",
+      "no-remote": "이 저장소에는 푸시할 원격이 없습니다.",
+      "detached": "브랜치에 있지 않아 푸시할 것이 없습니다.",
+      "timeout": "Git이 너무 오래 걸려 중지했습니다.",
+      "no-upstream": "이 브랜치는 아직 원격에 없습니다. 먼저 게시하세요.",
+      "no-git": "Git이 설치되어 있지 않습니다."
+    }
   },
   "run": {
     "title": "실행",
@@ -1482,5 +1614,375 @@
     "today": "오늘 {spent}",
     "ofLimit": "오늘 {limit} 중 {spent}",
     "hint": "오늘 AI 비용. 클릭하면 사용량이 열립니다."
+  },
+  "checkpoint": {
+    "label": "체크포인트",
+    "files": "변경된 파일: {count}",
+    "restore": "복원",
+    "hint": "이 메시지 전으로 돌아가고, 그 뒤로 AI가 바꾼 파일을 되돌립니다. 파일: {count}",
+    "title": "이 체크포인트로 복원할까요?",
+    "body": "대화가 이 메시지 전으로 돌아가고, 그 뒤로 AI가 이 파일들에 한 변경이 되돌려집니다. 파일: {count}",
+    "more": "다른 파일: {count}",
+    "done": "복원했습니다. 메시지가 입력창에 다시 들어 있으니 고치거나 다시 보낼 수 있습니다."
+  },
+  "mention": {
+    "files": "파일",
+    "folders": "폴더",
+    "git": "Git",
+    "gitHint": "커밋하지 않은 변경 (git diff)",
+    "button": "파일 언급 (@)",
+    "notText": "{name}은(는) 첨부할 수 없습니다: 텍스트 파일이나 이미지가 아닙니다.",
+    "noChanges": "커밋하지 않은 변경이 없습니다.",
+    "failed": "{name}을(를) 첨부하지 못했습니다",
+    "folderListing": "{name}/ 안의 파일 (전체: {count}):"
+  },
+  "prompts": {
+    "title": "저장된 프롬프트",
+    "hint": "다시 쓰는 메시지입니다. 채팅에서 /를 입력하거나 IDE의 명령 팔레트(Ctrl+Shift+P)를 열어 사용하세요. 채팅에서는 Tab으로 다음 빈칸으로 이동합니다.",
+    "name": "이름",
+    "namePlaceholder": "내 변경 검토해 줘",
+    "text": "메시지",
+    "textPlaceholder": "메시지를 쓰세요. 아래 빈칸을 누르면 추가됩니다.",
+    "vars": "자동으로 채워지는 빈칸:",
+    "var": {
+      "input": "채팅에서 프롬프트 이름 뒤에 입력한 텍스트",
+      "file": "IDE에서 열린 파일",
+      "selection": "IDE에서 선택한 코드 (또는 파일 전체)",
+      "language": "파일의 언어",
+      "project": "프로젝트 이름",
+      "date": "오늘 날짜"
+    },
+    "edit": "프롬프트 편집",
+    "delete": "프롬프트 삭제",
+    "deleteTitle": "“{name}”을(를) 삭제할까요?",
+    "add": "프롬프트 추가",
+    "attached": "({name}(으)로 첨부됨)"
+  },
+  "replace": {
+    "toggle": "바꾸기",
+    "placeholder": "바꾸기",
+    "all": "모두 바꾸기",
+    "allCount": "바꾸기 ({count})",
+    "confirmTitle": "파일에서 바꿀까요?",
+    "confirmBody": "“{text}”을(를) “{replace}”(으)로 바꿉니다. 일치: {count}, 파일: {files}. 편집기에서 열린 파일은 변경을 유지하거나 되돌릴 수 있게 보여 주고, 나머지 파일은 바로 저장됩니다.",
+    "done": "바꿈: {count}, 파일: {files}.",
+    "review": "검토할 열린 파일: {count}. 거기서 각 변경을 유지하거나 되돌리세요.",
+    "skipped": "건너뜀 (파일이 바뀌었거나 검토 중): {count}.",
+    "includeFile": "{name}에서 바꾸기",
+    "includeMatch": "{line}번째 줄에서 바꾸기"
+  },
+  "split": {
+    "needTwo": "먼저 다른 파일을 연 다음 편집기를 나누세요.",
+    "moveLeft": "왼쪽에 보기",
+    "close": "분할 닫기",
+    "open": "편집기 분할",
+    "openToSide": "옆에 열기"
+  },
+  "tasks": {
+    "title": "작업",
+    "new": "새 작업",
+    "created": "작업 “{name}”을(를) 브랜치 {branch}에서 시작했습니다.",
+    "exists": "이 이름의 작업이 이미 있습니다.",
+    "badName": "이름에는 영문자나 숫자를 쓰세요.",
+    "failed": "작업 실패: {error}",
+    "mergeTitle": "“{name}”을(를) 병합할까요?",
+    "mergeBody": "먼저 커밋하지 않은 변경을 커밋합니다 (파일: {changes}). 그다음 {branch}를 메인 브랜치에 병합하고 작업 폴더를 지웁니다.",
+    "merge": "병합",
+    "discardTitle": "“{name}”을(를) 버릴까요?",
+    "discardBody": "작업 폴더와 브랜치 {branch}가 모든 변경과 함께 삭제됩니다. 되돌릴 수 없습니다.",
+    "discard": "버리기",
+    "commitMessage": "작업: {name}",
+    "merged": "“{name}” 병합됨.",
+    "discarded": "“{name}” 버림.",
+    "conflict": "충돌 때문에 “{name}”을(를) 병합하지 못했습니다. 아무것도 바뀌지 않았습니다. 작업에서 해결하고 다시 시도하세요.",
+    "mergedNotRemoved": "“{name}”은(는) 병합됐지만 폴더가 아직 사용 중입니다. 그 안의 터미널을 닫고 버리기를 눌러 정리하세요.",
+    "inTask": "작업 “{name}”에 있습니다",
+    "namePlaceholder": "작업 이름 (예: fix-login)",
+    "name": "작업 이름",
+    "start": "시작",
+    "empty": "변경을 전용 브랜치와 폴더에서 진행한 뒤 병합하거나 버리세요.",
+    "status": "변경: {changes} · 커밋: {commits}",
+    "open": "작업 열기",
+    "backToMain": "메인 프로젝트로 돌아가기"
+  },
+  "account": {
+    "title": "계정",
+    "hint": "Discord로 로그인하면 설정을 클라우드에 백업 하나로 보관하고, 원하면 사용 통계를 공유할 수 있습니다. NoryxGUI는 Discord 비밀번호를 절대 보지 않습니다.",
+    "signIn": "Discord로 로그인",
+    "waiting": "브라우저에서 로그인을 마친 뒤 여기로 돌아오세요.",
+    "timeout": "로그인이 너무 오래 걸렸습니다. 다시 시도하세요.",
+    "failed": "계정 작업 실패: {error}",
+    "signOut": "로그아웃",
+    "signOutAll": "모든 기기에서 로그아웃",
+    "delete": "계정 삭제",
+    "deleteTitle": "NoryxGUI 계정을 삭제할까요?",
+    "deleteBody": "클라우드 백업, 사용 통계, 로그인 정보가 서버에서 삭제됩니다. 되돌릴 수 없습니다. 이 컴퓨터의 파일과 설정은 그대로 남습니다.",
+    "deleted": "계정을 삭제했습니다.",
+    "emailNote": "인증된 Discord 이메일이 계정과 함께 (암호화되어) 저장되며, 로그인에 필요합니다.",
+    "noEmail": "Discord 계정에 인증된 이메일이 없습니다. Discord(사용자 설정 → 내 계정)에서 이메일을 추가하고 인증한 뒤 다시 로그인하세요.",
+    "signedIn": "{name}(으)로 로그인했습니다.",
+    "failedTitle": "로그인이 완료되지 않았습니다",
+    "tryAgain": "다시 로그인",
+    "signedOutTitle": "로그아웃되었습니다",
+    "signedOutBody": "NoryxGUI 계정 세션이 끝났습니다. 클라우드 백업과 통계를 계속 쓰려면 다시 로그인하세요.",
+    "signInAgain": "다시 로그인"
+  },
+  "backup": {
+    "title": "백업",
+    "hint": "설정, 저장한 프롬프트, 스킬, 대화를 다른 컴퓨터로 옮기세요.",
+    "include": {
+      "settings": "설정, 저장된 프롬프트, 프로필",
+      "skills": "설치된 스킬",
+      "conversations": "대화"
+    },
+    "password": "백업 비밀번호 (선택)",
+    "password2": "비밀번호 다시 입력",
+    "passwordHint": "비밀번호를 쓰면 백업이 어디에 저장되기 전에 이 컴퓨터에서 암호화되어 다른 사람은 읽을 수 없습니다. 잊어버리면 백업을 열 수 없습니다.",
+    "passwordMismatch": "비밀번호가 일치하지 않습니다.",
+    "create": "백업 저장",
+    "packingSkills": "스킬을 묶는 중…",
+    "packingChats": "대화를 묶는 중…",
+    "needServer": "대화를 백업하려면 OpenCode가 실행 중이어야 합니다.",
+    "encrypting": "암호화하는 중…",
+    "packing": "압축하는 중…",
+    "tooLarge": "백업 크기가 {size}로 제한 {max}을(를) 넘습니다. 대화를 빼고 다시 시도하세요.",
+    "uploading": "업로드하는 중…",
+    "saved": "백업을 저장했습니다.",
+    "exists": "이미 백업이 있습니다. 새로 만들려면 먼저 삭제하세요.",
+    "failed": "백업 실패: {error}",
+    "restoreTitle": "이 백업을 복원할까요?",
+    "restoreBody": "여기 설정이 백업의 설정으로 바뀝니다. 아직 없는 스킬은 추가됩니다. 대화는 Documents\\NoryxGUI에 Markdown 파일로 저장됩니다.",
+    "restore": "복원",
+    "downloading": "다운로드하는 중…",
+    "unpacking": "푸는 중…",
+    "part": {
+      "settings": "설정",
+      "skills": "스킬 파일: {count}",
+      "chats": "대화: {count}"
+    },
+    "restored": "복원됨: {what}.",
+    "wrongPassword": "백업 비밀번호가 틀렸습니다.",
+    "corrupt": "백업이 손상되어 복원할 수 없습니다.",
+    "deleteTitle": "클라우드 백업을 삭제할까요?",
+    "deleteBody": "백업이 서버에서 삭제됩니다. 그다음 새 백업을 저장할 수 있습니다.",
+    "delete": "백업 삭제",
+    "deleted": "백업을 삭제했습니다.",
+    "savedOn": "{date}에 저장됨",
+    "details": "{size} · 스킬 파일: {skills} · 대화: {chats}",
+    "withPassword": "비밀번호로 보호됨",
+    "passwordToRestore": "백업 비밀번호",
+    "oneOnly": "백업은 하나만 보관할 수 있습니다. 새로 만들려면 먼저 이 백업을 삭제하세요.",
+    "unfinished": "이전 업로드가 끝나지 않았습니다. 새 백업을 저장하면 대체됩니다.",
+    "where": {
+      "cloud": "NoryxGUI 클라우드",
+      "drive": "Google 드라이브",
+      "file": "이 PC의 파일"
+    },
+    "premiumActive": "Essential 회원",
+    "premiumTitle": "클라우드 백업은 Essential 회원 전용입니다",
+    "premiumBody": "NoryxGUI Discord 서버에서 Essential 역할을 받으면 NoryxGUI 서버에 백업을 보관할 수 있습니다. Google 드라이브와 백업 파일은 누구나 무료입니다.",
+    "getPremium": "Essential 받기",
+    "checkAgain": "다시 확인",
+    "needSignIn": "클라우드 백업을 쓰려면 위에서 Discord로 로그인하세요.",
+    "premiumRequired": "클라우드 백업은 Essential 역할이 있는 회원 전용입니다.",
+    "premiumUnavailable": "지금은 Essential 역할을 확인할 수 없습니다. 1분 뒤 다시 시도하세요.",
+    "deleteWarnTitle": "클라우드 백업이 삭제됩니다",
+    "deleteWarning": "Essential 역할이 끝나서 클라우드 백업이 {date}에 삭제됩니다. 유지하려면 Essential을 다시 받거나, 그 전에 복원하거나 Google 드라이브 또는 파일에 사본을 저장하세요.",
+    "openAccount": "계정 설정 열기",
+    "driveHint": "내 Google 드라이브에 “NoryxGUI backup”으로 저장됩니다. NoryxGUI는 자신이 만든 파일만 볼 수 있습니다. 다시 저장하면 교체됩니다.",
+    "driveConnect": "Google 드라이브 연결",
+    "driveWaiting": "브라우저에서 연결을 마친 뒤 여기로 돌아오세요.",
+    "driveConnected": "Google 드라이브 연결됨: {email}",
+    "driveConnectedAs": "{email}(으)로 연결됨",
+    "driveDisconnect": "연결 해제",
+    "driveNone": "Google 드라이브에 아직 백업이 없습니다.",
+    "driveSave": "Google 드라이브에 저장",
+    "driveSaved": "Google 드라이브에 저장했습니다.",
+    "driveReplaceTitle": "Google 드라이브의 백업을 교체할까요?",
+    "driveReplaceBody": "{date}에 저장한 백업이 새 백업으로 교체됩니다.",
+    "replace": "교체",
+    "driveDeleteTitle": "Google 드라이브에서 백업을 삭제할까요?",
+    "driveDeleteBody": "백업 파일이 Google 드라이브에서 삭제됩니다.",
+    "driveNotSetUp": "Google 드라이브 백업은 아직 사용할 수 없습니다.",
+    "driveSignedOut": "Google 드라이브 접근이 만료되었습니다. 다시 연결하세요.",
+    "driveDenied": "Google 드라이브 접근이 허용되지 않았습니다.",
+    "driveFull": "Google 드라이브가 가득 찼습니다.",
+    "fileHint": "백업 파일을 원하는 곳에 저장하세요. 다른 드라이브, USB, 동기화 폴더 등. 다른 사람이 열 수 있다면 비밀번호를 추가하세요.",
+    "fileSave": "파일로 저장",
+    "fileSaved": "백업 파일을 저장했습니다.",
+    "fileRestore": "파일에서 복원",
+    "writing": "쓰는 중…",
+    "reading": "읽는 중…",
+    "passwordIfAny": "백업 비밀번호 (있는 경우)",
+    "needPassword": "이 백업에는 비밀번호가 있습니다. 위에 입력하고 다시 시도하세요.",
+    "auto": "자동 백업",
+    "autoHint": "NoryxGUI가 열려 있는 동안 드라이브에 새 백업을 만듭니다. 놓친 백업은 다음 실행 때 만듭니다.",
+    "autoOff": "끔",
+    "autoDaily": "매일",
+    "autoWeekly": "매주",
+    "autoKeep": "보관",
+    "autoKeepN": "최신 {count}개",
+    "autoChats": "대화 포함",
+    "autoRunning": "백업 중…",
+    "autoLast": "마지막 자동 백업: {date}",
+    "autoNever": "아직 자동 백업이 없습니다.",
+    "autoNext": "다음 백업: {date}",
+    "autoNoPassword": "자동 백업에는 비밀번호가 없습니다. 입력할 사람이 없기 때문입니다. 백업은 내 드라이브에만 있습니다. 비밀번호가 있는 백업은 위의 Google 드라이브에 저장을 사용하세요.",
+    "autoNow": "지금 백업",
+    "autoSaved": "자동 백업을 드라이브에 저장했습니다.",
+    "autoList": "드라이브의 자동 백업 ({count})",
+    "autoChatsN": "대화 {count}개"
+  },
+  "stats": {
+    "title": "사용 통계",
+    "hint": "숫자만 보냅니다: 모델별 토큰과 비용, 기능 사용 횟수. 메시지, 코드, 파일 이름은 절대 보내지 않습니다.",
+    "share": "사용 통계 공유",
+    "scope": {
+      "me": "나",
+      "all": "모든 사용자"
+    },
+    "tokens": "토큰",
+    "cost": "비용",
+    "replies": "답변",
+    "accounts": "계정",
+    "daily": "일별 토큰",
+    "model": "모델",
+    "empty": "아직 집계된 사용량이 없습니다.",
+    "features": "사용한 기능",
+    "public": "Discord 봇에 내 통계 표시",
+    "publicHint": "NoryxGUI 봇에서 /user로 누구나 내 사용 통계를 볼 수 있습니다. 내 통계는 언제든 볼 수 있습니다."
+  },
+  "history": {
+    "title": "기록",
+    "empty": "아직 커밋이 없습니다.",
+    "more": "커밋 더 보기",
+    "copy": "커밋 ID 복사",
+    "copied": "{hash} 복사됨.",
+    "noFiles": "표시할 파일 변경이 없습니다."
+  },
+  "branch": {
+    "title": "브랜치 전환",
+    "placeholder": "브랜치 찾기 또는 만들기",
+    "create": "브랜치 “{name}” 만들기",
+    "created": "{name}을(를) 만들고 전환했습니다.",
+    "switched": "{name}(으)로 전환했습니다.",
+    "remote": "원격",
+    "none": "브랜치가 없습니다.",
+    "detached": "브랜치 없음",
+    "badName": "올바른 브랜치 이름이 아닙니다.",
+    "dirty": "변경 사항이 덮어써집니다. 먼저 커밋하거나 버리세요."
+  },
+  "blame": {
+    "uncommitted": "아직 커밋 안 됨",
+    "by": "{author}, {when}",
+    "open": "클릭하면 이 변경을 봅니다"
+  },
+  "sync": {
+    "title": "설정 동기화",
+    "hint": "로그인한 모든 컴퓨터에서 설정과 저장한 프롬프트를 똑같이 유지합니다. 프로필, 프로젝트, 이 컴퓨터의 파일은 로컬에 남습니다.",
+    "premiumOnly": "설정 동기화는 NoryxGUI Discord 서버의 Essential 역할 회원 전용입니다.",
+    "enable": "이 컴퓨터에서 설정 동기화",
+    "syncing": "동기화 중…",
+    "failed": "동기화 실패: {error}",
+    "synced": "{when} 동기화됨",
+    "now": "지금 동기화"
+  },
+  "peek": {
+    "count": "변경 {n}/{total}",
+    "added": "추가된 줄",
+    "deleted": "삭제된 줄",
+    "modified": "변경된 줄",
+    "prev": "이전 변경 (Shift+Alt+F5)",
+    "next": "다음 변경 (Alt+F5)",
+    "revert": "되돌리기",
+    "revertHint": "이 줄들을 마지막 커밋 상태로 되돌립니다",
+    "close": "닫기",
+    "more": "…외 {count}줄"
+  },
+  "merge": {
+    "conflicts": "병합 충돌",
+    "ours": "현재",
+    "theirs": "들어오는",
+    "oursHint": "파일 전체를 내 버전으로 유지",
+    "theirsHint": "파일 전체를 들어오는 버전으로 유지",
+    "oursTitle": "{name}을(를) 내 버전으로 유지할까요?",
+    "theirsTitle": "{name}을(를) 들어오는 버전으로 유지할까요?",
+    "sideBody": "이 파일에 대한 다른 버전의 변경은 버려지고 파일은 해결됨으로 표시됩니다.",
+    "resolved": "해결됨으로 표시",
+    "abort": "중단",
+    "abortTitle": {
+      "merge": "병합을 중단할까요?",
+      "rebase": "리베이스를 중단할까요?",
+      "cherry-pick": "체리픽을 중단할까요?",
+      "revert": "되돌리기를 중단할까요?"
+    },
+    "abortBody": "모든 것이 시작 전 상태로 돌아갑니다. 해결하면서 바꾼 내용은 사라집니다.",
+    "aborted": "중단했습니다. 모든 것이 이전과 같습니다.",
+    "done": "완료했습니다.",
+    "ready": "충돌이 더 없습니다. 준비되면 마무리하세요.",
+    "banner": {
+      "merge": "병합 중입니다. 충돌이 있는 파일: {count}. 편집기에서 해결한 뒤 각각 해결됨으로 표시하세요.",
+      "rebase": "리베이스 중입니다. 충돌이 있는 파일: {count}. 편집기에서 해결한 뒤 각각 해결됨으로 표시하세요.",
+      "cherry-pick": "체리픽 중입니다. 충돌이 있는 파일: {count}. 편집기에서 해결한 뒤 각각 해결됨으로 표시하세요.",
+      "revert": "되돌리는 중입니다. 충돌이 있는 파일: {count}. 편집기에서 해결한 뒤 각각 해결됨으로 표시하세요."
+    },
+    "continue": {
+      "merge": "병합 완료",
+      "rebase": "리베이스 계속",
+      "cherry-pick": "체리픽 완료",
+      "revert": "되돌리기 완료"
+    },
+    "keepOurs": "현재 유지",
+    "keepTheirs": "들어오는 것 유지",
+    "keepBoth": "둘 다 유지",
+    "keepFrom": "{name}의 버전 유지",
+    "keepBothHint": "두 버전 모두 유지 (현재 버전 먼저)",
+    "conflictOf": "충돌 {n}/{total}",
+    "fileDone": "이 파일에 충돌이 더 없습니다. 저장한 뒤 소스 제어에서 해결됨으로 표시하세요."
+  },
+  "stash": {
+    "title": "스태시",
+    "push": "변경 내용 스태시",
+    "done": "변경 내용을 스태시했습니다. 스태시에 있습니다.",
+    "nothing": "스태시할 내용이 없습니다.",
+    "apply": "적용",
+    "pop": "적용 후 삭제",
+    "drop": "삭제",
+    "dropTitle": "이 스태시를 삭제할까요?",
+    "dropBody": "\"{name}\"이(가) 영구히 삭제됩니다.",
+    "applied": "스태시를 적용했습니다.",
+    "popped": "스태시를 적용하고 삭제했습니다.",
+    "conflict": "스태시가 파일과 충돌합니다. 충돌을 해결하세요. 스태시는 남아 있습니다.",
+    "dirty": "변경 내용이 덮어써집니다. 먼저 커밋하거나 스태시하세요.",
+    "untitled": "스태시한 변경 내용",
+    "switchTitle": "변경 내용을 스태시하고 {name}(으)로 전환할까요?",
+    "switchBody": "전환하면 변경 내용이 덮어써집니다. 변경 내용은 소스 제어의 스태시에 보관되며 언제든 다시 적용할 수 있습니다.",
+    "switchConfirm": "스태시하고 전환",
+    "autoMessage": "{name}(으)로 전환하기 전",
+    "switched": "{name}(으)로 전환했습니다. 변경 내용은 스태시에 있습니다."
+  },
+  "chatFind": {
+    "placeholder": "대화에서 찾기",
+    "count": "{n}/{total}",
+    "none": "결과 없음",
+    "prev": "이전 일치 (Enter)",
+    "next": "다음 일치 (Shift+Enter)"
+  },
+  "pinned": {
+    "title": "{name}의 고정 컨텍스트",
+    "hint": "이 파일들과 메모는 이 프로젝트의 새 대화마다 첫 메시지와 함께 전송되어, AI가 항상 이것을 알고 시작합니다.",
+    "on": "고정 컨텍스트 사용",
+    "files": "파일",
+    "filesHint": "한 줄에 경로 하나, 프로젝트 폴더 기준. 텍스트 파일 최대 30개.",
+    "note": "메모",
+    "notePlaceholder": "테스트 실행 방법이나 따라야 할 스타일처럼 AI가 여기서 늘 알아야 할 내용.",
+    "skipped": "첨부되지 않음 (없거나 텍스트가 아님): {names}",
+    "button": "고정 컨텍스트",
+    "buttonOn": "고정 컨텍스트 (켜짐)"
+  },
+  "review": {
+    "button": "AI로 변경 내용 검토",
+    "title": "AI 검토",
+    "failed": "검토 실패: {error}"
   }
 }

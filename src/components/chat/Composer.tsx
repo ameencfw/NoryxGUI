@@ -8,13 +8,20 @@ import {
   useRef,
   useState,
 } from "react";
+import { draftKey, loadDraft, saveDraft } from "@/lib/drafts";
+import { pinnedAttachments, pinnedFor } from "@/lib/pinned";
+import { PinnedDialog } from "./PinnedDialog";
 import { matchesCombo, shortcutFor } from "@/lib/shortcuts";
 import {
   ArrowUp,
+  AtSign,
   Bot,
   FileText,
   Folder,
+  GitBranch,
+  NoteIcon,
   Paperclip,
+  Pin,
   Sparkles,
   Square,
   X,
@@ -22,13 +29,26 @@ import {
 import { useT } from "@/i18n";
 import { useChat, type OutgoingAttachment } from "@/store/chat";
 import { useConnection } from "@/store/connection";
-import { filterItems, parseCommand, slashQuery } from "@/lib/slash";
+import {
+  fillPrompt,
+  filterItems,
+  foldersOf,
+  insertMention,
+  mentionQuery,
+  nextPlaceholder,
+  parseCommand,
+  slashQuery,
+} from "@/lib/slash";
+import { fuzzyScore, git, isRemote, textAttachment, ws } from "@/lib/workspace";
+import { isNative } from "@/lib/native";
 import { folderName, useSettings } from "@/store/settings";
 import { modKey } from "@/store/ui";
 import { prepareFiles, isImage, type AttachmentError } from "@/lib/attachments";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatCost } from "@/lib/format";
 import { IconButton, cx } from "../ui";
-import { toast } from "../feedback";
+import { confirmDialog, toast } from "../feedback";
+import { trackFeature } from "@/lib/usageStats";
+import { blockingLimit, refreshToday, useBudget } from "@/store/budget";
 import {
   AgentPicker,
   ModelPicker,
@@ -62,11 +82,41 @@ const ACCEPT =
   "image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*,.md,.markdown,.json,.yaml,.yml,.toml,.ts,.tsx,.js,.jsx,.mjs,.cjs,.py,.rs,.go,.java,.kt,.c,.h,.cpp,.hpp,.cs,.rb,.php,.swift,.sh,.ps1,.sql,.css,.scss,.html,.xml,.vue,.svelte,.lua,.dart,.r,.ini,.cfg,.env,.log,.csv";
 
 type SlashItem = {
-  kind: "command" | "skill";
+  kind: "command" | "skill" | "prompt" | "diff" | "folder" | "file";
   id: string;
   name: string;
   description?: string;
 };
+
+const KIND_LABEL: Record<SlashItem["kind"], string> = {
+  command: "slash.commands",
+  skill: "slash.skills",
+  prompt: "slash.prompts",
+  diff: "mention.git",
+  folder: "mention.folders",
+  file: "mention.files",
+};
+
+function KindIcon({ kind }: { kind: SlashItem["kind"] }) {
+  const cls = "mt-0.5 size-4 shrink-0";
+  switch (kind) {
+    case "command":
+      return <Bot className={cx(cls, "text-accent")} />;
+    case "skill":
+      return <Sparkles className={cx(cls, "text-warning")} />;
+    case "prompt":
+      return <NoteIcon className={cx(cls, "text-success")} />;
+    case "diff":
+      return <GitBranch className={cx(cls, "text-accent")} />;
+    case "folder":
+      return <Folder className={cx(cls, "text-muted")} />;
+    default:
+      return <FileText className={cx(cls, "text-muted")} />;
+  }
+}
+
+/** Most files listed in the @ menu at once. */
+const MENTION_LIMIT = 40;
 
 function SlashMenu({
   items,
@@ -100,9 +150,7 @@ function SlashMenu({
           <div key={item.kind + item.id}>
             {header && (
               <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-faint">
-                {item.kind === "command"
-                  ? t("slash.commands")
-                  : t("slash.skills")}
+                {t(KIND_LABEL[item.kind])}
               </div>
             )}
             <button
@@ -119,13 +167,12 @@ function SlashMenu({
                 i === index && "bg-hover",
               )}
             >
-              {item.kind === "command" ? (
-                <Bot className="mt-0.5 size-4 shrink-0 text-accent" />
-              ) : (
-                <Sparkles className="mt-0.5 size-4 shrink-0 text-warning" />
-              )}
+              <KindIcon kind={item.kind} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-medium" dir="ltr">
+                <span
+                  className={cx("block text-[13px] font-medium", (item.kind === "file" || item.kind === "folder") && "truncate font-mono text-[12px]")}
+                  dir={item.kind === "prompt" ? "auto" : "ltr"}
+                >
                   {item.kind === "command" ? `/${item.name}` : item.name}
                 </span>
                 {item.description && (
@@ -154,11 +201,17 @@ export const Composer = forwardRef<
   const [slashIndex, setSlashIndex] = useState(0);
   const [slashDismissed, setSlashDismissed] = useState(false);
   const [sending, setSending] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
   const commands = useConnection((s) => s.commands);
   const allSkills = useConnection((s) => s.skills);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const enterToSend = useSettings((s) => s.enterToSend);
+  const prompts = useSettings((s) => s.prompts);
+  // Re-render when the pinned context changes (the pin button shows whether it's on).
+  useSettings((s) => s.pinned);
+  // Project files for the @ menu, read the first time it opens.
+  const [projectFiles, setProjectFiles] = useState<{ root: string; list: string[] } | null>(null);
   const maxMB = useSettings((s) => s.maxAttachmentMB);
   const activeProject = useSettings((s) => s.activeProject);
   const seed = useChat((s) => s.composerSeed);
@@ -188,6 +241,22 @@ export const Composer = forwardRef<
     [addFiles],
   );
 
+  // Drafts: each conversation (or a new chat in a project) keeps its unsent text, also
+  // across a crash or restart.
+  const draft = draftKey(activeId, activeProject);
+  const draftRef = useRef(draft);
+  const textRef = useRef(text);
+  textRef.current = text;
+  useEffect(() => {
+    draftRef.current = draft;
+    setText(loadDraft(draft));
+    return () => saveDraft(draft, textRef.current);
+  }, [draft]);
+  useEffect(() => {
+    const id = setTimeout(() => saveDraft(draftRef.current, text), 300);
+    return () => clearTimeout(id);
+  }, [text]);
+
   // Edit & resend: load the message into the composer.
   useEffect(() => {
     if (!seed) return;
@@ -202,10 +271,52 @@ export const Composer = forwardRef<
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [seed]);
 
-  // "/" menu: commands and skills matching what was typed after the slash.
+  // "/" menu: commands, saved prompts and skills matching what was typed after the slash.
+  // "@" menu: git changes, folders and files of the project.
   const query = slashQuery(text, caret);
+  const mention = query === null ? mentionQuery(text, caret) : null;
+  const canMention = isNative && !!activeProject && !isRemote(activeProject);
+  const mentionOn = !!mention && canMention;
+
+  useEffect(() => {
+    if (!mentionOn || !activeProject || projectFiles?.root === activeProject) return;
+    let live = true;
+    ws.files(activeProject)
+      .then((list) => live && setProjectFiles({ root: activeProject, list }))
+      .catch(() => live && setProjectFiles({ root: activeProject, list: [] }));
+    return () => {
+      live = false;
+    };
+  }, [mentionOn, activeProject, projectFiles?.root]);
+
+  const mentionText = mentionOn && mention ? mention.query : null;
+  const mentionItems = useMemo<SlashItem[]>(() => {
+    if (mentionText === null) return [];
+    const q = mentionText;
+    const list = projectFiles?.root === activeProject ? projectFiles.list : [];
+    const rank = (paths: string[], max: number) =>
+      paths
+        .map((p) => ({ p, s: fuzzyScore(p, q) }))
+        .filter((x) => x.s > 0)
+        .sort((a, b) => b.s - a.s || a.p.length - b.p.length)
+        .slice(0, max)
+        .map((x) => x.p);
+    const out: SlashItem[] = [];
+    if (!q || "diff changes git".includes(q.toLowerCase()))
+      out.push({ kind: "diff", id: "diff", name: "diff", description: t("mention.gitHint") });
+    for (const d of rank(foldersOf(list), q ? 6 : 4)) out.push({ kind: "folder", id: d, name: `${d}/` });
+    for (const f of rank(list, MENTION_LIMIT)) out.push({ kind: "file", id: f, name: f });
+    return out;
+  }, [mentionText, projectFiles, activeProject, t]);
+
   const slashItems = useMemo<SlashItem[]>(() => {
-    if (query === null) return [];
+    if (query === null) return mentionItems;
+    const saved = filterItems(prompts, query).map((p) => ({
+      kind: "prompt" as const,
+      id: p.id,
+      name: p.name,
+      description: p.text.length > 120 ? `${p.text.slice(0, 120)}…` : p.text,
+    }));
     const cmds = filterItems(commands, query).map((c) => ({
       kind: "command" as const,
       id: c.name,
@@ -220,8 +331,8 @@ export const Composer = forwardRef<
       name: s.name,
       description: s.description,
     }));
-    return [...cmds, ...sks];
-  }, [query, commands, allSkills, skills]);
+    return [...saved, ...cmds, ...sks];
+  }, [query, commands, allSkills, skills, prompts, mentionItems]);
   const slashOpen = slashItems.length > 0 && !slashDismissed;
   const activeCommand = parseCommand(
     text,
@@ -230,9 +341,79 @@ export const Composer = forwardRef<
 
   useEffect(() => {
     setSlashIndex(0);
-  }, [query]);
+  }, [query, mention?.query]);
+
+  const placeCaret = (start: number, end = start) =>
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(start, end);
+      setCaret(end);
+    });
+
+  /** Attaches what an @ mention points to. */
+  const attachMention = async (item: SlashItem) => {
+    if (!activeProject) return;
+    trackFeature(`mention.${item.kind}`);
+    const limit = maxMB * 1024 * 1024;
+    try {
+      if (item.kind === "diff") {
+        const diff = await git.diff(activeProject);
+        if (!diff.trim()) {
+          toast(t("mention.noChanges"), "info");
+          return;
+        }
+        setAttachments((a) => [...a, textAttachment("git-diff.patch", diff)]);
+      } else if (item.kind === "folder") {
+        const dir = item.id;
+        const inside = (projectFiles?.list ?? []).filter((f) => f.startsWith(dir + "/")).sort();
+        const listing = `${t("mention.folderListing", { name: dir, count: inside.length })}\n\n${inside.slice(0, 1000).join("\n")}`;
+        setAttachments((a) => [...a, textAttachment(`${dir}/`, listing)]);
+      } else {
+        const file = await ws.read(activeProject, item.id);
+        if (file.size > limit) {
+          toast(t("attachments.tooLarge", { name: item.id, limit: maxMB }), "error");
+        } else if (file.kind === "text" && file.text !== undefined) {
+          setAttachments((a) => [...a, textAttachment(item.id, file.text!)]);
+        } else if (file.kind === "image" && file.dataUrl) {
+          const mime = /^data:([^;,]+)/.exec(file.dataUrl)?.[1] ?? "image/png";
+          setAttachments((a) => [...a, { name: item.id, mime, dataUrl: file.dataUrl!, size: file.size }]);
+        } else {
+          toast(t("mention.notText", { name: item.id }), "error");
+        }
+      }
+    } catch (e) {
+      toast(`${t("mention.failed", { name: item.name })}: ${String((e as Error).message ?? e)}`, "error");
+    }
+  };
 
   const pickSlash = (item: SlashItem) => {
+    if (item.kind === "diff" || item.kind === "folder" || item.kind === "file") {
+      if (!mention) return;
+      const next = insertMention(text, mention, item.kind === "diff" ? "diff" : item.id + (item.kind === "folder" ? "/" : ""));
+      setText(next.text);
+      placeCaret(next.caret);
+      void attachMention(item);
+      return;
+    }
+    if (item.kind === "prompt") {
+      const saved = prompts.find((p) => p.id === item.id);
+      if (!saved) return;
+      trackFeature("prompt.chat");
+      const rest = text.slice(text.search(/\s|$/)).trim();
+      const filled = fillPrompt(saved.text, {
+        project: activeProject ? folderName(activeProject) : undefined,
+        date: new Date().toLocaleDateString(),
+        input: rest || undefined,
+      });
+      setText(filled);
+      setSlashDismissed(false);
+      const hole = nextPlaceholder(filled, 0);
+      if (hole) placeCaret(hole.start, hole.end);
+      else placeCaret(filled.length);
+      return;
+    }
     if (item.kind === "command") {
       const rest = text.slice(text.search(/\s|$/)).trimStart();
       const next = `/${item.name} ${rest}`;
@@ -281,8 +462,31 @@ export const Composer = forwardRef<
       toast(t("composer.needProject"), "error");
       return;
     }
+    // Limit used up and "ask before sending" on: confirm first.
+    const settings = useSettings.getState();
+    if (settings.budgetBlock) {
+      await refreshToday();
+      const spent = useBudget.getState();
+      const hit = blockingLimit(spent, settings);
+      if (hit) {
+        const limit = hit === "day" ? settings.budgetDay : settings.budgetMonth;
+        const used = (hit === "day" ? spent.today : spent.month) ?? 0;
+        const { ok } = await confirmDialog({
+          title: t(`budget.stop.${hit}Title`),
+          body: t("budget.stop.body", { spent: formatCost(used), limit: formatCost(limit) }),
+          confirmLabel: t("budget.stop.send"),
+        });
+        if (!ok) return;
+      }
+    }
     const body = text.trim();
-    const files = attachments;
+    let files = attachments;
+    // A new conversation starts with the project's pinned files and note.
+    if (!activeId && activeProject && pinnedFor(activeProject)) {
+      const pin = await pinnedAttachments(activeProject, maxMB * 1024 * 1024);
+      if (pin.skipped.length) toast(t("pinned.skipped", { names: pin.skipped.join(", ") }), "info");
+      files = [...attachments, ...pin.files];
+    }
     const chosenSkills = skills;
     setSending(true);
     setText("");
@@ -292,7 +496,7 @@ export const Composer = forwardRef<
       await useChat.getState().send(body, files, chosenSkills);
     } catch (e) {
       setText(body);
-      setAttachments(files);
+      setAttachments(attachments);
       setSkills(chosenSkills);
       toast(
         `${t("composer.sendFailed")}: ${String((e as Error).message ?? e)}`,
@@ -306,6 +510,17 @@ export const Composer = forwardRef<
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.nativeEvent.isComposing) return; // IME (Japanese input) composition
+    // Tab moves between the {{placeholders}} of a saved prompt.
+    if (!slashOpen && e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.altKey) {
+      const el = e.currentTarget;
+      const hole = nextPlaceholder(text, el.selectionEnd ?? 0);
+      if (hole) {
+        e.preventDefault();
+        el.setSelectionRange(hole.start, hole.end);
+        setCaret(hole.end);
+        return;
+      }
+    }
     if (slashOpen) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -482,6 +697,16 @@ export const Composer = forwardRef<
                 e.target.value = "";
               }}
             />
+            {activeProject && (
+              <IconButton
+                label={pinnedFor(activeProject) ? t("pinned.buttonOn") : t("pinned.button")}
+                onClick={() => setPinOpen(true)}
+                disabled={!!disabledReason}
+              >
+                <Pin className={cx("size-4", pinnedFor(activeProject) && "text-accent")} />
+              </IconButton>
+            )}
+            {activeProject && <PinnedDialog project={activeProject} open={pinOpen} onClose={() => setPinOpen(false)} />}
             <IconButton
               label={t("composer.attach")}
               onClick={() => fileRef.current?.click()}
@@ -489,6 +714,23 @@ export const Composer = forwardRef<
             >
               <Paperclip className="size-4" />
             </IconButton>
+            {canMention && (
+              <IconButton
+                label={t("mention.button")}
+                disabled={!!disabledReason}
+                onClick={() => {
+                  const el = inputRef.current;
+                  const at = el?.selectionStart ?? text.length;
+                  const pre = at > 0 && !/\s/.test(text[at - 1]) ? " @" : "@";
+                  const next = text.slice(0, at) + pre + text.slice(at);
+                  setText(next);
+                  setSlashDismissed(false);
+                  placeCaret(at + pre.length);
+                }}
+              >
+                <AtSign className="size-4" />
+              </IconButton>
+            )}
             <IconButton
               label={t("slash.open")}
               disabled={!!disabledReason}
